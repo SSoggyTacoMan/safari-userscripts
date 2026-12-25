@@ -56,7 +56,7 @@ On any `http`/`https` page, a non-collapsed selection can be converted with:
 
 ## Found 2026-12-25
 
-- **Test gap:** the `contenteditable` case in `test/glue.test.mjs` lowercases `hello world`, which is already lowercase, so it passes even if replacement does nothing. `contenteditable` replacement (Gmail compose) has no local coverage; the "26 assertions including contenteditable replace" line above overstates it. The script itself is not known to be broken.
+- **Test gap, fixed:** the `contenteditable` case in `test/glue.test.mjs` lowercased text that was already lowercase. It now starts from `Hello World` and passes (fake DOM only; Gmail still needs the Safari test).
 - **Install state:** `convert-case.user.js` is listed under `disabled` in the Userscripts `manifest.json`. Enable it in the popup before testing.
 
 ## Still needs a live Safari test
