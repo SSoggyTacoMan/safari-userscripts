@@ -27,6 +27,10 @@ const ALLOWED_HOSTS = {
     'claude.ai', 'chatgpt.com', 'chat.deepseek.com', 'chat.mistral.ai', 'gemini.google.com', 'chat.qwenlm.ai',
     'chat.qwen.ai', 'meta.ai', 'www.meta.ai', 'perplexity.ai', 'www.perplexity.ai', 'www.google.com', 'github.com',
     'ai.ssoggy.com', 'schemas.openxmlformats.org', SVG_NAMESPACE
+  ],
+  cleanplaats: [
+    SVG_NAMESPACE, 'github.com', 'mozilla.org', 'fukuchi.org', 'www.hzcdn.io', 'addons.mozilla.org', 'chromewebstore.google.com',
+    'api.cleanplaats.com', 'www.cleanplaats.com', 'www.marktplaats.nl', 'www.2dehands.be', 'www.2ememain.be', 't.me', 'buymeacoffee.com'
   ]
 };
 

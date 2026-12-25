@@ -55,6 +55,13 @@
     if (available[api]) GM[api] = available[api];
   }
 
+  // Userscripts runs scripts inside its own content script, where these are its extension APIs.
+  globalThis.browser = globalThis.chrome = new Proxy({}, {
+    get: (target, property) => {
+      throw new Error(`extension API leaked into the script: ${String(property)}`);
+    }
+  });
+
   const run = () => Function('{GM,GM_info}', `${code} //# sourceURL=${file}`)({ GM, GM_info: GM.info });
   const runAt = meta['run-at']?.[0];
   if (runAt === 'document-start') {

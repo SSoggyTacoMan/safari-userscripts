@@ -12,6 +12,17 @@ For every script, after installing it as described in the README:
 5. Web Inspector → Timelines, 60 s without touching the page: CPU stays near 0 %.
 6. It works in a second Safari profile that has Userscripts enabled.
 
+## Cleanplaats (marktplaats.nl)
+
+- [ ] Search and category page: top ads, Dagtoppers and business ads are gone, the panel counts them.
+- [ ] Homepage "Voor jou" feed: filtered while scrolling.
+- [ ] Block a seller and a word, reload: still hidden. Unblock restores them.
+- [ ] Results per page 100 and a default sorting: applied on the search page and after clicking to page 2.
+- [ ] Dark mode toggles and stays after a reload, also in "Mijn Marktplaats".
+- [ ] Export settings, import the file again.
+- [ ] Only if you use alerts: consent, log in, and see your alerts.
+- [ ] A 2dehands.be search filters too.
+
 ## GlazenBol (bol.com)
 
 - [ ] Search page: sponsored and "Merkloos" products are gone, the panel shows how many.

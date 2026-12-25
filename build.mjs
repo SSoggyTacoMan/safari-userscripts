@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 
 export const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -23,6 +23,7 @@ const MATCH_PATTERN = /^(\*|https?):\/\/(\*|(\*\.)?[^/*:]+)\/\S*$/;
 export const distPath = (slug) => path.join(ROOT, 'dist', `${slug}.user.js`);
 const entryPath = (slug) => path.join(ROOT, 'src', slug, 'src', 'index.js');
 const metaPath = (slug) => path.join(ROOT, 'src', slug, 'meta.txt');
+const partsPath = (slug) => path.join(ROOT, 'src', slug, 'parts.mjs');
 
 export function parseMeta(source) {
   const block = source.match(/^\/\/ ==UserScript==\r?\n([\s\S]*?)\r?\n\/\/ ==\/UserScript==/);
@@ -77,14 +78,27 @@ async function namesTakenByOthers(slug) {
   return names;
 }
 
+async function assemble(slug, banner, options) {
+  const directory = path.join(ROOT, 'src', slug);
+  const file = async (name) =>
+    (await readFile(path.join(directory, name), 'utf8')).replace(/^\/\/# sourceMappingURL=.*$/gm, '').trimEnd();
+  const { default: parts } = await import(pathToFileURL(partsPath(slug)));
+  const body = await parts({
+    file,
+    literal: async (variable, name) => `var ${variable} = ${JSON.stringify(await file(name))};`,
+    esm: async (entry, globalName) =>
+      (await build({ ...options, entryPoints: [path.join(directory, entry)], globalName })).outputFiles[0].text.trimEnd()
+  });
+  return `${banner}\n\n(() => {\n${body.join('\n')}\n})();\n`;
+}
+
 export async function bundle(slug) {
   if (!SLUGS.includes(slug)) throw new Error(`unknown script "${slug}", expected one of: ${SLUGS.join(', ')}`);
   const banner = (await readFile(metaPath(slug), 'utf8')).trim();
   const meta = parseMeta(banner);
   const problems = validateMeta(meta, { takenNames: await namesTakenByOthers(slug) });
 
-  const result = await build({
-    entryPoints: [entryPath(slug)],
+  const options = {
     absWorkingDir: ROOT,
     bundle: true,
     write: false,
@@ -99,11 +113,13 @@ export async function bundle(slug) {
     define: {
       __SCRIPT_NAME__: JSON.stringify(meta.name?.[0]),
       __SCRIPT_VERSION__: JSON.stringify(meta.version?.[0])
-    },
-    banner: { js: `${banner}\n` }
-  });
+    }
+  };
 
-  const code = result.outputFiles[0].text;
+  const code = existsSync(partsPath(slug))
+    ? await assemble(slug, banner, options)
+    : (await build({ ...options, entryPoints: [entryPath(slug)], banner: { js: `${banner}\n` } })).outputFiles[0].text;
+  new Function(code);
   problems.push(...checkGrants(meta, code));
   if (problems.length) throw new Error(`${slug}:\n  - ${problems.join('\n  - ')}`);
   return code;
@@ -112,7 +128,7 @@ export async function bundle(slug) {
 async function main(args) {
   const check = args.includes('--check');
   const requested = args.filter((arg) => !arg.startsWith('--'));
-  const slugs = requested.length ? requested : SLUGS.filter((slug) => existsSync(entryPath(slug)));
+  const slugs = requested.length ? requested : SLUGS.filter((slug) => existsSync(entryPath(slug)) || existsSync(partsPath(slug)));
 
   await mkdir(path.join(ROOT, 'dist'), { recursive: true });
   for (const slug of slugs) {

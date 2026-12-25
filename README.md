@@ -10,7 +10,7 @@ Ports of Firefox extensions to [Userscripts for Safari](https://github.com/quoid
 | `Convert Case` | Convert Case 2.6.0 | Tier 1, see `src/convert-case/NOTES.md` |
 | `GlazenBol` | GlazenBol 0.1.4 | built, waiting for a live Safari check |
 | `AI-Chat-Export` | AI-Chat-Export 1.0.0 | built, waiting for a live Safari check |
-| `Cleanplaats` | Cleanplaats 3.0.4 | not started |
+| `Cleanplaats` | Cleanplaats 3.0.4 | built, waiting for a live Safari check |
 | `StudyTools` | StudyTools 3.16.3 | not started |
 
 ## Install
@@ -77,6 +77,19 @@ Export button to Markdown, text, JSON, HTML or DOCX, copies Markdown, or uploads
 
 The share upload needs Userscripts to allow requests to `ai.ssoggy.com`. Source: <https://github.com/SSoggyTacoMan/AI-Chat-Export>
 (GPL-3.0, Turndown MIT). Details: `src/ai-chat-export/NOTES.md`.
+
+## Cleanplaats
+
+Filters Marktplaats, 2dehands and 2ememain: paid ads, sellers, words, price, categories, bids, reserved items, dark mode.
+
+| | |
+|---|---|
+| Kept | All filters and the panel, onboarding, results per page, default sorting, export/import, seller checks, search alerts |
+| Lost | Blocking ad and tracker requests (they are hidden instead) |
+| Changed | Alerts consent is asked in the panel and stored by the script |
+
+Search alerts send your e-mail address, searches and filters to `api.cleanplaats.com`, only after you give consent there.
+Licence: MPL-2.0, `src/cleanplaats/LICENSE`. Source: <https://github.com/Aron220/Cleanplaats>. Details: `src/cleanplaats/NOTES.md`.
 
 ## Licences
 
