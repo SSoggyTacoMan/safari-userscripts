@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { describe, test } from 'node:test';
+import { bundle, checkGrants, distPath, parseMeta, SLUGS, validateMeta } from '../build.mjs';
+
+const HEADER = `// ==UserScript==
+// @name         Demo
+// @version      0.1.0
+// @description  A demo
+// @match        https://example.com/*
+// @run-at       document-idle
+// @inject-into  auto
+// @grant        GM.getValue
+// @noframes
+// ==/UserScript==`;
+
+const FORBIDDEN = [
+  'GM_registerMenuCommand', 'GM_notification', 'GM_download', 'GM_addValueChangeListener', 'GM_cookie', 'unsafeWindow',
+  'sendBeacon', 'importScripts'
+];
+
+const ALLOWED_HOSTS = {};
+
+describe('build metadata checks', () => {
+  test('a valid header passes', () => {
+    const meta = parseMeta(HEADER);
+    assert.deepEqual(meta.noframes, ['']);
+    assert.deepEqual(validateMeta(meta), []);
+  });
+
+  test('problems are reported', () => {
+    const broken = HEADER.replace('https://example.com/*', 'about:blank')
+      .replace('GM.getValue', 'GM_notification')
+      .replace('document-idle', 'whenever')
+      .replace('// @version      0.1.0\n', '');
+    const problems = validateMeta(parseMeta(broken), { takenNames: ['Demo'] }).join('\n');
+    for (const expected of [/@version/, /already used/, /@run-at whenever/, /invalid @match about:blank/, /unsupported @grant GM_notification/]) {
+      assert.match(problems, expected);
+    }
+    assert.throws(() => parseMeta('console.log(1)'), /metadata block missing/);
+  });
+
+  test('grants must match the APIs in the bundle', () => {
+    const meta = parseMeta(HEADER);
+    assert.deepEqual(checkGrants(meta, 'GM.getValue("a")'), []);
+    assert.deepEqual(checkGrants(meta, 'GM.setValue("a", 1)'), ['GM.setValue is used without @grant', '@grant GM.getValue is never used']);
+  });
+
+  test('only the frontier scripts can be built', async () => {
+    await assert.rejects(bundle('uitval'), /unknown script "uitval"/);
+  });
+});
+
+for (const slug of SLUGS.filter((name) => existsSync(distPath(name)))) {
+  describe(`dist/${slug}.user.js`, async () => {
+    const code = await readFile(distPath(slug), 'utf8');
+
+    test('is up to date with src', async () => {
+      assert.ok((await bundle(slug)) === code, `run: npm run build -- ${slug}`);
+    });
+
+    test('uses no API that Userscripts lacks', () => {
+      for (const name of FORBIDDEN) assert.ok(!code.includes(name), name);
+    });
+
+    test('mentions no host that is not accounted for', () => {
+      const hosts = new Set([...code.matchAll(/\bhttps?:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)].map(([, host]) => host.toLowerCase()));
+      const unexpected = [...hosts].filter((host) => !(ALLOWED_HOSTS[slug] || []).includes(host));
+      assert.deepEqual(unexpected, []);
+    });
+  });
+}

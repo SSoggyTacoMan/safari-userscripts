@@ -1,0 +1,141 @@
+.us-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(760px, calc(100vh - 40px));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--us-ground);
+  color: var(--us-ink);
+  box-shadow: var(--us-shadow);
+  overflow: hidden;
+}
+
+.us-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.us-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.us-head,
+.us-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 12px 16px;
+}
+
+.us-head {
+  border-bottom: 1px solid var(--us-rule);
+}
+
+.us-foot {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--us-rule);
+}
+
+.us-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.us-close {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.us-close:hover {
+  background: var(--us-ground-2);
+}
+
+.us-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 16px;
+}
+
+.us-heading {
+  margin: 18px 0 4px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.us-note {
+  margin: 0 0 6px;
+  color: var(--us-ink-2);
+}
+
+.us-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--us-rule);
+}
+
+.us-field__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.us-field__label {
+  display: block;
+}
+
+.us-field__description {
+  display: block;
+  color: var(--us-ink-2);
+  font-size: 12px;
+}
+
+.us-field input[type='text'],
+.us-field input[type='number'],
+.us-field select {
+  max-width: 220px;
+  padding: 5px 8px;
+  border: 1px solid var(--us-rule);
+  border-radius: 7px;
+  background: var(--us-ground-2);
+}
+
+.us-field input[type='number'] {
+  width: 84px;
+}
+
+.us-field input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--us-accent);
+}
+
+.us-field input[type='color'] {
+  width: 44px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--us-rule);
+  border-radius: 7px;
+  background: var(--us-ground-2);
+}
+
+.us-status {
+  flex: 1;
+  color: var(--us-ink-2);
+  text-align: right;
+}
+
+.us-status--error {
+  color: var(--us-danger);
+}

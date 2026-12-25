@@ -1,0 +1,16 @@
+{
+  "name": "safari-userscripts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal ports of Firefox extensions to Userscripts for Safari",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "test:tier1": "node --test src/uitval/test/uitval.test.mjs src/live-list-total/test/live-list-total.test.mjs && node src/convert-case/test/cases.test.mjs && node src/convert-case/test/glue.test.mjs && node src/claude-counter/check.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0"
+  }
+}

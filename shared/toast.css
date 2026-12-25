@@ -1,0 +1,26 @@
+.us-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 2147483647;
+  max-width: min(90vw, 460px);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--us-ground);
+  color: var(--us-ink);
+  box-shadow: var(--us-shadow);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.us-toast--visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.us-toast--error {
+  color: var(--us-danger);
+}

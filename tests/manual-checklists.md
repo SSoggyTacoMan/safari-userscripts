@@ -1,0 +1,13 @@
+# Checks that need a real Safari
+
+The automated tests run the built scripts in Playwright's WebKit, in an isolated world, with a stand-in for the GM API.
+They cannot prove that the Userscripts extension itself loads the script, and they do not use your accounts.
+
+For every script, after installing it as described in the README:
+
+1. The Userscripts popup lists the script on the target site, with the toggle on.
+2. The console shows `[<name>] v<version> loaded` and no errors.
+3. Settings survive a reload and a full Safari restart.
+4. Toggling the script off and reloading removes everything it did.
+5. Web Inspector → Timelines, 60 s without touching the page: CPU stays near 0 %.
+6. It works in a second Safari profile that has Userscripts enabled.

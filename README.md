@@ -1,0 +1,55 @@
+# Safari userscripts
+
+Ports of Firefox extensions to [Userscripts for Safari](https://github.com/quoid/userscripts) (tested against 4.8.6, Safari 27.4).
+
+| Script | Port of | Status |
+|---|---|---|
+| `uitval` | uitval 1.1 | Tier 1, see `src/uitval/NOTES.md` |
+| `Live List Total` | Live List Total 2.3.0 | Tier 1, see `src/live-list-total/NOTES.md` |
+| `Claude Counter` | Claude Counter 0.4.2 (official userscript) | Tier 1, see `src/claude-counter/NOTES.md` |
+| `Convert Case` | Convert Case 2.6.0 | Tier 1, see `src/convert-case/NOTES.md` |
+| `GlazenBol` | GlazenBol 0.1.4 | not started |
+| `AI-Chat-Export` | AI-Chat-Export 1.0.0 | not started |
+| `Cleanplaats` | Cleanplaats 3.0.4 | not started |
+| `StudyTools` | StudyTools 3.16.3 | not started |
+
+## Install
+
+1. `npm install && npm run build` (or `npm run build -- glazenbol` for one script). Output: `dist/<slug>.user.js`.
+2. Copy the file into the Userscripts folder, or point the app's save location at `dist/`:
+   `cp dist/glazenbol.user.js ~/Library/Containers/com.userscripts.macos.Userscripts-Extension/Data/Documents/scripts/`
+3. **Open the Userscripts popup once.** Safari keeps using the old code until you do.
+4. Toggle the script on, allow Userscripts on the site, reload the page.
+
+Repeat 2 to 4 after every build. Safari profiles share the script files, but Userscripts has to be enabled per profile
+(Settings → Profiles → *profile* → Extensions). Private windows need "Allow in Private Browsing".
+
+Settings are stored under the script's **file name**. Renaming `glazenbol.user.js` starts it with empty settings.
+
+## Layout
+
+- `src/<slug>/original/` is the unpacked XPI. Read-only reference.
+- `src/<slug>/src/` is the port, `src/<slug>/meta.txt` its metadata block, `src/<slug>/NOTES.md` what changed and why.
+- `shared/` holds the modules the four bundled ports use. `build.mjs` only ever writes those four files in `dist/`.
+- `tests/` runs the built scripts in WebKit: `npm test` (`BROWSERS=webkit,chromium npm test` for both).
+  `tests/manual-checklists.md` lists what still needs a real Safari.
+
+## Facts about Userscripts 4.8.6 that shaped the ports
+
+Read from the extension's own content script and background page:
+
+- Injection is asynchronous, also for `@run-at document-start`. Page scripts can run first.
+- Any `@grant` moves an `auto` script to the content world. It shares the DOM with the page, not its JavaScript objects.
+- `GM.addStyle` inserts CSS with `cssOrigin: "user"`. Every rule without `!important` then loses to the page's own CSS, and
+  the CSS cannot be removed. The ports use `shared/styles.js` (constructed stylesheets), which also works under a strict CSP
+  and does not touch the DOM that React hydrates.
+- `GM.xmlHttpRequest` stringifies missing options, so an omitted `method` is sent as `undefined`. `gmFetch` in `shared/gm.js`
+  passes all of them.
+- Patching `history.pushState` in the content world never sees the page's calls. `onUrlChange` uses the Navigation API.
+- GM storage has no change events. `shared/storage-area.js` imitates `chrome.storage`: it notifies this tab, tells other tabs of
+  the same origin through a `BroadcastChannel`, and re-reads when a tab becomes visible.
+
+## Licences
+
+Cleanplaats is MPL-2.0. Claude Counter is MIT. The other XPIs contain no licence file: those ports are for personal use, so
+check with the upstream project before publishing them.
