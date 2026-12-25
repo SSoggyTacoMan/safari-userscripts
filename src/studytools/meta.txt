@@ -1,0 +1,17 @@
+// ==UserScript==
+// @name         StudyTools
+// @namespace    local.maaren.userscripts
+// @version      0.1.0
+// @description  Study Tools voor Magister: thema's, Start-pagina, cijfers, studiewijzers (userscript port of Study Tools 3.16.3)
+// @match        *://*.magister.net/*
+// @match        *://login.microsoftonline.com/*/oauth2/authorize*
+// @run-at       document-start
+// @inject-into  auto
+// @grant        GM.getValue
+// @grant        GM.setValue
+// @grant        GM.deleteValue
+// @grant        GM.listValues
+// ==/UserScript==
+
+// Port of Study Tools 3.16.3 by Quinten Althues (https://github.com/QkeleQ10/Study-Tools). The extension ships without a
+// licence file; this is a personal-use port and is not for redistribution. See src/studytools/NOTES.md.

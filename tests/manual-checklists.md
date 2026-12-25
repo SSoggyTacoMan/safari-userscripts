@@ -12,6 +12,16 @@ For every script, after installing it as described in the README:
 5. Web Inspector → Timelines, 60 s without touching the page: CPU stays near 0 %.
 6. It works in a second Safari profile that has Userscripts enabled.
 
+## StudyTools (Magister): read-only first, separate Safari profile
+
+- [ ] Sign in (normal or Microsoft): you land in Magister as usual, also with auto-fill off.
+- [ ] Start page: today's lessons, homework and widgets match Magister's own agenda. No endless loading.
+- [ ] Grades: every number matches Magister's own overview; calculator and statistics open.
+- [ ] Study guides and books render. Messages, absence and agenda still work as before.
+- [ ] "Study Tools" in the left bar opens the settings; a theme change applies and survives a Safari restart.
+- [ ] Console: no errors from StudyTools; CPU near 0 % while idle.
+- [ ] Only then try anything that writes: elective enrolment (KWT), marking homework done.
+
 ## Cleanplaats (marktplaats.nl)
 
 - [ ] Search and category page: top ads, Dagtoppers and business ads are gone, the panel counts them.

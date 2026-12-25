@@ -11,7 +11,7 @@ Ports of Firefox extensions to [Userscripts for Safari](https://github.com/quoid
 | `GlazenBol` | GlazenBol 0.1.4 | built, waiting for a live Safari check |
 | `AI-Chat-Export` | AI-Chat-Export 1.0.0 | built, waiting for a live Safari check |
 | `Cleanplaats` | Cleanplaats 3.0.4 | built, waiting for a live Safari check |
-| `StudyTools` | StudyTools 3.16.3 | not started |
+| `StudyTools` | Study Tools 3.16.3 | built on a mock Magister, **not yet tried on the real one** |
 
 ## Install
 
@@ -90,6 +90,21 @@ Filters Marktplaats, 2dehands and 2ememain: paid ads, sellers, words, price, cat
 
 Search alerts send your e-mail address, searches and filters to `api.cleanplaats.com`, only after you give consent there.
 Licence: MPL-2.0, `src/cleanplaats/LICENSE`. Source: <https://github.com/Aron220/Cleanplaats>. Details: `src/cleanplaats/NOTES.md`.
+
+## StudyTools
+
+Themes, a Start page with schedule and widgets, a grade overview with calculator and backup, study guides and more for Magister.
+Settings open from "Study Tools" in Magister's left bar (on the login page: the footer).
+
+| | |
+|---|---|
+| Kept | Themes, Start page, grades, study guides, books, shortcuts, hotkeys, login autofill |
+| Lost | Toolbar popup and its previews, theme store and `.sttheme` files, settings sync |
+| Changed | The sign-in token is read in the page and kept in memory only |
+
+This is school software: try it read-only first, in a separate Safari profile, and keep the Firefox extension until the
+checklist passes. No licence file upstream, so personal use only. Source: <https://github.com/QkeleQ10/Study-Tools>.
+Details: `src/studytools/NOTES.md`.
 
 ## Licences
 

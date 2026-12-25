@@ -31,6 +31,12 @@ const ALLOWED_HOSTS = {
   cleanplaats: [
     SVG_NAMESPACE, 'github.com', 'mozilla.org', 'fukuchi.org', 'www.hzcdn.io', 'addons.mozilla.org', 'chromewebstore.google.com',
     'api.cleanplaats.com', 'www.cleanplaats.com', 'www.marktplaats.nl', 'www.2dehands.be', 'www.2ememain.be', 't.me', 'buymeacoffee.com'
+  ],
+  // Links, theme preset images and seasonal art that the original extension ships.
+  studytools: [
+    SVG_NAMESPACE, 'github.com', 'raw.githubusercontent.com', 'wallpapers.com', 'static.vecteezy.com', 'encrypted-tbn0.gstatic.com',
+    'i.imgur.com', 'unpkg.com', 'external-preview.redd.it', 'calendar.magister.net', 'www.myinstants.com', 'www.creativefabrica.com',
+    'static.wikia.nocookie.net', 'chromewebstore.google.com', 'discord.gg', 'paypal.me', 'qkeleq10.github.io'
   ]
 };
 
