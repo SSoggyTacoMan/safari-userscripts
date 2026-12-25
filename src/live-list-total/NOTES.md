@@ -43,10 +43,10 @@ On `verlanglijst.online/mijnlijstjes*`:
 - Previous Chromium fixture pass: `€ 1,50` + `€ 2,25` + `€ 10,00` → banner `€ 13.75`, settings panel usable at mobile width.
 - Installed copy in the Userscripts folder is byte-identical to `dist/live-list-total.user.js`
 
-## Known defect (found 2026-12-25 by reading the CSS; not yet seen in Safari)
+## Fixed 2026-12-25 (not yet seen in Safari)
 
-- Position **Bottom Left**: the gear (`left: 12px; bottom: 12px`, 36×36, z-index 10001) sits on top of the banner (`left: 10px; bottom: 10px`, z-index 10000) and covers the start of the total. Text begins about 27px from the left edge, the gear reaches 48px. The local tests and `browser-e2e.js` do not check for overlap.
-- Possible fix, not applied: when `position === 'bottom-left'`, offset the banner above the gear (`bottom: 56px`).
+- Position **Bottom Left**: the gear (`left: 12px`, 36px wide, z-index 10001) covered the start of the banner (`left: 10px`). The banner now sits at `left: 56px`, beside the gear. This differs from the original extension, which had no gear and used 10px.
+- `live-list-total.test.mjs` checks that the banner starts right of the gear; 9/9 passing.
 
 ## Still needs a live Safari test
 

@@ -62,7 +62,7 @@ async function (phase) {
   const POS = {
     brf: JSON.stringify(['', '0px', '0px', '']),
     br: JSON.stringify(['', '10px', '10px', '']),
-    bl: JSON.stringify(['', '', '10px', '10px']),
+    bl: JSON.stringify(['', '', '10px', '56px']),
     tr: JSON.stringify(['10px', '10px', '', '']),
     tl: JSON.stringify(['10px', '', '', '10px'])
   };
