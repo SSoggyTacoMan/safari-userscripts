@@ -154,8 +154,7 @@ export class ClaudeParser extends ChatParser {
             // Fallback: try to read the header from DOM
             const header =
               el.querySelector('.flex.items-center.gap-2') || el.querySelector('.font-bold');
-            const headerText = header ? (header.textContent || header.innerText) : '';
-            const fallbackTitle = headerText.split(/\r?\n/)[0].trim() || 'Unknown Artifact';
+            const fallbackTitle = header ? header.innerText.split('\n')[0] : 'Unknown Artifact';
             content = `\n> [Artifact: ${fallbackTitle} - content extraction failed]\n`;
           }
         }

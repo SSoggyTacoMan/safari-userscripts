@@ -26,7 +26,7 @@ const ALLOWED_HOSTS = {
   'ai-chat-export': [
     'claude.ai', 'chatgpt.com', 'chat.deepseek.com', 'chat.mistral.ai', 'gemini.google.com', 'chat.qwenlm.ai',
     'chat.qwen.ai', 'meta.ai', 'www.meta.ai', 'perplexity.ai', 'www.perplexity.ai', 'www.google.com', 'github.com',
-    'ai.ssoggy.me', 'schemas.openxmlformats.org', SVG_NAMESPACE
+    'ai.ssoggy.com', 'schemas.openxmlformats.org', SVG_NAMESPACE
   ]
 };
 

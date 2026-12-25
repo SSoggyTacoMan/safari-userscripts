@@ -67,7 +67,7 @@ Source: <https://github.com/Aron220/GlazenBol>. Details: `src/glazenbol/NOTES.md
 ## AI-Chat-Export
 
 Exports Claude, ChatGPT, Gemini, DeepSeek, Mistral, Meta AI, Perplexity, Qwen and Google Search AI chats from an in-page
-Export button to Markdown, text, JSON, HTML or DOCX, copies Markdown, or uploads the chat to `ai.ssoggy.me` for a share link.
+Export button to Markdown, text, JSON, HTML or DOCX, copies Markdown, or uploads the chat to `ai.ssoggy.com` for a share link.
 
 | | |
 |---|---|
@@ -75,7 +75,7 @@ Export button to Markdown, text, JSON, HTML or DOCX, copies Markdown, or uploads
 | Lost | Toolbar popup (replaced by the floating Export button and dialog) |
 | Added | Drag-to-move button position, `qwenlm.ai` host, escaping fixes for HTML/DOCX/math, quoted-excerpt detection |
 
-The share upload needs Userscripts to allow requests to `ai.ssoggy.me`. Source: <https://github.com/SSoggyTacoMan/AI-Chat-Export>
+The share upload needs Userscripts to allow requests to `ai.ssoggy.com`. Source: <https://github.com/SSoggyTacoMan/AI-Chat-Export>
 (GPL-3.0, Turndown MIT). Details: `src/ai-chat-export/NOTES.md`.
 
 ## Licences

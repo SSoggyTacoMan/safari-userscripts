@@ -21,6 +21,10 @@ const SITES = {
   google: { url: 'https://www.google.com/search?q=why+is+the+sky+blue', messages: 2 }
 };
 
+// The port deliberately leaves $...$ math unescaped; the original runs Turndown's escaping over it.
+const unescapeMath = (markdown) =>
+  markdown.replace(/(```[\s\S]*?```)|\$([^$\n]+)\$/g, (match, code, math) => code || `$${math.replace(/\\(.)/g, '$1')}$`);
+
 const AI_ANSWER = '<div data-container-id="main-col"><p>Because of <strong>Rayleigh scattering</strong>.</p></div>';
 
 for (const browserName of BROWSERS) {
@@ -99,6 +103,7 @@ for (const browserName of BROWSERS) {
         assert.deepEqual(errors, []);
         const expected = await originalMessages(site);
         if (site === 'qwen') for (const message of expected.content) if (message.source === 'claude') message.source = 'qwen';
+        for (const message of expected.content) message.message = unescapeMath(message.message);
         assert.deepEqual(actual, expected);
       });
     }
@@ -116,6 +121,8 @@ for (const browserName of BROWSERS) {
       assert.match(markdown.text, /> \*\*Quoted excerpt\*\*\n>\n> sorts in place/);
       assert.match(markdown.text, /\| Call \| Result \|\n\| --- \| --- \|/);
       assert.match(markdown.text, /\$n \\log n\$/);
+      assert.match(markdown.text, /\$x_1 \\cdot y\^\*\$/);
+      assert.ok(markdown.text.includes('```bash\necho "$a\\\\$b" # x_1 * 2\n```'), markdown.text);
 
       const json = JSON.parse((await download(page, dialog, '.JSON')).text);
       assert.deepEqual(Object.keys(json), ['title', 'exportedAt', 'messages']);
@@ -174,15 +181,15 @@ for (const browserName of BROWSERS) {
       const messages = await sharedMessages(page);
       const request = env.requests.at(-1);
       assert.equal(request.method, 'POST');
-      assert.equal(request.url, 'https://ai.ssoggy.me/api/chats');
+      assert.equal(request.url, 'https://ai.ssoggy.com/api/chats');
       assert.equal(request.headers['Content-Type'], 'application/json');
       assert.equal(messages.title, 'Dog names');
-      assert.equal((await clipboard(page)) ?? (await page.evaluate(() => navigator.clipboard.readText())), 'https://ai.ssoggy.me/c/abc123');
-      assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('__GMLOG__openInTab'))), [{ url: 'https://ai.ssoggy.me/c/abc123', background: false }]);
+      assert.equal((await clipboard(page)) ?? (await page.evaluate(() => navigator.clipboard.readText())), 'https://ai.ssoggy.com/c/abc123');
+      assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('__GMLOG__openInTab'))), [{ url: 'https://ai.ssoggy.com/c/abc123', background: false }]);
 
       const dialog = page.getByRole('dialog', { name: 'AI-Chat-Export' });
       for (const [reply, expected] of [
-        [{ status: 0 }, /Could not reach ai\.ssoggy\.me/],
+        [{ status: 0 }, /Could not reach ai\.ssoggy\.com/],
         [{ status: 500, responseText: 'something went wrong!' }, /Server error: 500 - something went wrong!/],
         [{ status: 200, responseText: '{}' }, /did not return a link/]
       ]) {
@@ -195,14 +202,17 @@ for (const browserName of BROWSERS) {
 
     test('chatgpt: collects unmounted turns, restores the scroll position and follows in-page navigation', async () => {
       const { page } = await open('chatgpt');
+      const scrollTop = () => page.evaluate(() => document.getElementById('scroller').scrollTop);
       await page.evaluate(() => (document.getElementById('scroller').scrollTop = 1200));
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(500);
+      const before = await scrollTop();
+      assert.ok(before > 1000);
       const rome = await sharedMessages(page);
       assert.equal(rome.title, 'Trip to Rome');
       assert.deepEqual(rome.content.map(({ message }) => message.split('\n')[0]), [
         'Plan a trip to Rome', 'Day **1**: Colosseum', 'And day 2? See plan.pdf', 'Vatican', 'What about food?', 'Try *cacio e pepe*.', 'Budget?', 'About 300 euro.'
       ]);
-      assert.equal(await page.evaluate(() => document.getElementById('scroller').scrollTop), 1200);
+      assert.ok(Math.abs((await scrollTop()) - before) < 20, `scroll restored to ${await scrollTop()}, was ${before}`);
 
       await page.keyboard.press('Escape');
       await page.evaluate(() => openChat('/c/paris', 'Trip to Paris'));

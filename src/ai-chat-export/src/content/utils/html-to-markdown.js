@@ -35,6 +35,14 @@ export function convertToMarkdown(htmlContent, options = {}) {
     ...options,
   });
 
+  // Turndown escapes markdown characters in text. Inside $...$ math that would corrupt LaTeX such as \log or x_1.
+  const escapeText = turndownService.escape;
+  turndownService.escape = (text) =>
+    text
+      .split(/(\$\$[^$]+\$\$|\$[^\s$](?:[^$\n]*[^\s$])?\$(?!\d))/)
+      .map((part, index) => (index % 2 ? part : escapeText(part)))
+      .join('');
+
   // Preserve <think> tags for DeepSeek R1 exports
   turndownService.keep(['think']);
 
@@ -245,9 +253,7 @@ export function convertToMarkdown(htmlContent, options = {}) {
   }
 
   try {
-    let markdown = turndownService.turndown(html);
-    // Turndown escapes every backslash; inside $...$ math that doubles LaTeX commands such as \log.
-    markdown = markdown.replace(/\$([^$\n]+)\$/g, (_, math) => `$${math.replace(/\\\\/g, '\\')}$`);
+    const markdown = turndownService.turndown(html);
     return markdown.trim();
   } catch (error) {
     console.error('Error converting HTML to markdown:', error);

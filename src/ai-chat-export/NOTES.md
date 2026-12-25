@@ -14,13 +14,12 @@ The parsers still run verbatim; only the parts below differ.
 | `index.js` | New entry point: floating Export button, parser detection, Google AI answer check, URL-change tracking. Replaces `content/loader.js` and the toolbar popup. |
 | `ui.js`, `ui.css` | Modal in a shadow root with the same actions as `popup.html`: Share Online, Copy as Markdown, `.MD`, `.TXT`, `.JSON`, `.HTML`, `.DOCX`. Shows the extraction/upload errors in the same place. |
 | `content/main.js` | `chrome.runtime.onMessage` (`getMessages`) becomes the exported `getMessages()`. The parser is re-detected on every call, so SPA navigation works. |
-| `content/parsers/claude.js`, `content/claude_react_reader.page.js` | `chrome.runtime.getURL(...)` + `<script src>` becomes `shared/inject-page.js` (reuses a CSP nonce, falls back gracefully when blocked). The artifact header fallback reads `textContent` so a line-broken header keeps its first line. |
+| `content/parsers/claude.js`, `content/claude_react_reader.page.js` | `chrome.runtime.getURL(...)` + `<script src>` becomes `shared/inject-page.js` (reuses a CSP nonce). When the CSP blocks it, artifacts fall back to the title-only line, as in the original. |
 | `content/parsers/qwen.js` | Also matches `chat.qwenlm.ai` (the host in the manifest) in addition to `chat.qwen.ai`. |
 | `export-utils.js` | `downloadFile` moved to `shared/download.js`. Tables end with a blank line so the text after them is still parsed; links are rendered and non-http(s) schemes become `#`; raw HTML in messages is escaped for the HTML export. |
-| `content/utils/html-to-markdown.js` | Restores single backslashes inside `$...$` math after Turndown escaping (CSP-safe). |
+| `content/utils/html-to-markdown.js` | Text inside `$...$` / `$$...$$` is not Markdown-escaped, so `\log` or `x_1` stay valid LaTeX. Code blocks are untouched. |
 | `excerpt-utils.js` | Also recognises the Turndown-escaped header (`excerpt\_from\_previous\_claude\_message.txt:`), which is what Claude actually emits. |
-| `share.js` | `fetch` → `GM.xmlHttpRequest` through `gmFetch`; same `https://ai.ssoggy.me/api/chats` endpoint and POST body. |
-| `excerpt-utils.js` | Bundled instead of loaded with `<script>` (strict CSP). |
+| `share.js` | `fetch` → `GM.xmlHttpRequest` through `gmFetch`, same path and body, but on `https://ai.ssoggy.com`: `ai.ssoggy.me` now answers with a 301, which turns the upload into a GET and breaks it (the Firefox extension has the same problem today). |
 
 Dropped: `content/loader.js` (manifest dynamic import), `popup.html`, `popup.js` (replaced by the in-page dialog), `formatters/*` (unused by the popup).
 
@@ -33,8 +32,8 @@ link copy + new tab, and the same error messages.
 Lost: the toolbar popup (now an in-page Export button at the bottom corner; drag it to move it, the position is remembered).
 Google Search AI only shows the button while an AI answer is present on the page.
 
-Fixed while porting: the share link points at `ai.ssoggy.me` (the original popup used that origin too), HTML/DOCX escaping,
-quoted-excerpt detection on Claude, and math backslashes in Markdown.
+Fixed while porting: the upload and share link use `ai.ssoggy.com`, raw HTML and `javascript:` links are neutralised in the HTML
+export, quoted excerpts are recognised on Claude, and math is no longer escaped in Markdown.
 
 ## Checked
 
