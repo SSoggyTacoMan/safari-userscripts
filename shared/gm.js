@@ -26,12 +26,8 @@ export async function gmList() {
 }
 
 export async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch (error) {
-    if (!hasGM('setClipboard')) throw error;
-    await GM.setClipboard(text, 'text/plain');
-  }
+  if (hasGM('setClipboard')) return GM.setClipboard(text, 'text/plain');
+  await navigator.clipboard.writeText(text);
 }
 
 export async function gmFetch(url, { method = 'GET', headers = {}, body, timeout = 30000 } = {}) {

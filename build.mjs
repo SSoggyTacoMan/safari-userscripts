@@ -95,7 +95,7 @@ export async function bundle(slug) {
     charset: 'utf8',
     legalComments: 'inline',
     logLevel: 'warning',
-    loader: { '.css': 'text', '.svg': 'text', '.html': 'text', '.png': 'dataurl', '.ttf': 'dataurl' },
+    loader: { '.page.js': 'text', '.css': 'text', '.svg': 'text', '.html': 'text', '.png': 'dataurl', '.ttf': 'dataurl' },
     define: {
       __SCRIPT_NAME__: JSON.stringify(meta.name?.[0]),
       __SCRIPT_VERSION__: JSON.stringify(meta.version?.[0])

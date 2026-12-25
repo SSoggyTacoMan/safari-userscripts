@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Trip to Rome</title>
+<style>
+#scroller { height: 600px; overflow-y: auto; }
+section { min-height: 500px; }
+</style></head>
+<body>
+<main><div id="scroller"><div id="thread"></div></div></main>
+<button data-testid="model-selector-dropdown">ChatGPT 5</button>
+<script nonce="fixture">
+  const chats = {
+    '/c/rome': ['Plan a trip to Rome', '<p>Day <strong>1</strong>: Colosseum</p><pre><code class="language-bash">open maps</code></pre>', 'And day 2? See plan.pdf', '<p>Vatican</p><ol><li>Museum</li><li>Dome</li></ol>', 'What about food?', '<p>Try <em>cacio e pepe</em>.</p>', 'Budget?', '<p>About 300 euro.</p>'],
+    '/c/paris': ['Plan a trip to Paris', '<p>Louvre first.</p>']
+  };
+  let observer;
+  window.openChat = (path, title) => {
+    observer?.disconnect();
+    history.pushState({}, '', path);
+    document.title = title;
+    const thread = document.getElementById('thread');
+    thread.replaceChildren(...chats[path].map((content, index) => {
+      const turn = document.createElement('section');
+      turn.dataset.testid = `conversation-turn-${index + 1}`;
+      return turn;
+    }));
+    observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const index = Number(target.dataset.testid.split('-').pop()) - 1;
+        const role = index % 2 ? 'assistant' : 'user';
+        target.innerHTML = isIntersecting
+          ? `<div data-message-author-role="${role}" data-message-id="${path}-${index}">${role === 'user' ? `<div class="whitespace-pre-wrap">${chats[path][index]}</div>` : `<div class="markdown">${chats[path][index]}<button>Copy code</button></div>`}</div>`
+          : '';
+      }
+    }, { root: document.getElementById('scroller') });
+    thread.querySelectorAll('section').forEach((turn) => observer.observe(turn));
+  };
+  openChat('/c/rome', 'Trip to Rome');
+</script>
+</body>
+</html>

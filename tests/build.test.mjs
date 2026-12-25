@@ -22,7 +22,12 @@ const FORBIDDEN = [
 
 const SVG_NAMESPACE = 'www.w3.org';
 const ALLOWED_HOSTS = {
-  glazenbol: [SVG_NAMESPACE, 'github.com', 'www.buymeacoffee.com']
+  glazenbol: [SVG_NAMESPACE, 'github.com', 'www.buymeacoffee.com'],
+  'ai-chat-export': [
+    'claude.ai', 'chatgpt.com', 'chat.deepseek.com', 'chat.mistral.ai', 'gemini.google.com', 'chat.qwenlm.ai',
+    'chat.qwen.ai', 'meta.ai', 'www.meta.ai', 'perplexity.ai', 'www.perplexity.ai', 'www.google.com', 'github.com',
+    'ai.ssoggy.me', 'schemas.openxmlformats.org', SVG_NAMESPACE
+  ]
 };
 
 describe('build metadata checks', () => {

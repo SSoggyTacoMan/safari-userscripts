@@ -1,0 +1,46 @@
+# AI-Chat-Export port notes
+
+Port of AI-Chat-Export 1.0.0 (`ai-chat-export@ai.ssoggy.me.xpi`) to one userscript, `dist/ai-chat-export.user.js`.
+Upstream: <https://github.com/SSoggyTacoMan/AI-Chat-Export> (GPL-3.0). Turndown is MIT (<https://github.com/mixmark-io/turndown>).
+Personal-use port; the XPI itself has no licence file.
+
+## What changed
+
+`src/content/main.js`, `parsers/`, `utils/html-to-markdown.js` and `lib/turndown.js` are the original ES modules.
+The parsers still run verbatim; only the parts below differ.
+
+| File | Change |
+|---|---|
+| `index.js` | New entry point: floating Export button, parser detection, Google AI answer check, URL-change tracking. Replaces `content/loader.js` and the toolbar popup. |
+| `ui.js`, `ui.css` | Modal in a shadow root with the same actions as `popup.html`: Share Online, Copy as Markdown, `.MD`, `.TXT`, `.JSON`, `.HTML`, `.DOCX`. Shows the extraction/upload errors in the same place. |
+| `content/main.js` | `chrome.runtime.onMessage` (`getMessages`) becomes the exported `getMessages()`. The parser is re-detected on every call, so SPA navigation works. |
+| `content/parsers/claude.js`, `content/claude_react_reader.page.js` | `chrome.runtime.getURL(...)` + `<script src>` becomes `shared/inject-page.js` (reuses a CSP nonce, falls back gracefully when blocked). The artifact header fallback reads `textContent` so a line-broken header keeps its first line. |
+| `content/parsers/qwen.js` | Also matches `chat.qwenlm.ai` (the host in the manifest) in addition to `chat.qwen.ai`. |
+| `export-utils.js` | `downloadFile` moved to `shared/download.js`. Tables end with a blank line so the text after them is still parsed; links are rendered and non-http(s) schemes become `#`; raw HTML in messages is escaped for the HTML export. |
+| `content/utils/html-to-markdown.js` | Restores single backslashes inside `$...$` math after Turndown escaping (CSP-safe). |
+| `excerpt-utils.js` | Also recognises the Turndown-escaped header (`excerpt\_from\_previous\_claude\_message.txt:`), which is what Claude actually emits. |
+| `share.js` | `fetch` → `GM.xmlHttpRequest` through `gmFetch`; same `https://ai.ssoggy.me/api/chats` endpoint and POST body. |
+| `excerpt-utils.js` | Bundled instead of loaded with `<script>` (strict CSP). |
+
+Dropped: `content/loader.js` (manifest dynamic import), `popup.html`, `popup.js` (replaced by the in-page dialog), `formatters/*` (unused by the popup).
+
+## Parity
+
+Works as in the extension: all nine parsers (Claude, ChatGPT, Gemini, DeepSeek, Mistral, Meta AI, Perplexity, Qwen, Google Search AI),
+same message/thinking shape and JSON schema, Markdown/Text/HTML/DOCX output, filename rules, clipboard copy, Share Online upload with
+link copy + new tab, and the same error messages.
+
+Lost: the toolbar popup (now an in-page Export button at the bottom corner; drag it to move it, the position is remembered).
+Google Search AI only shows the button while an AI answer is present on the page.
+
+Fixed while porting: the share link points at `ai.ssoggy.me` (the original popup used that origin too), HTML/DOCX escaping,
+quoted-excerpt detection on Claude, and math backslashes in Markdown.
+
+## Checked
+
+- `tests/ai-chat-export.test.mjs`: 17 behaviour tests in WebKit. Each parser is compared message-for-message with the original
+  extension's `content/main.js`; Markdown, JSON, TXT, HTML and DOCX downloads are checked (DOCX unzipped); copy, share upload,
+  server errors, ChatGPT scroll/unmounted turns and SPA navigation, Google answer gating, empty chats, strict CSP.
+- `tests/build.test.mjs`: metadata, granted APIs, dist up to date, no unexpected hosts.
+
+Not checked: a real Safari and live accounts on each site. See `tests/manual-checklists.md`.

@@ -9,7 +9,7 @@ Ports of Firefox extensions to [Userscripts for Safari](https://github.com/quoid
 | `Claude Counter` | Claude Counter 0.4.2 (official userscript) | Tier 1, see `src/claude-counter/NOTES.md` |
 | `Convert Case` | Convert Case 2.6.0 | Tier 1, see `src/convert-case/NOTES.md` |
 | `GlazenBol` | GlazenBol 0.1.4 | built, waiting for a live Safari check |
-| `AI-Chat-Export` | AI-Chat-Export 1.0.0 | not started |
+| `AI-Chat-Export` | AI-Chat-Export 1.0.0 | built, waiting for a live Safari check |
 | `Cleanplaats` | Cleanplaats 3.0.4 | not started |
 | `StudyTools` | StudyTools 3.16.3 | not started |
 
@@ -62,6 +62,21 @@ brands, set a default sort order and turn on dark mode.
 
 Known issue, same as the extension: each open tab saves its own copy of the block lists, so the last tab to save wins.
 Source: <https://github.com/Aron220/GlazenBol>. Details: `src/glazenbol/NOTES.md`.
+
+
+## AI-Chat-Export
+
+Exports Claude, ChatGPT, Gemini, DeepSeek, Mistral, Meta AI, Perplexity, Qwen and Google Search AI chats from an in-page
+Export button to Markdown, text, JSON, HTML or DOCX, copies Markdown, or uploads the chat to `ai.ssoggy.me` for a share link.
+
+| | |
+|---|---|
+| Kept | All nine parsers, same message/JSON shape, thinking blocks, all five download formats plus copy, share upload and link |
+| Lost | Toolbar popup (replaced by the floating Export button and dialog) |
+| Added | Drag-to-move button position, `qwenlm.ai` host, escaping fixes for HTML/DOCX/math, quoted-excerpt detection |
+
+The share upload needs Userscripts to allow requests to `ai.ssoggy.me`. Source: <https://github.com/SSoggyTacoMan/AI-Chat-Export>
+(GPL-3.0, Turndown MIT). Details: `src/ai-chat-export/NOTES.md`.
 
 ## Licences
 

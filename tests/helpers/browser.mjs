@@ -38,7 +38,7 @@ export async function bundleForTest(source) {
     alias: ALIAS,
     format: 'iife',
     target: 'safari16',
-    loader: { '.css': 'text', '.png': 'dataurl', '.svg': 'text' },
+    loader: { '.page.js': 'text', '.css': 'text', '.png': 'dataurl', '.svg': 'text' },
     define: { __SCRIPT_NAME__: '"test"', __SCRIPT_VERSION__: '"0"' }
   });
   return result.outputFiles[0].text;
