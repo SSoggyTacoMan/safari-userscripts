@@ -1,0 +1,180 @@
+/**
+ * Background URL rewriting and DNR rule management.
+ */
+
+function parseHashOptions(hashStr) {
+    const options = {};
+    if (!hashStr || hashStr.length < 2) return options;
+    const hashKeysValues = hashStr.substring(1).split('|');
+    for (let i = 0; i < hashKeysValues.length; ++i) {
+        const keyValue = hashKeysValues[i].split(':');
+        if (keyValue.length !== 2) continue;
+        options[keyValue[0]] = keyValue[1];
+    }
+    return options;
+}
+
+function buildHashOptions(options) {
+    const entries = Object.entries(options).filter(([_, v]) => v && v !== '');
+    if (entries.length === 0) return '';
+    let hashStr = '#';
+    for (const key in options) {
+        if (options[key] && options[key] !== '') {
+            hashStr += key + ':' + options[key] + '|';
+        }
+    }
+    if (hashStr.endsWith('|')) {
+        hashStr = hashStr.substring(0, hashStr.length - 1);
+    }
+    return hashStr;
+}
+
+function getModifiedUrlIfNeeded(urlString, currentResultsPerPage, currentDefaultSortMode) {
+    const url = new URL(urlString);
+    const options = parseHashOptions(url.hash);
+    let needsRewrite = false;
+    const hasExplicitSort = Boolean(options.sortBy && options.sortOrder);
+
+    if (!Object.prototype.hasOwnProperty.call(options, 'limit') || options.limit !== currentResultsPerPage) {
+        options.limit = currentResultsPerPage;
+        needsRewrite = true;
+    }
+
+    if (currentDefaultSortMode !== 'standard') {
+        const sortConfig = SORT_MODES[currentDefaultSortMode];
+        if (sortConfig && (!hasExplicitSort || options.sortBy !== sortConfig.sortBy || options.sortOrder !== sortConfig.sortOrder)) {
+            options.sortBy = sortConfig.sortBy;
+            options.sortOrder = sortConfig.sortOrder;
+            needsRewrite = true;
+        }
+    } else if (hasExplicitSort) {
+        delete options.sortBy;
+        delete options.sortOrder;
+        needsRewrite = true;
+    }
+
+    if (needsRewrite) {
+        url.hash = buildHashOptions(options);
+        return url.href;
+    }
+    return null;
+}
+
+async function updateApiRequestRules(currentResultsPerPage, currentDefaultSortMode) {
+    console.log(`Cleanplaats: updateApiRequestRules called with RPP: ${currentResultsPerPage}, Sort: ${currentDefaultSortMode}`);
+    const rulesToRemove = [API_RULE_ID];
+    const rulesToAdd = [];
+    const shouldModifyApi = currentResultsPerPage !== '30';
+
+    if (shouldModifyApi) {
+        // A single substring urlFilter scoped by requestDomains; '|'-joined
+        // alternatives are not valid urlFilter syntax and Firefox rejects them.
+        const rule = {
+            id: API_RULE_ID,
+            priority: 1,
+            action: { type: 'redirect', redirect: { transform: { queryTransform: { removeParams: [], addOrReplaceParams: [] } } } },
+            condition: { urlFilter: API_URL_FILTER, requestDomains: API_REQUEST_DOMAINS, resourceTypes: ['xmlhttprequest'] }
+        };
+        if (currentResultsPerPage !== '30') {
+            rule.action.redirect.transform.queryTransform.addOrReplaceParams.push({ key: 'limit', value: currentResultsPerPage });
+        }
+        rulesToAdd.push(rule);
+        console.log('Cleanplaats: Adding declarativeNetRequest rule:', JSON.parse(JSON.stringify(rule)));
+    } else {
+        console.log('Cleanplaats: Removing declarativeNetRequest rule as settings are default.');
+    }
+    try {
+        await browserAPI.declarativeNetRequest.updateDynamicRules({ removeRuleIds: rulesToRemove, addRules: rulesToAdd });
+        console.log('Cleanplaats: declarativeNetRequest rules updated successfully.');
+    } catch (error) {
+        console.error('Cleanplaats: Error updating declarativeNetRequest rules:', error, JSON.stringify(rulesToAdd));
+    }
+}
+
+// Blocks ad/tracking requests outright. resourceTypes is intentionally omitted:
+// declarativeNetRequest then matches every type *except* main_frame, so the page
+// itself always loads. initiatorDomains keeps the rules from firing anywhere but
+// the three marketplace sites.
+async function updateAdBlockingRules(promotedListingsHidden) {
+    const activeRules = promotedListingsHidden
+        ? AD_BLOCK_RULES.concat(PROMOTED_BLOCK_RULES)
+        : AD_BLOCK_RULES;
+
+    const rulesToAdd = activeRules.map(rule => ({
+        id: rule.id,
+        priority: 1,
+        action: { type: 'block' },
+        condition: {
+            urlFilter: rule.urlFilter,
+            initiatorDomains: API_REQUEST_DOMAINS
+        }
+    }));
+
+    try {
+        await browserAPI.declarativeNetRequest.updateDynamicRules({
+            removeRuleIds: ALL_BLOCK_RULE_IDS,
+            addRules: rulesToAdd
+        });
+        console.log(`Cleanplaats: Ad blocking rules updated (${rulesToAdd.length} active, promoted=${promotedListingsHidden}).`);
+    } catch (error) {
+        console.error('Cleanplaats: Error updating ad blocking rules:', error, JSON.stringify(rulesToAdd));
+    }
+}
+
+async function handleHashNavigation(details) {
+    await settingsReadyPromise;
+    if (details.frameId !== 0 || details.parentFrameId !== -1) return;
+
+    console.log('Cleanplaats: handleHashNavigation triggered.', `URL: ${details.url}`, `Transition: ${details.transitionType}`);
+
+    const urlMatches = HASH_URL_PATTERNS.some(pattern => details.url.startsWith(pattern));
+    if (!urlMatches) {
+        console.log('Cleanplaats: handleHashNavigation - URL does not match HASH_URL_PATTERNS, skipping.', details.url);
+        return;
+    }
+
+    const newUrl = getModifiedUrlIfNeeded(details.url, resultsPerPage, defaultSortMode);
+    console.log(`Cleanplaats: handleHashNavigation - Original URL: ${details.url}, Processed newUrl: ${newUrl}`);
+
+    if (newUrl && newUrl !== details.url) {
+        console.log(`Cleanplaats: Rewriting URL via onBeforeNavigate from ${details.url} to ${newUrl}`);
+        browserAPI.tabs.update(details.tabId, { url: newUrl });
+        if (details.transitionType === undefined) {
+            console.log(`Cleanplaats: TransitionType was undefined. Attempting follow-up reload for ${newUrl}`);
+            setTimeout(async () => {
+                try {
+                    const tab = await browserAPI.tabs.get(details.tabId);
+                    if (tab && tab.url === newUrl) {
+                        console.log(`Cleanplaats: Tab ${details.tabId} URL matches, proceeding with reload.`);
+                        browserAPI.tabs.reload(details.tabId);
+                    } else {
+                        console.log(`Cleanplaats: Tab ${details.tabId} URL changed or tab closed (current: ${tab ? tab.url : 'N/A'}), skipping reload.`);
+                    }
+                } catch (error) {
+                    console.warn(`Cleanplaats: Error getting tab ${details.tabId} for reload: ${error.message}`);
+                }
+            }, 150);
+        }
+    }
+}
+
+async function handleHistoryStateUpdated(details) {
+    await settingsReadyPromise;
+    if (details.frameId !== 0 || details.parentFrameId !== -1) return;
+
+    console.log('Cleanplaats: handleHistoryStateUpdated triggered.', `URL: ${details.url}`, `Transition: ${details.transitionType}`);
+
+    const urlMatches = HASH_URL_PATTERNS.some(pattern => details.url.startsWith(pattern));
+    if (!urlMatches) {
+        console.log('Cleanplaats: handleHistoryStateUpdated - URL does not match HASH_URL_PATTERNS, skipping.', details.url);
+        return;
+    }
+
+    const newUrl = getModifiedUrlIfNeeded(details.url, resultsPerPage, defaultSortMode);
+    console.log(`Cleanplaats: handleHistoryStateUpdated - Original URL: ${details.url}, Processed newUrl: ${newUrl}`);
+
+    if (newUrl && newUrl !== details.url) {
+        console.log(`Cleanplaats: Correcting URL via onHistoryStateUpdated from ${details.url} to ${newUrl}`);
+        browserAPI.tabs.update(details.tabId, { url: newUrl });
+    }
+}
