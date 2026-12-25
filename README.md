@@ -8,7 +8,7 @@ Ports of Firefox extensions to [Userscripts for Safari](https://github.com/quoid
 | `Live List Total` | Live List Total 2.3.0 | Tier 1, see `src/live-list-total/NOTES.md` |
 | `Claude Counter` | Claude Counter 0.4.2 (official userscript) | Tier 1, see `src/claude-counter/NOTES.md` |
 | `Convert Case` | Convert Case 2.6.0 | Tier 1, see `src/convert-case/NOTES.md` |
-| `GlazenBol` | GlazenBol 0.1.4 | not started |
+| `GlazenBol` | GlazenBol 0.1.4 | built, waiting for a live Safari check |
 | `AI-Chat-Export` | AI-Chat-Export 1.0.0 | not started |
 | `Cleanplaats` | Cleanplaats 3.0.4 | not started |
 | `StudyTools` | StudyTools 3.16.3 | not started |
@@ -49,7 +49,27 @@ Read from the extension's own content script and background page:
 - GM storage has no change events. `shared/storage-area.js` imitates `chrome.storage`: it notifies this tab, tells other tabs of
   the same origin through a `BroadcastChannel`, and re-reads when a tab becomes visible.
 
+## GlazenBol
+
+Hides sponsored products, ad blocks and "Merkloos" products on bol.com, with a panel to switch filters, block sellers and
+brands, set a default sort order and turn on dark mode.
+
+| | |
+|---|---|
+| Kept | All filters, block lists, "Alles behalve…", counts, panel and bubble, welcome overlay, empty-page toast, dark mode |
+| Lost | Syncing settings between devices |
+| Added | Filters pause in hidden tabs |
+
+Known issue, same as the extension: each open tab saves its own copy of the block lists, so the last tab to save wins.
+Source: <https://github.com/Aron220/GlazenBol>. Details: `src/glazenbol/NOTES.md`.
+
 ## Licences
 
-Cleanplaats is MPL-2.0. Claude Counter is MIT. The other XPIs contain no licence file: those ports are for personal use, so
-check with the upstream project before publishing them.
+| Port | Upstream licence (GitHub, 2026-12-25) |
+|---|---|
+| Claude Counter | MIT |
+| Cleanplaats | MPL-2.0, the licence text is in the XPI |
+| StudyTools | AGPL-3.0, not mentioned in the XPI |
+| AI-Chat-Export | GPL-3.0, not mentioned in the XPI |
+| GlazenBol | none found: personal use only, ask upstream before publishing |
+| uitval, Live List Total, Convert Case | no licence in the XPI: personal use only |

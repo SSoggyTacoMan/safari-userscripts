@@ -20,7 +20,10 @@ const FORBIDDEN = [
   'sendBeacon', 'importScripts'
 ];
 
-const ALLOWED_HOSTS = {};
+const SVG_NAMESPACE = 'www.w3.org';
+const ALLOWED_HOSTS = {
+  glazenbol: [SVG_NAMESPACE, 'github.com', 'www.buymeacoffee.com']
+};
 
 describe('build metadata checks', () => {
   test('a valid header passes', () => {

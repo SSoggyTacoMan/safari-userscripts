@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import playwright from 'playwright-core';
 import { build } from 'esbuild';
-import { distPath, parseMeta, ROOT } from '../../build.mjs';
+import { ALIAS, distPath, parseMeta, ROOT } from '../../build.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURES = path.join(HERE, '..', 'fixtures');
@@ -35,6 +35,7 @@ export async function bundleForTest(source) {
     stdin: { contents: source, resolveDir: ROOT, loader: 'js' },
     bundle: true,
     write: false,
+    alias: ALIAS,
     format: 'iife',
     target: 'safari16',
     loader: { '.css': 'text', '.png': 'dataurl', '.svg': 'text' },
@@ -147,12 +148,12 @@ export async function createEnvironment(browserName, { routes = {}, gmXhr } = {}
       const target = url.startsWith('/') ? origin + url : url;
       tab.scripts = [];
       tab.hosts = hosts;
+      await tab.page.goto(new URL('/__blank', target).href);
       if (!keepStorage) {
-        await tab.page.goto(new URL('/__blank', target).href).catch(() => {});
         await tab.page.evaluate(() => {
           localStorage.clear();
           sessionStorage.clear();
-        }).catch(() => {});
+        });
       }
       tab.scripts = scripts;
       tab.errors.length = 0;
@@ -197,7 +198,7 @@ export const gmStore = (page, file) =>
 export const seedGmStore = (page, file, values) =>
   page.evaluate(
     ([prefix, entries]) => {
-      for (const [key, value] of Object.entries(entries)) localStorage.setItem(prefix + key, JSON.stringify(value));
+      for (const [key, value] of Object.entries(entries)) if (value !== null) localStorage.setItem(prefix + key, JSON.stringify(value));
     },
     [`__GM__${file}---`, values]
   );

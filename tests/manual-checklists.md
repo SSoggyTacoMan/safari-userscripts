@@ -11,3 +11,13 @@ For every script, after installing it as described in the README:
 4. Toggling the script off and reloading removes everything it did.
 5. Web Inspector → Timelines, 60 s without touching the page: CPU stays near 0 %.
 6. It works in a second Safari profile that has Userscripts enabled.
+
+## GlazenBol (bol.com)
+
+- [ ] Search page: sponsored and "Merkloos" products are gone, the panel shows how many.
+- [ ] Homepage "Voor jou" feed, a category page and a product page: junk hidden, the product itself stays.
+- [ ] Click from search to a product, back, and to page 2: filters keep working without a reload.
+- [ ] Hover a product, click "Blokkeer" next to the seller. Reload: still hidden. Unblock it in the panel.
+- [ ] Collapse the panel, reload: still collapsed.
+- [ ] Settings → "Donkere modus voor bol.com": the page turns dark and stays dark after a reload. A short white flash on load is
+      expected, Userscripts injects later than an extension does.

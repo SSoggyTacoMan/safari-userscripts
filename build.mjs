@@ -6,6 +6,7 @@ import { build } from 'esbuild';
 
 export const ROOT = path.dirname(fileURLToPath(import.meta.url));
 export const SLUGS = ['glazenbol', 'ai-chat-export', 'cleanplaats', 'studytools'];
+export const ALIAS = { '@shared': path.join(ROOT, 'shared') };
 
 const META_KEYS = new Set([
   'name', 'namespace', 'version', 'description', 'author', 'license', 'icon', 'match', 'exclude-match', 'include',
@@ -87,6 +88,7 @@ export async function bundle(slug) {
     absWorkingDir: ROOT,
     bundle: true,
     write: false,
+    alias: ALIAS,
     format: 'iife',
     platform: 'browser',
     target: 'safari16',
