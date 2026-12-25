@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live List Total — test fixture (mijnlijstjes)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 24px; color: #222; }
+    h1 { font-size: 22px; }
+    .product { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 8px 0; display: flex; justify-content: space-between; gap: 16px; max-width: 420px; }
+    .product-price { font-weight: 700; }
+    /* Deliberately hostile page CSS to prove the shadow-DOM gear/panel is isolated from page styles */
+    button { background: hotpink; color: lime; padding: 30px; border: 5px dotted orange; }
+    input, select { border: 5px dashed red; background: yellow; }
+  </style>
+</head>
+<body>
+  <h1>Mijn lijstjes (test fixture)</h1>
+  <div id="wishlist">
+    <div class="product" id="p1"><span class="product-name">Boek</span><span class="product-price">€ 1,50</span></div>
+    <div class="product" id="p2"><span class="product-name">Mok</span><span class="product-price">€ 2,25</span></div>
+    <div class="product" id="p3"><span class="product-name">Lamp</span><span class="product-price">€ 10,00</span></div>
+  </div>
+  <p>Fixture page with the same <code>span.product-price</code> markup as verlanglijst.online.</p>
+</body>
+</html>

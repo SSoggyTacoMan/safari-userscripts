@@ -1,0 +1,96 @@
+{
+    "extName": { "message": "Convert Case: maiúsculas e minúsculas" },
+    "extDescription": { "message": "Conversor de maiúsculas e minúsculas: muda o texto para MAIÚSCULAS, minúsculas, Formato Título ou camelCase. Também no Google Docs." },
+    "popupTitle": { "message": "Convert Case" },
+
+    "cmd_uppercase": { "message": "MAIÚSCULAS" },
+    "cmd_lowercase": { "message": "minúsculas" },
+    "cmd_titlecase": { "message": "Formato Título" },
+    "cmd_sentencecase": { "message": "Formato frase" },
+    "cmd_capitalizedcase": { "message": "Formato Maiúsculas" },
+    "cmd_alternatingcase": { "message": "fOrMaTo aLtErNaDo" },
+    "cmd_inversecase": { "message": "iNvErSo" },
+    "cmd_nocase": { "message": "Sem formato" },
+    "cmd_noaccents": { "message": "Sem acentos" },
+    "cmd_camelcase": { "message": "camelCase" },
+    "cmd_pascalcase": { "message": "PascalCase" },
+    "cmd_constantcase": { "message": "SCREAMING_SNAKE_CASE" },
+    "cmd_slugify": { "message": "Slugify" },
+    "cmd_snakecase": { "message": "snake_case" },
+    "cmd_kebabcase": { "message": "kebab-case" },
+    "cmd_dotcase": { "message": "dot.case" },
+
+    "menuCounts": { "message": "Contagens" },
+    "countCharacters": {
+        "message": "Caracteres: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "42" } }
+    },
+    "countWords": {
+        "message": "Palavras: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "7" } }
+    },
+    "countSentences": {
+        "message": "Frases: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "2" } }
+    },
+    "countLines": {
+        "message": "Linhas: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "3" } }
+    },
+
+    "menuCopyAfterConversion": { "message": "Copiar após a conversão" },
+    "menuKeyboardShortcuts": { "message": "Atalhos de teclado" },
+    "menuSettings": { "message": "Definições" },
+    "menuMoreTools": { "message": "Mais ferramentas" },
+    "menuFancyFonts": { "message": "Fancy Fonts: negrito, itálico e mais" },
+    "rateConvertCase": { "message": "Avalia o Convert Case" },
+    "menuSupport": { "message": "Suporte" },
+    "menuNotSupported": { "message": "Não suportado nesta página" },
+
+    "popupHowToUse": { "message": "Como utilizar" },
+    "popupStep1": { "message": "Seleciona texto em qualquer página" },
+    "popupStep2Html": { "message": "Clica com o botão direito e escolhe <strong>Convert Case</strong>" },
+    "popupStep3": { "message": "Escolhe uma conversão e o texto muda no lugar" },
+    "popupKeyboardShortcuts": { "message": "Atalhos de teclado" },
+    "popupShortcutsNoteHtml": {
+        "message": "Mais atalhos disponíveis: <a href=\"#\" id=\"open-shortcuts\">configura-os aqui</a>."
+    },
+    "noShortcuts": { "message": "Não há atalhos definidos." },
+    "popupSettings": { "message": "Definições" },
+    "popupFancyFonts": { "message": "Também nosso: Fancy Fonts" },
+
+    "optsPageTitle": { "message": "Definições do Convert Case" },
+    "optsLanguage": { "message": "Idioma" },
+    "optsLanguageAuto": { "message": "Automático (seguir o navegador)" },
+    "optsLanguageDesc": { "message": "Escolhe o idioma dos menus e definições da extensão. O texto do manifest (nome da extensão, descrições dos atalhos) segue sempre o idioma do navegador." },
+    "optsDisplay": { "message": "Visualização" },
+    "optsHideDeveloper": { "message": "Ocultar conversões para programadores (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)" },
+    "optsTitleExceptions": { "message": "Exceções do Formato Título" },
+    "optsTitleExceptionsDesc": { "message": "Palavras que não devem ficar em maiúscula no Formato Título (uma por linha). Guarda automaticamente ao escrever." },
+    "optsProperNouns": { "message": "Nomes próprios" },
+    "optsProperNounsDesc": { "message": "A extensão inclui uma lista integrada de nomes próprios e abreviaturas (por ex. iPhone, NASA, McDonald's) que mantêm a capitalização correta no Formato Título, Formato frase e Formato Maiúsculas." },
+    "optsProperNounsEnabled": { "message": "Corrigir automaticamente nomes próprios e abreviaturas" },
+    "optsProperNounsCustom": { "message": "Os seus termos personalizados" },
+    "optsProperNounsCustomHint": { "message": "Um por linha. Cada entrada substitui a capitalização integrada para esse termo." },
+    "optsNoneSpecified": { "message": "Nenhuma especificada" },
+    "optsRestoreDefaults": { "message": "Repor predefinições" },
+    "optsClear": { "message": "Limpar" },
+    "optsKeyboardShortcuts": { "message": "Atalhos de teclado" },
+    "optsKeyboardShortcutsDesc": { "message": "Seleciona texto em qualquer página e prime um destes atalhos para o converter." },
+    "optsShortcutHintHtml": {
+        "message": "Todas as outras conversões também podem ter atalhos: <a href=\"#\" id=\"open-shortcuts\">configura-os aqui</a>."
+    },
+    "optsFancyFontsHtml": {
+        "message": "Também da Convert Case: <a href=\"#\" id=\"sibling-link\">Fancy Fonts</a>, que formata texto em negrito, itálico, caligrafia e mais em qualquer site."
+    },
+    "optsRateHtml": {
+        "message": "Se o Convert Case te é útil, <a href=\"#\" id=\"rate-link\">uma avaliação na loja</a> ajuda outras pessoas a encontrá-lo."
+    },
+
+    "statusSaved": { "message": "Guardado" },
+    "statusDefaultsRestored": { "message": "Predefinições repostas" },
+    "statusCleared": { "message": "Limpo" },
+    "statusDevHidden": { "message": "Conversões para programadores ocultas" },
+    "statusDevVisible": { "message": "Conversões para programadores visíveis" },
+    "statusSaveFailed": { "message": "Não foi possível guardar esta alteração" }
+}

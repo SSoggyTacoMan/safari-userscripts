@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="color-scheme" content="light dark" />
+        <title data-i18n="popupTitle">Convert Case</title>
+      <script type="module" crossorigin src="/popup.js"></script>
+      <link rel="modulepreload" crossorigin href="/assets/rate-link-DF_WGpoU.js">
+      <link rel="stylesheet" crossorigin href="/assets/popup-CPOQfjT_.css">
+    </head>
+    <body>
+        <header class="popup-header">
+            <a href="https://convertcase.net/" target="_blank" rel="noopener noreferrer">
+                <picture>
+                    <source srcset="/logo/logo-dark.svg" media="(prefers-color-scheme: dark)" />
+                    <img src="/logo/logo.svg" alt="Convert Case" width="137" height="22" class="logo" />
+                </picture>
+            </a>
+        </header>
+
+        <section class="section">
+            <h2 class="section-title" data-i18n="popupHowToUse">How to use</h2>
+            <ol class="steps">
+                <li data-i18n="popupStep1">Select text on any page</li>
+                <li data-i18n-html="popupStep2Html">Right-click and choose <strong>Convert Case</strong></li>
+                <li data-i18n="popupStep3">Pick a conversion, and the text changes in place</li>
+            </ol>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title" data-i18n="popupKeyboardShortcuts">Keyboard shortcuts</h2>
+            <!-- Filled from commands.getAll() by shortcuts.js, so a rebound or
+                 unassigned shortcut shows as it really is. -->
+            <ul class="shortcuts" id="shortcuts"></ul>
+            <p class="shortcuts-empty" id="shortcuts-empty" data-i18n="noShortcuts" hidden>No shortcuts are set.</p>
+            <p class="shortcuts-note" data-i18n-html="popupShortcutsNoteHtml">More shortcuts available: <a href="#" id="open-shortcuts">configure them here</a>.</p>
+        </section>
+
+        <footer class="popup-footer">
+            <!-- Shown by sibling-link.js only while Fancy Fonts is not installed -->
+            <!-- Shown by rate-link.js, which shows one of the two at most (see models/rating.js) -->
+            <a href="#" id="sibling-link" class="sibling-link" data-i18n="popupFancyFonts" hidden>Also try Fancy Fonts</a>
+            <a href="#" id="rate-link" class="sibling-link" data-i18n="rateConvertCase" hidden>Rate Convert Case</a>
+            <a href="/options.html" target="_blank" rel="noopener noreferrer" class="btn" data-i18n="popupSettings">Settings</a>
+        </footer>
+
+    </body>
+</html>

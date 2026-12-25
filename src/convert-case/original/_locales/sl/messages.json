@@ -1,0 +1,96 @@
+{
+    "extName": { "message": "Convert Case: velike in male črke" },
+    "extDescription": { "message": "Pretvorba velikih in malih črk: besedilo v VELIKE ČRKE, male črke, Naslovno Obliko ali camelCase. Deluje v Google Dokumentih." },
+    "popupTitle": { "message": "Convert Case" },
+
+    "cmd_uppercase": { "message": "VELIKE ČRKE" },
+    "cmd_lowercase": { "message": "male črke" },
+    "cmd_titlecase": { "message": "Naslovna Oblika" },
+    "cmd_sentencecase": { "message": "Stavčna začetnica" },
+    "cmd_capitalizedcase": { "message": "Kapitalizirane Besede" },
+    "cmd_alternatingcase": { "message": "iZmEnIčNe čRkE" },
+    "cmd_inversecase": { "message": "ObRaTnE ČrKe" },
+    "cmd_nocase": { "message": "Brez oblike" },
+    "cmd_noaccents": { "message": "Brez diakritičnih znakov" },
+    "cmd_camelcase": { "message": "camelCase" },
+    "cmd_pascalcase": { "message": "PascalCase" },
+    "cmd_constantcase": { "message": "SCREAMING_SNAKE_CASE" },
+    "cmd_slugify": { "message": "Slugify" },
+    "cmd_snakecase": { "message": "snake_case" },
+    "cmd_kebabcase": { "message": "kebab-case" },
+    "cmd_dotcase": { "message": "dot.case" },
+
+    "menuCounts": { "message": "Števila" },
+    "countCharacters": {
+        "message": "Znakov: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "42" } }
+    },
+    "countWords": {
+        "message": "Besed: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "7" } }
+    },
+    "countSentences": {
+        "message": "Stavkov: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "2" } }
+    },
+    "countLines": {
+        "message": "Vrstic: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "3" } }
+    },
+
+    "menuCopyAfterConversion": { "message": "Kopiraj po pretvorbi" },
+    "menuKeyboardShortcuts": { "message": "Tipkovne bližnjice" },
+    "menuSettings": { "message": "Nastavitve" },
+    "menuMoreTools": { "message": "Več orodij" },
+    "menuFancyFonts": { "message": "Fancy Fonts: krepko, ležeče in več" },
+    "rateConvertCase": { "message": "Ocenite Convert Case" },
+    "menuSupport": { "message": "Podpora" },
+    "menuNotSupported": { "message": "Na tej strani ni podprto" },
+
+    "popupHowToUse": { "message": "Uporaba" },
+    "popupStep1": { "message": "Izberite besedilo na katerikoli strani" },
+    "popupStep2Html": { "message": "Desni klik in izberite <strong>Convert Case</strong>" },
+    "popupStep3": { "message": "Izberite pretvorbo in besedilo se spremeni na mestu" },
+    "popupKeyboardShortcuts": { "message": "Tipkovne bližnjice" },
+    "popupShortcutsNoteHtml": {
+        "message": "Na voljo je več bližnjic: <a href=\"#\" id=\"open-shortcuts\">nastavite jih tukaj</a>."
+    },
+    "noShortcuts": { "message": "Nastavljena ni nobena bližnjica." },
+    "popupSettings": { "message": "Nastavitve" },
+    "popupFancyFonts": { "message": "Tudi od nas: Fancy Fonts" },
+
+    "optsPageTitle": { "message": "Nastavitve Convert Case" },
+    "optsLanguage": { "message": "Jezik" },
+    "optsLanguageAuto": { "message": "Samodejno (sledi brskalniku)" },
+    "optsLanguageDesc": { "message": "Izberite jezik za menije in nastavitve razširitve. Besedilo manifesta (ime razširitve, opisi bližnjic) vedno sledi jeziku brskalnika." },
+    "optsDisplay": { "message": "Prikaz" },
+    "optsHideDeveloper": { "message": "Skrij razvijalske pretvorbe (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)" },
+    "optsTitleExceptions": { "message": "Izjeme Naslovne Oblike" },
+    "optsTitleExceptionsDesc": { "message": "Besede, ki jih pri Naslovni Obliki ne smemo pisati z veliko (ena na vrstico). Samodejno shranjevanje med tipkanjem." },
+    "optsProperNouns": { "message": "Lastna imena" },
+    "optsProperNounsDesc": { "message": "Razširitev vključuje vgrajen seznam lastnih imen in okrajšav (npr. iPhone, NASA, McDonald's), ki pri pretvorbah Naslovna Oblika, Stavčna začetnica in Kapitalizirane Besede ohranijo pravilno pisavo." },
+    "optsProperNounsEnabled": { "message": "Samodejno popravi lastna imena in okrajšave" },
+    "optsProperNounsCustom": { "message": "Vaši izrazi po meri" },
+    "optsProperNounsCustomHint": { "message": "En na vrstico. Vsak vnos prepiše vgrajeno pisavo za ta izraz." },
+    "optsNoneSpecified": { "message": "Nič navedenega" },
+    "optsRestoreDefaults": { "message": "Obnovi privzete" },
+    "optsClear": { "message": "Počisti" },
+    "optsKeyboardShortcuts": { "message": "Tipkovne bližnjice" },
+    "optsKeyboardShortcutsDesc": { "message": "Izberite besedilo na katerikoli strani in pritisnite eno od teh bližnjic, da ga pretvorite." },
+    "optsShortcutHintHtml": {
+        "message": "Tudi vse druge pretvorbe lahko imajo bližnjice: <a href=\"#\" id=\"open-shortcuts\">nastavite jih tukaj</a>."
+    },
+    "optsFancyFontsHtml": {
+        "message": "Tudi od Convert Case: <a href=\"#\" id=\"sibling-link\">Fancy Fonts</a>, ki na vsakem spletnem mestu oblikuje besedilo krepko, ležeče, pisano in drugače."
+    },
+    "optsRateHtml": {
+        "message": "Če vam Convert Case koristi, <a href=\"#\" id=\"rate-link\">ocena v trgovini</a> pomaga drugim, da ga najdejo."
+    },
+
+    "statusSaved": { "message": "Shranjeno" },
+    "statusDefaultsRestored": { "message": "Privzete obnovljene" },
+    "statusCleared": { "message": "Počiščeno" },
+    "statusDevHidden": { "message": "Razvijalske pretvorbe skrite" },
+    "statusDevVisible": { "message": "Razvijalske pretvorbe vidne" },
+    "statusSaveFailed": { "message": "Te spremembe ni bilo mogoče shraniti" }
+}

@@ -1,0 +1,96 @@
+{
+    "extName": { "message": "Convert Case: Text Case Converter" },
+    "extDescription": { "message": "Case converter: change text to UPPERCASE, lowercase, Title Case, Sentence case or camelCase in place. Works in Google Docs." },
+    "popupTitle": { "message": "Convert Case" },
+
+    "cmd_uppercase": { "message": "UPPER CASE" },
+    "cmd_lowercase": { "message": "lower case" },
+    "cmd_titlecase": { "message": "Title Case" },
+    "cmd_sentencecase": { "message": "Sentence case" },
+    "cmd_capitalizedcase": { "message": "Capitalized Case" },
+    "cmd_alternatingcase": { "message": "aLtErNaTiNg cAsE" },
+    "cmd_inversecase": { "message": "InVeRsE CaSe" },
+    "cmd_nocase": { "message": "No Case" },
+    "cmd_noaccents": { "message": "No Accents" },
+    "cmd_camelcase": { "message": "camelCase" },
+    "cmd_pascalcase": { "message": "PascalCase" },
+    "cmd_constantcase": { "message": "SCREAMING_SNAKE_CASE" },
+    "cmd_slugify": { "message": "Slugify" },
+    "cmd_snakecase": { "message": "snake_case" },
+    "cmd_kebabcase": { "message": "kebab-case" },
+    "cmd_dotcase": { "message": "dot.case" },
+
+    "menuCounts": { "message": "Counts" },
+    "countCharacters": {
+        "message": "Characters: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "42" } }
+    },
+    "countWords": {
+        "message": "Words: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "7" } }
+    },
+    "countSentences": {
+        "message": "Sentences: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "2" } }
+    },
+    "countLines": {
+        "message": "Lines: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "3" } }
+    },
+
+    "menuCopyAfterConversion": { "message": "Copy After Conversion" },
+    "menuKeyboardShortcuts": { "message": "Keyboard Shortcuts" },
+    "menuSettings": { "message": "Settings" },
+    "menuMoreTools": { "message": "More Tools" },
+    "menuFancyFonts": { "message": "Fancy Fonts: bold, italic and more" },
+    "rateConvertCase": { "message": "Rate Convert Case" },
+    "menuSupport": { "message": "Support" },
+    "menuNotSupported": { "message": "Not supported on this page" },
+
+    "popupHowToUse": { "message": "How to use" },
+    "popupStep1": { "message": "Select text on any page" },
+    "popupStep2Html": { "message": "Right-click and choose <strong>Convert Case</strong>" },
+    "popupStep3": { "message": "Pick a conversion, and the text changes in place" },
+    "popupKeyboardShortcuts": { "message": "Keyboard shortcuts" },
+    "popupShortcutsNoteHtml": {
+        "message": "More shortcuts available: <a href=\"#\" id=\"open-shortcuts\">configure them here</a>."
+    },
+    "noShortcuts": { "message": "No shortcuts are set." },
+    "popupSettings": { "message": "Settings" },
+    "popupFancyFonts": { "message": "Also from us: Fancy Fonts" },
+
+    "optsPageTitle": { "message": "Convert Case Extension Settings" },
+    "optsLanguage": { "message": "Language" },
+    "optsLanguageAuto": { "message": "Auto (follow browser)" },
+    "optsLanguageDesc": { "message": "Choose the language for the extension's menus and settings. Manifest text (extension name, keyboard shortcut descriptions) always follows the browser's locale." },
+    "optsDisplay": { "message": "Display" },
+    "optsHideDeveloper": { "message": "Hide developer conversions (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)" },
+    "optsTitleExceptions": { "message": "Title Case Exceptions" },
+    "optsTitleExceptionsDesc": { "message": "Words that should not be capitalized when using Title Case (one per line). Auto-saves as you type." },
+    "optsProperNouns": { "message": "Proper Nouns" },
+    "optsProperNounsDesc": { "message": "The extension ships with a built-in list of proper nouns and abbreviations (e.g. iPhone, NASA, McDonald's) that keep their correct casing in Title Case, Sentence case, and Capitalized Case." },
+    "optsProperNounsEnabled": { "message": "Auto-correct proper nouns and abbreviations" },
+    "optsProperNounsCustom": { "message": "Your custom terms" },
+    "optsProperNounsCustomHint": { "message": "One per line. Each entry overrides the built-in casing for that term." },
+    "optsNoneSpecified": { "message": "None specified" },
+    "optsRestoreDefaults": { "message": "Restore Defaults" },
+    "optsClear": { "message": "Clear" },
+    "optsKeyboardShortcuts": { "message": "Keyboard Shortcuts" },
+    "optsKeyboardShortcutsDesc": { "message": "Select text on any page and press one of these shortcuts to convert it." },
+    "optsShortcutHintHtml": {
+        "message": "All other conversions can also have shortcuts: <a href=\"#\" id=\"open-shortcuts\">configure them here</a>."
+    },
+    "optsFancyFontsHtml": {
+        "message": "Also from Convert Case: <a href=\"#\" id=\"sibling-link\">Fancy Fonts</a>, which styles text in bold, italic, script and more on any site."
+    },
+    "optsRateHtml": {
+        "message": "If Convert Case is useful to you, <a href=\"#\" id=\"rate-link\">a rating in the store</a> helps other people find it."
+    },
+
+    "statusSaved": { "message": "Saved" },
+    "statusDefaultsRestored": { "message": "Defaults restored" },
+    "statusCleared": { "message": "Cleared" },
+    "statusDevHidden": { "message": "Developer conversions hidden" },
+    "statusDevVisible": { "message": "Developer conversions visible" },
+    "statusSaveFailed": { "message": "Could not save this change" }
+}

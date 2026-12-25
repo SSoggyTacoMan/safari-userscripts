@@ -1,0 +1,96 @@
+{
+    "extName": { "message": "Convert Case: Text Case Converter" },
+    "extDescription": { "message": "Case converter: gawing UPPERCASE, lowercase, Title Case o camelCase ang teksto sa mismong pahina. Gumagana rin sa Google Docs." },
+    "popupTitle": { "message": "Convert Case" },
+
+    "cmd_uppercase": { "message": "MALAKING CASE" },
+    "cmd_lowercase": { "message": "maliit na case" },
+    "cmd_titlecase": { "message": "Case ng Pamagat" },
+    "cmd_sentencecase": { "message": "Case ng pangungusap" },
+    "cmd_capitalizedcase": { "message": "Naka-capital Na Case" },
+    "cmd_alternatingcase": { "message": "nAkAhAlInHiNaNg CaSe" },
+    "cmd_inversecase": { "message": "NaKa-InVeRsE nA cAsE" },
+    "cmd_nocase": { "message": "Walang format" },
+    "cmd_noaccents": { "message": "Walang accent" },
+    "cmd_camelcase": { "message": "camelCase" },
+    "cmd_pascalcase": { "message": "PascalCase" },
+    "cmd_constantcase": { "message": "SCREAMING_SNAKE_CASE" },
+    "cmd_slugify": { "message": "Slugify" },
+    "cmd_snakecase": { "message": "snake_case" },
+    "cmd_kebabcase": { "message": "kebab-case" },
+    "cmd_dotcase": { "message": "dot.case" },
+
+    "menuCounts": { "message": "Bilang" },
+    "countCharacters": {
+        "message": "Mga karakter: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "42" } }
+    },
+    "countWords": {
+        "message": "Mga salita: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "7" } }
+    },
+    "countSentences": {
+        "message": "Mga pangungusap: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "2" } }
+    },
+    "countLines": {
+        "message": "Mga linya: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "3" } }
+    },
+
+    "menuCopyAfterConversion": { "message": "Kopyahin Pagkatapos ng Pag-convert" },
+    "menuKeyboardShortcuts": { "message": "Mga Keyboard Shortcut" },
+    "menuSettings": { "message": "Mga Setting" },
+    "menuMoreTools": { "message": "Higit pang Mga Tool" },
+    "menuFancyFonts": { "message": "Fancy Fonts: bold, italic at iba pa" },
+    "rateConvertCase": { "message": "I-rate ang Convert Case" },
+    "menuSupport": { "message": "Suporta" },
+    "menuNotSupported": { "message": "Hindi suportado sa pahinang ito" },
+
+    "popupHowToUse": { "message": "Paano gamitin" },
+    "popupStep1": { "message": "Pumili ng teksto sa alinmang pahina" },
+    "popupStep2Html": { "message": "Mag-right-click at piliin ang <strong>Convert Case</strong>" },
+    "popupStep3": { "message": "Pumili ng conversion at mababago agad ang teksto" },
+    "popupKeyboardShortcuts": { "message": "Mga keyboard shortcut" },
+    "popupShortcutsNoteHtml": {
+        "message": "May higit pang mga shortcut: <a href=\"#\" id=\"open-shortcuts\">i-configure dito</a>."
+    },
+    "noShortcuts": { "message": "Walang nakatakdang shortcut." },
+    "popupSettings": { "message": "Mga Setting" },
+    "popupFancyFonts": { "message": "Mula rin sa amin: Fancy Fonts" },
+
+    "optsPageTitle": { "message": "Mga Setting ng Convert Case" },
+    "optsLanguage": { "message": "Wika" },
+    "optsLanguageAuto": { "message": "Awtomatiko (sundin ang browser)" },
+    "optsLanguageDesc": { "message": "Pumili ng wika para sa mga menu at setting ng extension. Ang teksto ng manifest (pangalan ng extension, paglalarawan ng mga shortcut) ay laging sumusunod sa wika ng browser." },
+    "optsDisplay": { "message": "Display" },
+    "optsHideDeveloper": { "message": "Itago ang mga developer conversion (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)" },
+    "optsTitleExceptions": { "message": "Mga Exception para sa Case ng Pamagat" },
+    "optsTitleExceptionsDesc": { "message": "Mga salitang hindi dapat maging malaking titik sa Case ng Pamagat (isa bawat linya). Awtomatikong ina-save." },
+    "optsProperNouns": { "message": "Mga Pangngalang Pantangi" },
+    "optsProperNounsDesc": { "message": "May kasamang built-in na listahan ng mga pangngalang pantangi at pagpapaikli ang extension (hal. iPhone, NASA, McDonald's) na nagpapanatili ng tamang pagkakabuo ng malalaki o maliliit na titik sa Case ng Pamagat, Case ng pangungusap, at Naka-capital Na Case." },
+    "optsProperNounsEnabled": { "message": "Awtomatikong itama ang mga pangngalang pantangi at pagpapaikli" },
+    "optsProperNounsCustom": { "message": "Iyong mga pasadyang termino" },
+    "optsProperNounsCustomHint": { "message": "Isa bawat linya. Papalitan ng bawat entry ang nakapaloob na pagkakabuo ng malalaki o maliliit na titik para sa terminong iyon." },
+    "optsNoneSpecified": { "message": "Walang tinukoy" },
+    "optsRestoreDefaults": { "message": "Ibalik sa Default" },
+    "optsClear": { "message": "I-clear" },
+    "optsKeyboardShortcuts": { "message": "Mga Keyboard Shortcut" },
+    "optsKeyboardShortcutsDesc": { "message": "Pumili ng teksto sa alinmang pahina at pindutin ang isa sa mga shortcut na ito para i-convert ito." },
+    "optsShortcutHintHtml": {
+        "message": "Lahat ng ibang conversion ay maaari ring magkaroon ng mga shortcut: <a href=\"#\" id=\"open-shortcuts\">i-configure dito</a>."
+    },
+    "optsFancyFontsHtml": {
+        "message": "Mula rin sa Convert Case: <a href=\"#\" id=\"sibling-link\">Fancy Fonts</a>, na ginagawang bold, italic, script at iba pa ang text sa anumang site."
+    },
+    "optsRateHtml": {
+        "message": "Kung kapaki-pakinabang sa iyo ang Convert Case, <a href=\"#\" id=\"rate-link\">ang isang rating sa store</a> ay nakatutulong sa ibang tao na mahanap ito."
+    },
+
+    "statusSaved": { "message": "Na-save" },
+    "statusDefaultsRestored": { "message": "Naibalik ang mga default" },
+    "statusCleared": { "message": "Na-clear" },
+    "statusDevHidden": { "message": "Nakatago ang mga developer conversion" },
+    "statusDevVisible": { "message": "Nakikita ang mga developer conversion" },
+    "statusSaveFailed": { "message": "Hindi na-save ang pagbabagong ito" }
+}

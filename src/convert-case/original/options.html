@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="color-scheme" content="light dark" />
+        <title data-i18n="optsPageTitle">Convert Case Extension Settings</title>
+        <link rel="icon" href="/logo/icon.png" />
+      <script type="module" crossorigin src="/options.js"></script>
+      <link rel="modulepreload" crossorigin href="/assets/rate-link-DF_WGpoU.js">
+      <link rel="stylesheet" crossorigin href="/assets/options-CDC2YUa4.css">
+    </head>
+    <body>
+        <header class="options-header">
+            <a href="https://convertcase.net/" target="_blank" rel="noopener noreferrer">
+                <picture>
+                    <source srcset="/logo/logo-dark.svg" media="(prefers-color-scheme: dark)" />
+                    <img src="/logo/logo.svg" alt="Convert Case" width="174" height="28" class="logo" />
+                </picture>
+            </a>
+        </header>
+
+        <main class="options-main">
+            <section class="card">
+                <h2 data-i18n="optsLanguage">Language</h2>
+                <p class="description" id="language-description" data-i18n="optsLanguageDesc">Choose the language for the extension's menus and settings. Manifest text (extension name, keyboard shortcut descriptions) always follows the browser's locale.</p>
+                <label for="language-select" class="visually-hidden" data-i18n="optsLanguage">Language</label>
+                <div class="actions">
+                    <select id="language-select" aria-describedby="language-description"></select>
+                    <div class="status-message" id="status-language" role="status" aria-live="polite" aria-atomic="true"></div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 data-i18n="optsDisplay">Display</h2>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="copy-after" />
+                    <span data-i18n="menuCopyAfterConversion">Copy After Conversion</span>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="hide-developer" />
+                    <span data-i18n="optsHideDeveloper">Hide developer conversions (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)</span>
+                </label>
+                <div class="status-message" id="status-display" role="status" aria-live="polite" aria-atomic="true"></div>
+            </section>
+
+            <section class="card">
+                <h2 data-i18n="optsProperNouns">Proper Nouns</h2>
+                <p class="description" data-i18n="optsProperNounsDesc">The extension ships with a built-in list of proper nouns and abbreviations (e.g. iPhone, NASA, McDonald's) that keep their correct casing in Title Case, Sentence case, and Capitalized Case.</p>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="proper-nouns-enabled" />
+                    <span data-i18n="optsProperNounsEnabled">Auto-correct proper nouns and abbreviations</span>
+                </label>
+                <label for="proper-nouns-custom" class="sub-label" data-i18n="optsProperNounsCustom">Your custom terms</label>
+                <textarea id="proper-nouns-custom" aria-describedby="proper-nouns-hint" data-i18n-placeholder="optsNoneSpecified" placeholder="None specified"></textarea>
+                <p class="description hint" id="proper-nouns-hint" data-i18n="optsProperNounsCustomHint">One per line. Each entry overrides the built-in casing for that term.</p>
+                <div class="actions">
+                    <button type="button" class="btn" id="clear-proper-nouns-button" data-i18n="optsClear">Clear</button>
+                    <div class="status-message" id="status-proper-nouns" role="status" aria-live="polite" aria-atomic="true"></div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 data-i18n="optsTitleExceptions">Title Case Exceptions</h2>
+                <p class="description" id="title-case-description" data-i18n="optsTitleExceptionsDesc">Words that should not be capitalized when using Title Case (one per line). Auto-saves as you type.</p>
+                <label for="title-case-words" class="visually-hidden" data-i18n="optsTitleExceptions">Title Case Exceptions</label>
+                <textarea id="title-case-words" aria-describedby="title-case-description" data-i18n-placeholder="optsNoneSpecified" placeholder="None specified"></textarea>
+                <div class="actions">
+                    <button type="button" class="btn" id="restore-button" data-i18n="optsRestoreDefaults">Restore Defaults</button>
+                    <div class="status-message" id="status-titlecase" role="status" aria-live="polite" aria-atomic="true"></div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 data-i18n="optsKeyboardShortcuts">Keyboard Shortcuts</h2>
+                <p class="description" data-i18n="optsKeyboardShortcutsDesc">Select text on any page and press one of these shortcuts to convert it.</p>
+                <!-- Filled from commands.getAll() by popup/shortcuts.js. -->
+                <table class="shortcuts-table">
+                    <tbody id="shortcuts-body"></tbody>
+                </table>
+                <p class="description shortcuts-empty" id="shortcuts-empty" data-i18n="noShortcuts" hidden>No shortcuts are set.</p>
+                <p class="description hint" data-i18n-html="optsShortcutHintHtml">All other conversions can also have shortcuts: <a href="#" id="open-shortcuts">configure them here</a>.</p>
+            </section>
+
+            <!-- Shown by popup/rate-link.js until it has been clicked once -->
+            <p class="sibling-note" id="rate-note" data-i18n-html="optsRateHtml" hidden>If Convert Case is useful to you, <a href="#" id="rate-link">a rating in the store</a> helps other people find it.</p>
+            <!-- Shown by popup/sibling-link.js only while Fancy Fonts is not installed -->
+            <p class="sibling-note" id="sibling-note" data-i18n-html="optsFancyFontsHtml" hidden>Also from Convert Case: <a href="#" id="sibling-link">Fancy Fonts</a>, which styles text in bold, italic, script and more on any site.</p>
+        </main>
+
+    </body>
+</html>

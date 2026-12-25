@@ -1,0 +1,96 @@
+{
+    "extName": { "message": "Convert Case: maiuscole e minuscole" },
+    "extDescription": { "message": "Convertitore maiuscole minuscole: trasforma il testo in MAIUSCOLO, minuscolo, Titolo o camelCase sulla pagina. Anche in Google Docs." },
+    "popupTitle": { "message": "Convert Case" },
+
+    "cmd_uppercase": { "message": "MAIUSCOLO" },
+    "cmd_lowercase": { "message": "minuscolo" },
+    "cmd_titlecase": { "message": "Titolo" },
+    "cmd_sentencecase": { "message": "Frase" },
+    "cmd_capitalizedcase": { "message": "Capolettera Maiuscolo" },
+    "cmd_alternatingcase": { "message": "aLtErNaTo" },
+    "cmd_inversecase": { "message": "InVeRsO" },
+    "cmd_nocase": { "message": "Senza formato" },
+    "cmd_noaccents": { "message": "Senza accenti" },
+    "cmd_camelcase": { "message": "camelCase" },
+    "cmd_pascalcase": { "message": "PascalCase" },
+    "cmd_constantcase": { "message": "SCREAMING_SNAKE_CASE" },
+    "cmd_slugify": { "message": "Slugify" },
+    "cmd_snakecase": { "message": "snake_case" },
+    "cmd_kebabcase": { "message": "kebab-case" },
+    "cmd_dotcase": { "message": "dot.case" },
+
+    "menuCounts": { "message": "Conteggi" },
+    "countCharacters": {
+        "message": "Caratteri: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "42" } }
+    },
+    "countWords": {
+        "message": "Parole: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "7" } }
+    },
+    "countSentences": {
+        "message": "Frasi: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "2" } }
+    },
+    "countLines": {
+        "message": "Righe: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "3" } }
+    },
+
+    "menuCopyAfterConversion": { "message": "Copia dopo la conversione" },
+    "menuKeyboardShortcuts": { "message": "Scorciatoie da tastiera" },
+    "menuSettings": { "message": "Impostazioni" },
+    "menuMoreTools": { "message": "Altri strumenti" },
+    "menuFancyFonts": { "message": "Fancy Fonts: grassetto, corsivo e altro" },
+    "rateConvertCase": { "message": "Valuta Convert Case" },
+    "menuSupport": { "message": "Supporto" },
+    "menuNotSupported": { "message": "Non supportato su questa pagina" },
+
+    "popupHowToUse": { "message": "Come si usa" },
+    "popupStep1": { "message": "Seleziona il testo su qualsiasi pagina" },
+    "popupStep2Html": { "message": "Clic destro e scegli <strong>Convert Case</strong>" },
+    "popupStep3": { "message": "Scegli una conversione e il testo cambia sul posto" },
+    "popupKeyboardShortcuts": { "message": "Scorciatoie da tastiera" },
+    "popupShortcutsNoteHtml": {
+        "message": "Altre scorciatoie disponibili: <a href=\"#\" id=\"open-shortcuts\">configurale qui</a>."
+    },
+    "noShortcuts": { "message": "Nessuna scorciatoia impostata." },
+    "popupSettings": { "message": "Impostazioni" },
+    "popupFancyFonts": { "message": "Sempre da noi: Fancy Fonts" },
+
+    "optsPageTitle": { "message": "Impostazioni Convert Case" },
+    "optsLanguage": { "message": "Lingua" },
+    "optsLanguageAuto": { "message": "Automatica (segui il browser)" },
+    "optsLanguageDesc": { "message": "Scegli la lingua per i menu e le impostazioni dell'estensione. Il testo del manifest (nome dell'estensione, descrizioni delle scorciatoie) segue sempre la lingua del browser." },
+    "optsDisplay": { "message": "Visualizzazione" },
+    "optsHideDeveloper": { "message": "Nascondi conversioni per sviluppatori (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)" },
+    "optsTitleExceptions": { "message": "Eccezioni Titolo" },
+    "optsTitleExceptionsDesc": { "message": "Parole che non devono essere messe in maiuscolo nel Titolo (una per riga). Salva automaticamente durante la digitazione." },
+    "optsProperNouns": { "message": "Nomi propri" },
+    "optsProperNounsDesc": { "message": "L'estensione include un elenco integrato di nomi propri e abbreviazioni (ad es. iPhone, NASA, McDonald's) che mantengono la formattazione corretta con Titolo, Frase e Capolettera Maiuscolo." },
+    "optsProperNounsEnabled": { "message": "Correggi automaticamente nomi propri e abbreviazioni" },
+    "optsProperNounsCustom": { "message": "I tuoi termini personalizzati" },
+    "optsProperNounsCustomHint": { "message": "Uno per riga. Ogni voce sostituisce la formattazione predefinita per quel termine." },
+    "optsNoneSpecified": { "message": "Nessuna specificata" },
+    "optsRestoreDefaults": { "message": "Ripristina predefiniti" },
+    "optsClear": { "message": "Cancella" },
+    "optsKeyboardShortcuts": { "message": "Scorciatoie da tastiera" },
+    "optsKeyboardShortcutsDesc": { "message": "Seleziona il testo su qualsiasi pagina e premi una di queste scorciatoie per convertirlo." },
+    "optsShortcutHintHtml": {
+        "message": "Anche tutte le altre conversioni possono avere scorciatoie: <a href=\"#\" id=\"open-shortcuts\">configurale qui</a>."
+    },
+    "optsFancyFontsHtml": {
+        "message": "Sempre da Convert Case: <a href=\"#\" id=\"sibling-link\">Fancy Fonts</a>, che rende il testo grassetto, corsivo, calligrafico e altro su qualsiasi sito."
+    },
+    "optsRateHtml": {
+        "message": "Se Convert Case ti è utile, <a href=\"#\" id=\"rate-link\">una valutazione nello store</a> aiuta altre persone a trovarlo."
+    },
+
+    "statusSaved": { "message": "Salvato" },
+    "statusDefaultsRestored": { "message": "Predefiniti ripristinati" },
+    "statusCleared": { "message": "Cancellato" },
+    "statusDevHidden": { "message": "Conversioni per sviluppatori nascoste" },
+    "statusDevVisible": { "message": "Conversioni per sviluppatori visibili" },
+    "statusSaveFailed": { "message": "Impossibile salvare questa modifica" }
+}

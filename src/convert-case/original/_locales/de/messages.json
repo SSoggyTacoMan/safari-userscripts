@@ -1,0 +1,96 @@
+{
+    "extName": { "message": "Convert Case: Groß-/Kleinschreibung ändern" },
+    "extDescription": { "message": "Groß- und Kleinschreibung ändern: Text in GROSSBUCHSTABEN, kleinbuchstaben, Titel oder camelCase umwandeln. Auch in Google Docs." },
+    "popupTitle": { "message": "Convert Case" },
+
+    "cmd_uppercase": { "message": "GROßSCHRIFT" },
+    "cmd_lowercase": { "message": "kleinschrift" },
+    "cmd_titlecase": { "message": "Große Anfangsbuchstaben" },
+    "cmd_sentencecase": { "message": "Satzanfang groß" },
+    "cmd_capitalizedcase": { "message": "Großschreibung Jedes Wortes" },
+    "cmd_alternatingcase": { "message": "wEcHsElNdE bUcHsTaBeN" },
+    "cmd_inversecase": { "message": "UmGeKeHrT wEcHsElNdE BuChStAbEn" },
+    "cmd_nocase": { "message": "Ohne Formatierung" },
+    "cmd_noaccents": { "message": "Ohne Akzente" },
+    "cmd_camelcase": { "message": "camelCase" },
+    "cmd_pascalcase": { "message": "PascalCase" },
+    "cmd_constantcase": { "message": "SCREAMING_SNAKE_CASE" },
+    "cmd_slugify": { "message": "Slugify" },
+    "cmd_snakecase": { "message": "snake_case" },
+    "cmd_kebabcase": { "message": "kebab-case" },
+    "cmd_dotcase": { "message": "dot.case" },
+
+    "menuCounts": { "message": "Zählungen" },
+    "countCharacters": {
+        "message": "Zeichen: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "42" } }
+    },
+    "countWords": {
+        "message": "Wörter: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "7" } }
+    },
+    "countSentences": {
+        "message": "Sätze: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "2" } }
+    },
+    "countLines": {
+        "message": "Zeilen: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "3" } }
+    },
+
+    "menuCopyAfterConversion": { "message": "Nach Umwandlung kopieren" },
+    "menuKeyboardShortcuts": { "message": "Tastenkürzel" },
+    "menuSettings": { "message": "Einstellungen" },
+    "menuMoreTools": { "message": "Weitere Tools" },
+    "menuFancyFonts": { "message": "Fancy Fonts: fett, kursiv und mehr" },
+    "rateConvertCase": { "message": "Convert Case bewerten" },
+    "menuSupport": { "message": "Support" },
+    "menuNotSupported": { "message": "Auf dieser Seite nicht unterstützt" },
+
+    "popupHowToUse": { "message": "Anleitung" },
+    "popupStep1": { "message": "Wähle Text auf einer beliebigen Seite aus" },
+    "popupStep2Html": { "message": "Klicke mit der rechten Maustaste und wähle <strong>Convert Case</strong>" },
+    "popupStep3": { "message": "Wähle eine Umwandlung, und der Text ändert sich direkt" },
+    "popupKeyboardShortcuts": { "message": "Tastenkürzel" },
+    "popupShortcutsNoteHtml": {
+        "message": "Weitere Tastenkürzel verfügbar: <a href=\"#\" id=\"open-shortcuts\">hier konfigurieren</a>."
+    },
+    "noShortcuts": { "message": "Keine Tastenkürzel festgelegt." },
+    "popupSettings": { "message": "Einstellungen" },
+    "popupFancyFonts": { "message": "Auch von uns: Fancy Fonts" },
+
+    "optsPageTitle": { "message": "Einstellungen für Convert Case" },
+    "optsLanguage": { "message": "Sprache" },
+    "optsLanguageAuto": { "message": "Automatisch (Browser folgen)" },
+    "optsLanguageDesc": { "message": "Wähle die Sprache für Menüs und Einstellungen der Erweiterung. Der Manifest-Text (Erweiterungsname, Beschreibung der Tastenkürzel) folgt immer der Browsersprache." },
+    "optsDisplay": { "message": "Anzeige" },
+    "optsHideDeveloper": { "message": "Entwickler-Umwandlungen ausblenden (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)" },
+    "optsTitleExceptions": { "message": "Ausnahmen für Große Anfangsbuchstaben" },
+    "optsTitleExceptionsDesc": { "message": "Wörter, die bei Große Anfangsbuchstaben nicht großgeschrieben werden sollen (eines pro Zeile). Automatisches Speichern." },
+    "optsProperNouns": { "message": "Eigennamen" },
+    "optsProperNounsDesc": { "message": "Die Erweiterung enthält eine integrierte Liste von Eigennamen und Abkürzungen (z.B. iPhone, NASA, McDonald's), die bei „Große Anfangsbuchstaben“, „Satzanfang groß“ und „Großschreibung Jedes Wortes“ in korrekter Schreibweise erhalten bleiben." },
+    "optsProperNounsEnabled": { "message": "Eigennamen und Abkürzungen automatisch korrigieren" },
+    "optsProperNounsCustom": { "message": "Ihre eigenen Begriffe" },
+    "optsProperNounsCustomHint": { "message": "Einer pro Zeile. Jeder Eintrag überschreibt die integrierte Schreibweise für diesen Begriff." },
+    "optsNoneSpecified": { "message": "Nichts angegeben" },
+    "optsRestoreDefaults": { "message": "Standards wiederherstellen" },
+    "optsClear": { "message": "Leeren" },
+    "optsKeyboardShortcuts": { "message": "Tastenkürzel" },
+    "optsKeyboardShortcutsDesc": { "message": "Wähle Text auf einer beliebigen Seite aus und drücke eines dieser Tastenkürzel, um ihn umzuwandeln." },
+    "optsShortcutHintHtml": {
+        "message": "Alle anderen Umwandlungen können ebenfalls Tastenkürzel haben: <a href=\"#\" id=\"open-shortcuts\">hier konfigurieren</a>."
+    },
+    "optsFancyFontsHtml": {
+        "message": "Auch von Convert Case: <a href=\"#\" id=\"sibling-link\">Fancy Fonts</a> gestaltet Text auf jeder Website fett, kursiv, in Schreibschrift und mehr."
+    },
+    "optsRateHtml": {
+        "message": "Wenn dir Convert Case nützt, hilft <a href=\"#\" id=\"rate-link\">eine Bewertung im Store</a> anderen, es zu finden."
+    },
+
+    "statusSaved": { "message": "Gespeichert" },
+    "statusDefaultsRestored": { "message": "Standards wiederhergestellt" },
+    "statusCleared": { "message": "Geleert" },
+    "statusDevHidden": { "message": "Entwickler-Umwandlungen ausgeblendet" },
+    "statusDevVisible": { "message": "Entwickler-Umwandlungen sichtbar" },
+    "statusSaveFailed": { "message": "Diese Änderung konnte nicht gespeichert werden" }
+}

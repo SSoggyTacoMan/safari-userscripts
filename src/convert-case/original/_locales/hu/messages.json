@@ -1,0 +1,96 @@
+{
+    "extName": { "message": "Convert Case: kis- és nagybetű átalakító" },
+    "extDescription": { "message": "Kis- és nagybetű átalakító: alakítsd a szöveget NAGYBETŰSSÉ, kisbetűssé, Cím Formátumra vagy camelCase-re. Google Docsban is." },
+    "popupTitle": { "message": "Convert Case" },
+
+    "cmd_uppercase": { "message": "NAGYBETŰK" },
+    "cmd_lowercase": { "message": "kisbetűk" },
+    "cmd_titlecase": { "message": "Cím Formátum" },
+    "cmd_sentencecase": { "message": "Mondatkezdő nagybetűk" },
+    "cmd_capitalizedcase": { "message": "Minden Szó Nagy Kezdőbetűvel" },
+    "cmd_alternatingcase": { "message": "vÁlTaKoZó bEtŰk" },
+    "cmd_inversecase": { "message": "fORDÍTOTT" },
+    "cmd_nocase": { "message": "Formázás nélkül" },
+    "cmd_noaccents": { "message": "Ékezetek nélkül" },
+    "cmd_camelcase": { "message": "camelCase" },
+    "cmd_pascalcase": { "message": "PascalCase" },
+    "cmd_constantcase": { "message": "SCREAMING_SNAKE_CASE" },
+    "cmd_slugify": { "message": "Slugify" },
+    "cmd_snakecase": { "message": "snake_case" },
+    "cmd_kebabcase": { "message": "kebab-case" },
+    "cmd_dotcase": { "message": "dot.case" },
+
+    "menuCounts": { "message": "Számlálók" },
+    "countCharacters": {
+        "message": "Karakterek: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "42" } }
+    },
+    "countWords": {
+        "message": "Szavak: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "7" } }
+    },
+    "countSentences": {
+        "message": "Mondatok: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "2" } }
+    },
+    "countLines": {
+        "message": "Sorok: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "3" } }
+    },
+
+    "menuCopyAfterConversion": { "message": "Másolás átalakítás után" },
+    "menuKeyboardShortcuts": { "message": "Billentyűparancsok" },
+    "menuSettings": { "message": "Beállítások" },
+    "menuMoreTools": { "message": "További eszközök" },
+    "menuFancyFonts": { "message": "Fancy Fonts: félkövér, dőlt és más" },
+    "rateConvertCase": { "message": "Értékeld a Convert Case-t" },
+    "menuSupport": { "message": "Támogatás" },
+    "menuNotSupported": { "message": "Ezen az oldalon nem támogatott" },
+
+    "popupHowToUse": { "message": "Használat" },
+    "popupStep1": { "message": "Jelölj ki szöveget bármelyik oldalon" },
+    "popupStep2Html": { "message": "Kattints jobb gombbal és válaszd a <strong>Convert Case</strong> menüt" },
+    "popupStep3": { "message": "Válassz egy átalakítást, és a szöveg helyben megváltozik" },
+    "popupKeyboardShortcuts": { "message": "Billentyűparancsok" },
+    "popupShortcutsNoteHtml": {
+        "message": "További billentyűparancsok elérhetők: <a href=\"#\" id=\"open-shortcuts\">itt állíthatod be</a>."
+    },
+    "noShortcuts": { "message": "Nincs beállított billentyűparancs." },
+    "popupSettings": { "message": "Beállítások" },
+    "popupFancyFonts": { "message": "Tőlünk ez is: Fancy Fonts" },
+
+    "optsPageTitle": { "message": "Convert Case beállítások" },
+    "optsLanguage": { "message": "Nyelv" },
+    "optsLanguageAuto": { "message": "Automatikus (böngésző szerint)" },
+    "optsLanguageDesc": { "message": "Válaszd ki a kiegészítő menüinek és beállításainak nyelvét. A manifesztum szövege (kiegészítő neve, billentyűparancs-leírások) mindig a böngésző nyelvét követi." },
+    "optsDisplay": { "message": "Megjelenítés" },
+    "optsHideDeveloper": { "message": "Fejlesztői átalakítások elrejtése (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)" },
+    "optsTitleExceptions": { "message": "Cím formátum kivételek" },
+    "optsTitleExceptionsDesc": { "message": "Szavak, amelyek nem lehetnek nagybetűvel a Cím formátumnál (soronként egy). Gépelés közben automatikusan mentve." },
+    "optsProperNouns": { "message": "Tulajdonnevek" },
+    "optsProperNounsDesc": { "message": "A bővítmény beépített listát tartalmaz a tulajdonnevekről és rövidítésekről (pl. iPhone, NASA, McDonald's), amelyek a Cím Formátum, a Mondatkezdő nagybetűk és a Minden Szó Nagy Kezdőbetűvel átalakításnál megtartják a helyes írásmódjukat." },
+    "optsProperNounsEnabled": { "message": "Tulajdonnevek és rövidítések automatikus javítása" },
+    "optsProperNounsCustom": { "message": "Egyéni kifejezések" },
+    "optsProperNounsCustomHint": { "message": "Soronként egy. Minden bejegyzés felülírja az adott kifejezés beépített írásmódját." },
+    "optsNoneSpecified": { "message": "Nincs megadva" },
+    "optsRestoreDefaults": { "message": "Alapértékek visszaállítása" },
+    "optsClear": { "message": "Törlés" },
+    "optsKeyboardShortcuts": { "message": "Billentyűparancsok" },
+    "optsKeyboardShortcutsDesc": { "message": "Jelölj ki szöveget bármelyik oldalon, és nyomd meg valamelyik billentyűparancsot az átalakításhoz." },
+    "optsShortcutHintHtml": {
+        "message": "Az összes többi átalakításhoz is rendelhetők billentyűparancsok: <a href=\"#\" id=\"open-shortcuts\">itt állíthatod be</a>."
+    },
+    "optsFancyFontsHtml": {
+        "message": "A Convert Case-től ez is: <a href=\"#\" id=\"sibling-link\">Fancy Fonts</a>, amely bármely oldalon félkövér, dőlt, kézírásos és más stílusú szöveget készít."
+    },
+    "optsRateHtml": {
+        "message": "Ha hasznos számodra a Convert Case, <a href=\"#\" id=\"rate-link\">egy értékelés az áruházban</a> segít másoknak megtalálni."
+    },
+
+    "statusSaved": { "message": "Mentve" },
+    "statusDefaultsRestored": { "message": "Alapértékek visszaállítva" },
+    "statusCleared": { "message": "Törölve" },
+    "statusDevHidden": { "message": "Fejlesztői átalakítások elrejtve" },
+    "statusDevVisible": { "message": "Fejlesztői átalakítások láthatók" },
+    "statusSaveFailed": { "message": "A módosítást nem sikerült menteni" }
+}

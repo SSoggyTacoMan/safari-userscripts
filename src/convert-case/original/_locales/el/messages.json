@@ -1,0 +1,96 @@
+{
+    "extName": { "message": "Convert Case: κεφαλαία και πεζά" },
+    "extDescription": { "message": "Μετατροπή κεφαλαίων και πεζών: αλλάξτε κείμενο σε ΚΕΦΑΛΑΙΑ, πεζά, Τίτλο ή camelCase στη σελίδα. Λειτουργεί και στα Google Docs." },
+    "popupTitle": { "message": "Convert Case" },
+
+    "cmd_uppercase": { "message": "ΚΕΦΑΛΑΙΑ" },
+    "cmd_lowercase": { "message": "πεζά" },
+    "cmd_titlecase": { "message": "Τίτλος" },
+    "cmd_sentencecase": { "message": "Πρόταση" },
+    "cmd_capitalizedcase": { "message": "Πρώτο Κεφαλαίο" },
+    "cmd_alternatingcase": { "message": "εΝαΛλΑσΣό" },
+    "cmd_inversecase": { "message": "αΝΤΊΣΤΡΟΦΑ" },
+    "cmd_nocase": { "message": "Χωρίς μορφοποίηση" },
+    "cmd_noaccents": { "message": "Χωρίς τόνους" },
+    "cmd_camelcase": { "message": "camelCase" },
+    "cmd_pascalcase": { "message": "PascalCase" },
+    "cmd_constantcase": { "message": "SCREAMING_SNAKE_CASE" },
+    "cmd_slugify": { "message": "Slugify" },
+    "cmd_snakecase": { "message": "snake_case" },
+    "cmd_kebabcase": { "message": "kebab-case" },
+    "cmd_dotcase": { "message": "dot.case" },
+
+    "menuCounts": { "message": "Μετρήσεις" },
+    "countCharacters": {
+        "message": "Χαρακτήρες: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "42" } }
+    },
+    "countWords": {
+        "message": "Λέξεις: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "7" } }
+    },
+    "countSentences": {
+        "message": "Προτάσεις: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "2" } }
+    },
+    "countLines": {
+        "message": "Γραμμές: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "3" } }
+    },
+
+    "menuCopyAfterConversion": { "message": "Αντιγραφή μετά τη μετατροπή" },
+    "menuKeyboardShortcuts": { "message": "Συντομεύσεις πληκτρολογίου" },
+    "menuSettings": { "message": "Ρυθμίσεις" },
+    "menuMoreTools": { "message": "Περισσότερα εργαλεία" },
+    "menuFancyFonts": { "message": "Fancy Fonts: έντονα, πλάγια και άλλα" },
+    "rateConvertCase": { "message": "Αξιολογήστε το Convert Case" },
+    "menuSupport": { "message": "Υποστήριξη" },
+    "menuNotSupported": { "message": "Δεν υποστηρίζεται σε αυτή τη σελίδα" },
+
+    "popupHowToUse": { "message": "Πώς να το χρησιμοποιήσετε" },
+    "popupStep1": { "message": "Επιλέξτε κείμενο σε οποιαδήποτε σελίδα" },
+    "popupStep2Html": { "message": "Κάντε δεξί κλικ και επιλέξτε <strong>Convert Case</strong>" },
+    "popupStep3": { "message": "Επιλέξτε μια μετατροπή και το κείμενο αλλάζει επιτόπου" },
+    "popupKeyboardShortcuts": { "message": "Συντομεύσεις πληκτρολογίου" },
+    "popupShortcutsNoteHtml": {
+        "message": "Διαθέσιμες περισσότερες συντομεύσεις: <a href=\"#\" id=\"open-shortcuts\">ρυθμίστε τες εδώ</a>."
+    },
+    "noShortcuts": { "message": "Δεν έχουν οριστεί συντομεύσεις." },
+    "popupSettings": { "message": "Ρυθμίσεις" },
+    "popupFancyFonts": { "message": "Επίσης από εμάς: Fancy Fonts" },
+
+    "optsPageTitle": { "message": "Ρυθμίσεις Convert Case" },
+    "optsLanguage": { "message": "Γλώσσα" },
+    "optsLanguageAuto": { "message": "Αυτόματη (βάσει περιηγητή)" },
+    "optsLanguageDesc": { "message": "Επιλέξτε τη γλώσσα για τα μενού και τις ρυθμίσεις της επέκτασης. Το κείμενο του manifest (όνομα επέκτασης, περιγραφές συντομεύσεων) ακολουθεί πάντα τη γλώσσα του περιηγητή." },
+    "optsDisplay": { "message": "Εμφάνιση" },
+    "optsHideDeveloper": { "message": "Απόκρυψη μετατροπών προγραμματιστή (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)" },
+    "optsTitleExceptions": { "message": "Εξαιρέσεις Τίτλου" },
+    "optsTitleExceptionsDesc": { "message": "Λέξεις που δεν πρέπει να κεφαλαιοποιούνται στη μετατροπή Τίτλου (μία ανά γραμμή). Αυτόματη αποθήκευση." },
+    "optsProperNouns": { "message": "Κύρια Ονόματα" },
+    "optsProperNounsDesc": { "message": "Η επέκταση περιλαμβάνει μια ενσωματωμένη λίστα κύριων ονομάτων και συντομογραφιών (π.χ. iPhone, NASA, McDonald's) που διατηρούν τη σωστή γραφή στις μετατροπές «Τίτλος», «Πρόταση» και «Πρώτο Κεφαλαίο»." },
+    "optsProperNounsEnabled": { "message": "Αυτόματη διόρθωση κύριων ονομάτων και συντομογραφιών" },
+    "optsProperNounsCustom": { "message": "Οι δικοί σας όροι" },
+    "optsProperNounsCustomHint": { "message": "Ένας ανά γραμμή. Κάθε καταχώριση αντικαθιστά την ενσωματωμένη γραφή για αυτόν τον όρο." },
+    "optsNoneSpecified": { "message": "Δεν έχει οριστεί" },
+    "optsRestoreDefaults": { "message": "Επαναφορά προεπιλογών" },
+    "optsClear": { "message": "Εκκαθάριση" },
+    "optsKeyboardShortcuts": { "message": "Συντομεύσεις πληκτρολογίου" },
+    "optsKeyboardShortcutsDesc": { "message": "Επιλέξτε κείμενο σε οποιαδήποτε σελίδα και πατήστε μία από αυτές τις συντομεύσεις για να το μετατρέψετε." },
+    "optsShortcutHintHtml": {
+        "message": "Όλες οι άλλες μετατροπές μπορούν επίσης να έχουν συντομεύσεις: <a href=\"#\" id=\"open-shortcuts\">ρυθμίστε τες εδώ</a>."
+    },
+    "optsFancyFontsHtml": {
+        "message": "Επίσης από το Convert Case: το <a href=\"#\" id=\"sibling-link\">Fancy Fonts</a> μορφοποιεί κείμενο σε έντονα, πλάγια, καλλιγραφικά και άλλα σε κάθε ιστότοπο."
+    },
+    "optsRateHtml": {
+        "message": "Αν το Convert Case σας είναι χρήσιμο, <a href=\"#\" id=\"rate-link\">μια αξιολόγηση στο κατάστημα</a> βοηθά άλλους να το βρουν."
+    },
+
+    "statusSaved": { "message": "Αποθηκεύτηκε" },
+    "statusDefaultsRestored": { "message": "Επαναφέρθηκαν οι προεπιλογές" },
+    "statusCleared": { "message": "Εκκαθαρίστηκε" },
+    "statusDevHidden": { "message": "Οι μετατροπές προγραμματιστή αποκρύφθηκαν" },
+    "statusDevVisible": { "message": "Οι μετατροπές προγραμματιστή εμφανίζονται" },
+    "statusSaveFailed": { "message": "Δεν ήταν δυνατή η αποθήκευση αυτής της αλλαγής" }
+}

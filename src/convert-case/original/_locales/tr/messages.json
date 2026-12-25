@@ -1,0 +1,96 @@
+{
+    "extName": { "message": "Convert Case: büyük küçük harf dönüştürücü" },
+    "extDescription": { "message": "Büyük küçük harf dönüştürücü: metni BÜYÜK HARF, küçük harf, Başlık Biçimi veya camelCase yapın. Google Dokümanlar'da da çalışır." },
+    "popupTitle": { "message": "Convert Case" },
+
+    "cmd_uppercase": { "message": "BÜYÜKHARF" },
+    "cmd_lowercase": { "message": "küçükharf" },
+    "cmd_titlecase": { "message": "Başlık Biçimi" },
+    "cmd_sentencecase": { "message": "Cümle Formatı" },
+    "cmd_capitalizedcase": { "message": "Büyük Harflerle" },
+    "cmd_alternatingcase": { "message": "kArMa HaRfLeRLE" },
+    "cmd_inversecase": { "message": "tERS" },
+    "cmd_nocase": { "message": "Biçim Yok" },
+    "cmd_noaccents": { "message": "Aksansız" },
+    "cmd_camelcase": { "message": "camelCase" },
+    "cmd_pascalcase": { "message": "PascalCase" },
+    "cmd_constantcase": { "message": "SCREAMING_SNAKE_CASE" },
+    "cmd_slugify": { "message": "Slugify" },
+    "cmd_snakecase": { "message": "snake_case" },
+    "cmd_kebabcase": { "message": "kebab-case" },
+    "cmd_dotcase": { "message": "dot.case" },
+
+    "menuCounts": { "message": "Sayaçlar" },
+    "countCharacters": {
+        "message": "Karakterler: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "42" } }
+    },
+    "countWords": {
+        "message": "Kelimeler: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "7" } }
+    },
+    "countSentences": {
+        "message": "Cümleler: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "2" } }
+    },
+    "countLines": {
+        "message": "Satırlar: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "3" } }
+    },
+
+    "menuCopyAfterConversion": { "message": "Dönüştürdükten Sonra Kopyala" },
+    "menuKeyboardShortcuts": { "message": "Klavye Kısayolları" },
+    "menuSettings": { "message": "Ayarlar" },
+    "menuMoreTools": { "message": "Daha Fazla Araç" },
+    "menuFancyFonts": { "message": "Fancy Fonts: kalın, italik ve daha fazlası" },
+    "rateConvertCase": { "message": "Convert Case'i değerlendirin" },
+    "menuSupport": { "message": "Destek" },
+    "menuNotSupported": { "message": "Bu sayfada desteklenmiyor" },
+
+    "popupHowToUse": { "message": "Nasıl kullanılır" },
+    "popupStep1": { "message": "Herhangi bir sayfada metin seçin" },
+    "popupStep2Html": { "message": "Sağ tıklayıp <strong>Convert Case</strong>'ı seçin" },
+    "popupStep3": { "message": "Bir dönüşüm seçin, metin yerinde değişir" },
+    "popupKeyboardShortcuts": { "message": "Klavye kısayolları" },
+    "popupShortcutsNoteHtml": {
+        "message": "Daha fazla kısayol mevcut: <a href=\"#\" id=\"open-shortcuts\">buradan yapılandırın</a>."
+    },
+    "noShortcuts": { "message": "Ayarlanmış kısayol yok." },
+    "popupSettings": { "message": "Ayarlar" },
+    "popupFancyFonts": { "message": "Bizden bir de: Fancy Fonts" },
+
+    "optsPageTitle": { "message": "Convert Case Ayarları" },
+    "optsLanguage": { "message": "Dil" },
+    "optsLanguageAuto": { "message": "Otomatik (tarayıcıyı izle)" },
+    "optsLanguageDesc": { "message": "Uzantının menüleri ve ayarları için dili seçin. Manifest metni (uzantı adı, kısayol açıklamaları) her zaman tarayıcının dilini izler." },
+    "optsDisplay": { "message": "Görünüm" },
+    "optsHideDeveloper": { "message": "Geliştirici dönüşümlerini gizle (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)" },
+    "optsTitleExceptions": { "message": "Başlık Biçimi İstisnaları" },
+    "optsTitleExceptionsDesc": { "message": "Başlık Biçimi kullanılırken büyük harfle yazılmaması gereken kelimeler (her satıra bir tane). Yazarken otomatik kaydedilir." },
+    "optsProperNouns": { "message": "Özel Adlar" },
+    "optsProperNounsDesc": { "message": "Uzantı, Başlık Biçimi, Cümle Formatı ve Büyük Harflerle dönüşümlerinde doğru büyük/küçük harf kullanımını koruyan özel adlar ve kısaltmalar için yerleşik bir liste içerir (ör. iPhone, NASA, McDonald's)." },
+    "optsProperNounsEnabled": { "message": "Özel adları ve kısaltmaları otomatik düzelt" },
+    "optsProperNounsCustom": { "message": "Özel terimleriniz" },
+    "optsProperNounsCustomHint": { "message": "Satır başına bir tane. Her giriş, o terim için yerleşik büyük/küçük harf kullanımını geçersiz kılar." },
+    "optsNoneSpecified": { "message": "Belirtilmedi" },
+    "optsRestoreDefaults": { "message": "Varsayılanları Geri Yükle" },
+    "optsClear": { "message": "Temizle" },
+    "optsKeyboardShortcuts": { "message": "Klavye Kısayolları" },
+    "optsKeyboardShortcutsDesc": { "message": "Herhangi bir sayfada metin seçin ve dönüştürmek için bu kısayollardan birine basın." },
+    "optsShortcutHintHtml": {
+        "message": "Diğer tüm dönüşümlerin de kısayolları olabilir: <a href=\"#\" id=\"open-shortcuts\">buradan yapılandırın</a>."
+    },
+    "optsFancyFontsHtml": {
+        "message": "Convert Case'ten bir de: <a href=\"#\" id=\"sibling-link\">Fancy Fonts</a>, her sitede metni kalın, italik, el yazısı ve daha fazla stile dönüştürür."
+    },
+    "optsRateHtml": {
+        "message": "Convert Case işinize yarıyorsa, <a href=\"#\" id=\"rate-link\">mağazada bir değerlendirme</a> başkalarının onu bulmasına yardımcı olur."
+    },
+
+    "statusSaved": { "message": "Kaydedildi" },
+    "statusDefaultsRestored": { "message": "Varsayılanlar geri yüklendi" },
+    "statusCleared": { "message": "Temizlendi" },
+    "statusDevHidden": { "message": "Geliştirici dönüşümleri gizli" },
+    "statusDevVisible": { "message": "Geliştirici dönüşümleri görünür" },
+    "statusSaveFailed": { "message": "Bu değişiklik kaydedilemedi" }
+}

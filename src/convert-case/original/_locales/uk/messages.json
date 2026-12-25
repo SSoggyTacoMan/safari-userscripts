@@ -1,0 +1,96 @@
+{
+    "extName": { "message": "Convert Case: зміна регістру тексту" },
+    "extDescription": { "message": "Зміна регістру: перетворюйте текст на ВЕРХНІЙ РЕГІСТР, нижній регістр, Заголовні літери чи camelCase. Працює й у Google Docs." },
+    "popupTitle": { "message": "Convert Case" },
+
+    "cmd_uppercase": { "message": "ВЕРХНІЙ РЕГІСТР" },
+    "cmd_lowercase": { "message": "Нижній регістр" },
+    "cmd_titlecase": { "message": "Заголовні літери" },
+    "cmd_sentencecase": { "message": "Верхній регістр речень" },
+    "cmd_capitalizedcase": { "message": "Верхній Регістр Слів" },
+    "cmd_alternatingcase": { "message": "чЕрГуВаНнЯ РеГіСтРіВ" },
+    "cmd_inversecase": { "message": "ІнВеРсНе ЧеРгУвАнНя РеГіСтРіВ" },
+    "cmd_nocase": { "message": "Без форматування" },
+    "cmd_noaccents": { "message": "Без діакритики" },
+    "cmd_camelcase": { "message": "camelCase" },
+    "cmd_pascalcase": { "message": "PascalCase" },
+    "cmd_constantcase": { "message": "SCREAMING_SNAKE_CASE" },
+    "cmd_slugify": { "message": "Slugify" },
+    "cmd_snakecase": { "message": "snake_case" },
+    "cmd_kebabcase": { "message": "kebab-case" },
+    "cmd_dotcase": { "message": "dot.case" },
+
+    "menuCounts": { "message": "Підрахунки" },
+    "countCharacters": {
+        "message": "Символів: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "42" } }
+    },
+    "countWords": {
+        "message": "Слів: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "7" } }
+    },
+    "countSentences": {
+        "message": "Речень: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "2" } }
+    },
+    "countLines": {
+        "message": "Рядків: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "3" } }
+    },
+
+    "menuCopyAfterConversion": { "message": "Копіювати після перетворення" },
+    "menuKeyboardShortcuts": { "message": "Клавіатурні скорочення" },
+    "menuSettings": { "message": "Налаштування" },
+    "menuMoreTools": { "message": "Більше інструментів" },
+    "menuFancyFonts": { "message": "Fancy Fonts: жирний, курсив та інше" },
+    "rateConvertCase": { "message": "Оцініть Convert Case" },
+    "menuSupport": { "message": "Підтримка" },
+    "menuNotSupported": { "message": "Не підтримується на цій сторінці" },
+
+    "popupHowToUse": { "message": "Як користуватися" },
+    "popupStep1": { "message": "Виділіть текст на будь-якій сторінці" },
+    "popupStep2Html": { "message": "Клацніть правою кнопкою і виберіть <strong>Convert Case</strong>" },
+    "popupStep3": { "message": "Оберіть перетворення, і текст зміниться на місці" },
+    "popupKeyboardShortcuts": { "message": "Клавіатурні скорочення" },
+    "popupShortcutsNoteHtml": {
+        "message": "Доступно більше скорочень: <a href=\"#\" id=\"open-shortcuts\">налаштуйте їх тут</a>."
+    },
+    "noShortcuts": { "message": "Скорочення не налаштовано." },
+    "popupSettings": { "message": "Налаштування" },
+    "popupFancyFonts": { "message": "Від нас: Fancy Fonts" },
+
+    "optsPageTitle": { "message": "Налаштування Convert Case" },
+    "optsLanguage": { "message": "Мова" },
+    "optsLanguageAuto": { "message": "Автоматично (за браузером)" },
+    "optsLanguageDesc": { "message": "Оберіть мову меню та налаштувань розширення. Текст маніфесту (назва розширення, описи скорочень) завжди слідує мові браузера." },
+    "optsDisplay": { "message": "Відображення" },
+    "optsHideDeveloper": { "message": "Сховати перетворення для розробників (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)" },
+    "optsTitleExceptions": { "message": "Винятки для Заголовних літер" },
+    "optsTitleExceptionsDesc": { "message": "Слова, які не повинні бути з великої літери в Заголовних літерах (одне слово на рядок). Автоматичне збереження під час введення." },
+    "optsProperNouns": { "message": "Власні назви" },
+    "optsProperNounsDesc": { "message": "Розширення містить вбудований список власних назв і абревіатур (напр. iPhone, NASA, McDonald's), які зберігають правильне написання в перетвореннях «Заголовні літери», «Верхній регістр речень» і «Верхній Регістр Слів»." },
+    "optsProperNounsEnabled": { "message": "Автоматично виправляти власні назви та абревіатури" },
+    "optsProperNounsCustom": { "message": "Ваші власні терміни" },
+    "optsProperNounsCustomHint": { "message": "По одному на рядок. Кожен запис замінює вбудоване написання для цього терміна." },
+    "optsNoneSpecified": { "message": "Нічого не вказано" },
+    "optsRestoreDefaults": { "message": "Відновити за замовчуванням" },
+    "optsClear": { "message": "Очистити" },
+    "optsKeyboardShortcuts": { "message": "Клавіатурні скорочення" },
+    "optsKeyboardShortcutsDesc": { "message": "Виділіть текст на будь-якій сторінці та натисніть одне з цих скорочень, щоб його перетворити." },
+    "optsShortcutHintHtml": {
+        "message": "Усі інші перетворення також можуть мати скорочення: <a href=\"#\" id=\"open-shortcuts\">налаштуйте їх тут</a>."
+    },
+    "optsFancyFontsHtml": {
+        "message": "Також від Convert Case: <a href=\"#\" id=\"sibling-link\">Fancy Fonts</a>, яке на будь-якому сайті робить текст жирним, курсивним, рукописним та іншим."
+    },
+    "optsRateHtml": {
+        "message": "Якщо Convert Case вам корисний, <a href=\"#\" id=\"rate-link\">оцінка в магазині</a> допоможе іншим його знайти."
+    },
+
+    "statusSaved": { "message": "Збережено" },
+    "statusDefaultsRestored": { "message": "Відновлено за замовчуванням" },
+    "statusCleared": { "message": "Очищено" },
+    "statusDevHidden": { "message": "Перетворення для розробників приховано" },
+    "statusDevVisible": { "message": "Перетворення для розробників показано" },
+    "statusSaveFailed": { "message": "Не вдалося зберегти цю зміну" }
+}

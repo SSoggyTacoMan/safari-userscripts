@@ -1,0 +1,96 @@
+{
+    "extName": { "message": "Convert Case: Text Case Converter" },
+    "extDescription": { "message": "Case converter: टेक्स्ट को वहीं अपर केस, लोअर केस, टाइटल केस या camelCase में बदलें। Google Docs में भी काम करता है।" },
+    "popupTitle": { "message": "Convert Case" },
+
+    "cmd_uppercase": { "message": "अपर केस" },
+    "cmd_lowercase": { "message": "लोअर केस" },
+    "cmd_titlecase": { "message": "टाइटल केस" },
+    "cmd_sentencecase": { "message": "सेन्टेन्स केस" },
+    "cmd_capitalizedcase": { "message": "कैपिटलाइज्ड केस" },
+    "cmd_alternatingcase": { "message": "अल्टरनेटिंग केस" },
+    "cmd_inversecase": { "message": "इनवर्स केस" },
+    "cmd_nocase": { "message": "बिना फ़ॉर्मैट" },
+    "cmd_noaccents": { "message": "बिना उच्चारण चिह्न" },
+    "cmd_camelcase": { "message": "camelCase" },
+    "cmd_pascalcase": { "message": "PascalCase" },
+    "cmd_constantcase": { "message": "SCREAMING_SNAKE_CASE" },
+    "cmd_slugify": { "message": "Slugify" },
+    "cmd_snakecase": { "message": "snake_case" },
+    "cmd_kebabcase": { "message": "kebab-case" },
+    "cmd_dotcase": { "message": "dot.case" },
+
+    "menuCounts": { "message": "गणना" },
+    "countCharacters": {
+        "message": "अक्षर: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "42" } }
+    },
+    "countWords": {
+        "message": "शब्द: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "7" } }
+    },
+    "countSentences": {
+        "message": "वाक्य: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "2" } }
+    },
+    "countLines": {
+        "message": "पंक्तियाँ: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "3" } }
+    },
+
+    "menuCopyAfterConversion": { "message": "रूपांतरण के बाद कॉपी करें" },
+    "menuKeyboardShortcuts": { "message": "कीबोर्ड शॉर्टकट" },
+    "menuSettings": { "message": "सेटिंग्स" },
+    "menuMoreTools": { "message": "अन्य टूल" },
+    "menuFancyFonts": { "message": "Fancy Fonts: बोल्ड, इटैलिक और अधिक" },
+    "rateConvertCase": { "message": "Convert Case को रेटिंग दें" },
+    "menuSupport": { "message": "सहायता" },
+    "menuNotSupported": { "message": "इस पृष्ठ पर समर्थित नहीं है" },
+
+    "popupHowToUse": { "message": "उपयोग कैसे करें" },
+    "popupStep1": { "message": "किसी भी पृष्ठ पर टेक्स्ट चुनें" },
+    "popupStep2Html": { "message": "दाएँ-क्लिक करें और <strong>Convert Case</strong> चुनें" },
+    "popupStep3": { "message": "एक रूपांतरण चुनें और टेक्स्ट उसी जगह बदल जाता है" },
+    "popupKeyboardShortcuts": { "message": "कीबोर्ड शॉर्टकट" },
+    "popupShortcutsNoteHtml": {
+        "message": "और शॉर्टकट उपलब्ध हैं: <a href=\"#\" id=\"open-shortcuts\">यहाँ कॉन्फ़िगर करें</a>."
+    },
+    "noShortcuts": { "message": "कोई शॉर्टकट सेट नहीं है।" },
+    "popupSettings": { "message": "सेटिंग्स" },
+    "popupFancyFonts": { "message": "हमारी ओर से यह भी: Fancy Fonts" },
+
+    "optsPageTitle": { "message": "Convert Case सेटिंग्स" },
+    "optsLanguage": { "message": "भाषा" },
+    "optsLanguageAuto": { "message": "स्वचालित (ब्राउज़र के अनुसार)" },
+    "optsLanguageDesc": { "message": "एक्सटेंशन के मेनू और सेटिंग्स के लिए भाषा चुनें। मैनिफ़ेस्ट का टेक्स्ट (एक्सटेंशन का नाम, शॉर्टकट विवरण) हमेशा ब्राउज़र की भाषा का पालन करता है।" },
+    "optsDisplay": { "message": "प्रदर्शन" },
+    "optsHideDeveloper": { "message": "डेवलपर रूपांतरण छिपाएँ (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)" },
+    "optsTitleExceptions": { "message": "टाइटल केस अपवाद" },
+    "optsTitleExceptionsDesc": { "message": "शब्द जिन्हें टाइटल केस में बड़े अक्षर में नहीं किया जाना चाहिए (प्रति पंक्ति एक)। टाइप करते ही स्वतः सहेजा जाता है।" },
+    "optsProperNouns": { "message": "उचित संज्ञाएँ" },
+    "optsProperNounsDesc": { "message": "एक्सटेंशन में उचित संज्ञाओं और संक्षिप्त रूपों की एक अंतर्निहित सूची शामिल है (जैसे iPhone, NASA, McDonald's) जो टाइटल केस, सेन्टेन्स केस और कैपिटलाइज्ड केस में अपनी सही केसिंग बनाए रखते हैं।" },
+    "optsProperNounsEnabled": { "message": "उचित संज्ञाओं और संक्षिप्त रूपों को स्वतः सुधारें" },
+    "optsProperNounsCustom": { "message": "आपके कस्टम शब्द" },
+    "optsProperNounsCustomHint": { "message": "प्रति पंक्ति एक। प्रत्येक प्रविष्टि उस शब्द के लिए अंतर्निहित केसिंग को बदल देती है।" },
+    "optsNoneSpecified": { "message": "कुछ निर्दिष्ट नहीं" },
+    "optsRestoreDefaults": { "message": "डिफ़ॉल्ट पुनर्स्थापित करें" },
+    "optsClear": { "message": "साफ़ करें" },
+    "optsKeyboardShortcuts": { "message": "कीबोर्ड शॉर्टकट" },
+    "optsKeyboardShortcutsDesc": { "message": "किसी भी पृष्ठ पर टेक्स्ट चुनें और उसे रूपांतरित करने के लिए इनमें से कोई शॉर्टकट दबाएँ।" },
+    "optsShortcutHintHtml": {
+        "message": "अन्य सभी रूपांतरणों के लिए भी शॉर्टकट हो सकते हैं: <a href=\"#\" id=\"open-shortcuts\">यहाँ कॉन्फ़िगर करें</a>."
+    },
+    "optsFancyFontsHtml": {
+        "message": "Convert Case की ओर से यह भी: <a href=\"#\" id=\"sibling-link\">Fancy Fonts</a>, जो किसी भी साइट पर टेक्स्ट को बोल्ड, इटैलिक, स्क्रिप्ट और अन्य शैलियों में बदलता है।"
+    },
+    "optsRateHtml": {
+        "message": "अगर Convert Case आपके काम का है, तो <a href=\"#\" id=\"rate-link\">स्टोर में एक रेटिंग</a> दूसरों को इसे ढूँढने में मदद करती है।"
+    },
+
+    "statusSaved": { "message": "सहेजा गया" },
+    "statusDefaultsRestored": { "message": "डिफ़ॉल्ट पुनर्स्थापित" },
+    "statusCleared": { "message": "साफ़ कर दिया" },
+    "statusDevHidden": { "message": "डेवलपर रूपांतरण छिपे हुए हैं" },
+    "statusDevVisible": { "message": "डेवलपर रूपांतरण दिख रहे हैं" },
+    "statusSaveFailed": { "message": "यह बदलाव सहेजा नहीं जा सका" }
+}

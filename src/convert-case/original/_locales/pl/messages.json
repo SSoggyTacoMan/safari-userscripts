@@ -1,0 +1,96 @@
+{
+    "extName": { "message": "Convert Case: zmiana wielkości liter" },
+    "extDescription": { "message": "Zmiana wielkości liter: zamień tekst na WIELKIE LITERY, małe litery, Format Tytułu lub camelCase. Działa w Dokumentach Google." },
+    "popupTitle": { "message": "Convert Case" },
+
+    "cmd_uppercase": { "message": "WIELKIE LITERY" },
+    "cmd_lowercase": { "message": "małe litery" },
+    "cmd_titlecase": { "message": "Format Tytułu" },
+    "cmd_sentencecase": { "message": "Litery jak w zdaniu" },
+    "cmd_capitalizedcase": { "message": "Pierwsza Litera Wyrazu Pisana Wielką Literą" },
+    "cmd_alternatingcase": { "message": "LiTeRy pIsAnE NaPrZeMiEnNiE" },
+    "cmd_inversecase": { "message": "oDWRÓCONE" },
+    "cmd_nocase": { "message": "Bez formatowania" },
+    "cmd_noaccents": { "message": "Bez znaków diakrytycznych" },
+    "cmd_camelcase": { "message": "camelCase" },
+    "cmd_pascalcase": { "message": "PascalCase" },
+    "cmd_constantcase": { "message": "SCREAMING_SNAKE_CASE" },
+    "cmd_slugify": { "message": "Slugify" },
+    "cmd_snakecase": { "message": "snake_case" },
+    "cmd_kebabcase": { "message": "kebab-case" },
+    "cmd_dotcase": { "message": "dot.case" },
+
+    "menuCounts": { "message": "Liczniki" },
+    "countCharacters": {
+        "message": "Znaki: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "42" } }
+    },
+    "countWords": {
+        "message": "Słowa: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "7" } }
+    },
+    "countSentences": {
+        "message": "Zdania: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "2" } }
+    },
+    "countLines": {
+        "message": "Linie: $COUNT$",
+        "placeholders": { "count": { "content": "$1", "example": "3" } }
+    },
+
+    "menuCopyAfterConversion": { "message": "Kopiuj po konwersji" },
+    "menuKeyboardShortcuts": { "message": "Skróty klawiszowe" },
+    "menuSettings": { "message": "Ustawienia" },
+    "menuMoreTools": { "message": "Więcej narzędzi" },
+    "menuFancyFonts": { "message": "Fancy Fonts: pogrubienie, kursywa i więcej" },
+    "rateConvertCase": { "message": "Oceń Convert Case" },
+    "menuSupport": { "message": "Wsparcie" },
+    "menuNotSupported": { "message": "Nieobsługiwane na tej stronie" },
+
+    "popupHowToUse": { "message": "Jak używać" },
+    "popupStep1": { "message": "Zaznacz tekst na dowolnej stronie" },
+    "popupStep2Html": { "message": "Kliknij prawym przyciskiem i wybierz <strong>Convert Case</strong>" },
+    "popupStep3": { "message": "Wybierz konwersję, a tekst zmieni się w miejscu" },
+    "popupKeyboardShortcuts": { "message": "Skróty klawiszowe" },
+    "popupShortcutsNoteHtml": {
+        "message": "Dostępne są dodatkowe skróty: <a href=\"#\" id=\"open-shortcuts\">skonfiguruj je tutaj</a>."
+    },
+    "noShortcuts": { "message": "Brak ustawionych skrótów." },
+    "popupSettings": { "message": "Ustawienia" },
+    "popupFancyFonts": { "message": "Również od nas: Fancy Fonts" },
+
+    "optsPageTitle": { "message": "Ustawienia Convert Case" },
+    "optsLanguage": { "message": "Język" },
+    "optsLanguageAuto": { "message": "Automatyczny (według przeglądarki)" },
+    "optsLanguageDesc": { "message": "Wybierz język menu i ustawień rozszerzenia. Tekst manifestu (nazwa rozszerzenia, opisy skrótów) zawsze podąża za językiem przeglądarki." },
+    "optsDisplay": { "message": "Wyświetlanie" },
+    "optsHideDeveloper": { "message": "Ukryj konwersje dla programistów (camelCase, PascalCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, dot.case)" },
+    "optsTitleExceptions": { "message": "Wyjątki Formatu Tytułu" },
+    "optsTitleExceptionsDesc": { "message": "Słowa, które nie powinny być pisane wielką literą w Formacie Tytułu (po jednym w wierszu). Automatyczny zapis podczas pisania." },
+    "optsProperNouns": { "message": "Nazwy własne" },
+    "optsProperNounsDesc": { "message": "Rozszerzenie zawiera wbudowaną listę nazw własnych i skrótów (np. iPhone, NASA, McDonald's), które zachowują poprawną pisownię w konwersjach „Format Tytułu”, „Litery jak w zdaniu” i „Pierwsza Litera Wyrazu Pisana Wielką Literą”." },
+    "optsProperNounsEnabled": { "message": "Automatycznie poprawiaj nazwy własne i skróty" },
+    "optsProperNounsCustom": { "message": "Twoje własne terminy" },
+    "optsProperNounsCustomHint": { "message": "Jeden na wiersz. Każdy wpis zastępuje wbudowaną pisownię dla tego terminu." },
+    "optsNoneSpecified": { "message": "Nie podano żadnych" },
+    "optsRestoreDefaults": { "message": "Przywróć domyślne" },
+    "optsClear": { "message": "Wyczyść" },
+    "optsKeyboardShortcuts": { "message": "Skróty klawiszowe" },
+    "optsKeyboardShortcutsDesc": { "message": "Zaznacz tekst na dowolnej stronie i naciśnij jeden z tych skrótów, aby go przekonwertować." },
+    "optsShortcutHintHtml": {
+        "message": "Wszystkie pozostałe konwersje również mogą mieć skróty: <a href=\"#\" id=\"open-shortcuts\">skonfiguruj je tutaj</a>."
+    },
+    "optsFancyFontsHtml": {
+        "message": "Również od Convert Case: <a href=\"#\" id=\"sibling-link\">Fancy Fonts</a>, który na każdej stronie zmienia styl tekstu na pogrubiony, kursywę, pismo odręczne i inne."
+    },
+    "optsRateHtml": {
+        "message": "Jeśli Convert Case jest dla Ciebie przydatny, <a href=\"#\" id=\"rate-link\">ocena w sklepie</a> pomoże innym go znaleźć."
+    },
+
+    "statusSaved": { "message": "Zapisano" },
+    "statusDefaultsRestored": { "message": "Przywrócono domyślne" },
+    "statusCleared": { "message": "Wyczyszczono" },
+    "statusDevHidden": { "message": "Konwersje dla programistów ukryte" },
+    "statusDevVisible": { "message": "Konwersje dla programistów widoczne" },
+    "statusSaveFailed": { "message": "Nie udało się zapisać tej zmiany" }
+}
