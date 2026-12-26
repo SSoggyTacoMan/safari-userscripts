@@ -179,6 +179,14 @@ test('sanitizeSettings rejects or clamps invalid values', () => {
   assert.equal(sanitizeSettings({ border: true }).border, true);
 });
 
+test('bottom-left banner clears the gear button', () => {
+  const src = readFileSync(srcPath, 'utf8');
+  const num = re => Number(src.match(re)[1]);
+  const gearRight = num(/\.gear \{[^}]*?left: (\d+)px;/) + num(/\.gear \{[^}]*?width: (\d+)px;/);
+  const bannerLeft = num(/case 'bottom-left':[^}]*?banner\.style\.left = '(\d+)px';/);
+  assert.ok(bannerLeft >= gearRight, `banner starts at ${bannerLeft}px, gear ends at ${gearRight}px`);
+});
+
 test('dist copy is byte-identical to src when present', () => {
   if (!existsSync(distPath)) return;
   assert.equal(readFileSync(distPath, 'utf8'), readFileSync(srcPath, 'utf8'));

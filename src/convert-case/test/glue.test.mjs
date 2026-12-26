@@ -145,7 +145,7 @@ function keydown(fake, { code, key, target }) {
   const { fake } = await boot();
   const editable = fake.document.createElement('div');
   editable.setAttribute('contenteditable', 'true');
-  const text = fake.document.createTextNode('hello world');
+  const text = fake.document.createTextNode('Hello World');
   editable.appendChild(text);
   fake.document.body.appendChild(editable);
   fake.document.activeElement = editable;

@@ -183,7 +183,7 @@
           break;
         case 'bottom-left':
           banner.style.bottom = '10px';
-          banner.style.left = '10px';
+          banner.style.left = '56px';
           break;
         case 'top-right':
           banner.style.top = '10px';
