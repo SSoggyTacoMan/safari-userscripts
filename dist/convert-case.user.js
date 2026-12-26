@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Convert Case
 // @namespace    local.maaren.userscripts
-// @version      0.1.0
+// @version      0.2.0
 // @description  Convert selected text between cases (port of Convert Case 2.6.0)
 // @match        *://*/*
 // @run-at       document-end
@@ -887,6 +887,261 @@ return E;
   // @engine-end
 
   // ==========================================================================
+  // 1b. Text in rich editors — VERBATIM from original/content/main.js as well
+  //     (from `var z = …` through `function At(e) { … }`, reprinted by esbuild).
+  //     It changes the text nodes one by one, so bold text, links and paragraphs
+  //     survive, and it keeps undo working wherever the browser allows that.
+  // ==========================================================================
+  // @richtext-start
+  const richText = ((E) => {
+var z = { getSelection: lt, getActiveSelection: U, isScriptlessFrame: ut, process: ft }, B = /* @__PURE__ */ new Set([`SCRIPT`, `STYLE`, `NOSCRIPT`, `TEMPLATE`, `TEXTAREA`]), at = new Set(`ADDRESS.ARTICLE.ASIDE.BLOCKQUOTE.BODY.DD.DETAILS.DIV.DL.DT.FIELDSET.FIGCAPTION.FIGURE.FOOTER.FORM.H1.H2.H3.H4.H5.H6.HEADER.HR.LI.MAIN.NAV.OL.P.PRE.SECTION.SUMMARY.TABLE.TBODY.TD.TFOOT.TH.THEAD.TR.UL`.split(`.`)), V = `[data-lexical-editor],[data-slate-editor],.ProseMirror,.ql-editor,.ck-editor__editable,.public-DraftEditor-content`, ot = `.mce-content-body`, st = 256, ct = /[\p{L}\p{N}]/u, H = E.transliterations();
+function lt() {
+  let e = U();
+  if (!e || e.rangeCount === 0) return;
+  let t = e.getRangeAt(0);
+  if (!t.collapsed) return t;
+}
+function U() {
+  let e = window, t = dt(document);
+  for (; ut(t); ) e = t.contentWindow, t = dt(e.document);
+  return e.getSelection();
+}
+function ut(e) {
+  if (!e || e.tagName !== `IFRAME` && e.tagName !== `FRAME`) return false;
+  let t;
+  try {
+    t = e.contentWindow.location.href;
+  } catch {
+    return false;
+  }
+  if (t === `about:srcdoc` || t.startsWith(`about:blank`) || t.startsWith(`blob:`)) return true;
+  if (typeof e.getAttribute != `function`) return false;
+  if (e.hasAttribute(`srcdoc`)) return true;
+  let n = (e.getAttribute(`src`) || ``).trim().toLowerCase();
+  return n === `` || n === `about:blank` || n.startsWith(`javascript:`);
+}
+function dt(e) {
+  let t = e.activeElement;
+  for (; t && t.shadowRoot && t.shadowRoot.activeElement; ) t = t.shadowRoot.activeElement;
+  return t;
+}
+function ft(e, t, { undoable: n = true } = {}) {
+  let r = e.startContainer.ownerDocument || e.startContainer, { parts: i, full: a, owners: o } = pt(e);
+  if (!i.length) return ``;
+  let s = E.withEdges(a, t);
+  if (s === a) return s;
+  let c = gt(i, a, o, s);
+  return yt(r, Dt(e.commonAncestorContainer), i, c, n), s;
+}
+function pt(e) {
+  let t = [], n = ``, r = [], i = null;
+  for (let a of mt(e)) {
+    if (a.nodeType === 1) {
+      n += `
+`, r.push(-1);
+      continue;
+    }
+    let o = a === e.startContainer ? e.startOffset : 0, s = a === e.endContainer ? e.endOffset : a.length;
+    if (s <= o) continue;
+    let c = a.data.slice(o, s), l = ht(a);
+    t.length && l !== i && !n.endsWith(`
+`) && !c.startsWith(`
+`) && (n += `
+`, r.push(-1)), i = l;
+    let u = t.length;
+    t.push({ node: a, start: o, end: s, text: c }), n += c;
+    for (let e2 = 0; e2 < c.length; e2++) r.push(u);
+  }
+  return { parts: t, full: n, owners: r };
+}
+function mt(e) {
+  let t = e.commonAncestorContainer;
+  if (t.nodeType === 3) return [t];
+  if (W(t)) return [];
+  let n = (t.ownerDocument || t).createTreeWalker(t, 5, { acceptNode(t2) {
+    return e.intersectsNode(t2) ? t2.nodeType === 3 ? 1 : B.has(G(t2)) ? 2 : G(t2) === `BR` ? 1 : 3 : 2;
+  } }), r = [];
+  for (; n.nextNode(); ) r.push(n.currentNode);
+  return r;
+}
+function W(e) {
+  for (let t = e.nodeType === 1 ? e : e.parentElement; t; t = t.parentElement) if (B.has(G(t))) return true;
+  return false;
+}
+function G(e) {
+  return e.tagName.toUpperCase();
+}
+function ht(e) {
+  for (let t = e.parentElement; t; t = t.parentElement) if (at.has(G(t))) return t;
+  return null;
+}
+function gt(e, t, n, r) {
+  let i = e.map(() => []);
+  if (r.length === t.length) {
+    for (let e2 = 0; e2 < r.length; e2++) n[e2] >= 0 && i[n[e2]].push(r[e2]);
+    return i.map((e2) => e2.join(``));
+  }
+  let a = _t(t), o = 0, s = n.find((e2) => e2 >= 0);
+  for (let e2 of r) {
+    let t2 = null;
+    for (let r2 of vt(e2)) {
+      let e3 = Math.min(a.chars.length, o + (ct.test(r2) ? st : 1));
+      for (let i2 = o; i2 < e3; i2++) if (a.chars[i2] === r2) {
+        t2 === null && (t2 = n[a.at[i2]]), o = i2 + 1;
+        break;
+      }
+    }
+    t2 === null ? t2 = s : t2 >= 0 && (s = t2), t2 >= 0 && i[t2].push(e2);
+  }
+  return i.map((e2) => e2.join(``));
+}
+function _t(e) {
+  let t = [], n = [], r = 0;
+  for (let i of e) {
+    for (let e2 of vt(i)) t.push(e2), n.push(r);
+    r += i.length;
+  }
+  return { chars: t, at: n };
+}
+function vt(e) {
+  let t = e.toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(H, t)) return H[t];
+  let n = t.toUpperCase().toLowerCase().normalize(`NFD`).replace(/[\u0300-\u036f]/g, ``);
+  return Object.prototype.hasOwnProperty.call(H, n) ? H[n] : n || t;
+}
+function yt(e, t, n, r, i) {
+  let a = t && i && t.closest(ot) && n.some((e2, t2) => r[t2] !== e2.text);
+  a && K(t), bt(e, t, n, r, i), a && K(t);
+}
+function bt(e, t, n, r, i) {
+  let a = n.filter((e2, t2) => r[t2] !== e2.text);
+  if (!a.length) return;
+  let o = n[0], s = n[n.length - 1], c = r[n.length - 1];
+  if (t && i) {
+    if (a.length === 1) {
+      let i2 = a[0], l = r[n.indexOf(i2)];
+      if (xt(e, t, i2, l)) {
+        let t2 = St(e, i2, l);
+        if (t2) {
+          let n2 = i2 === o ? t2 : { node: o.node, start: o.start }, r2 = i2 === s ? t2 : { node: s.node, end: s.start + c.length };
+          J(e, n2.node, n2.start, r2.node, r2.end);
+        }
+        return;
+      }
+    } else if (!t.closest(V) && Ct(e, t, n, r)) return;
+  }
+  n.forEach((e2, t2) => {
+    r[t2] !== e2.text && e2.node.replaceData(e2.start, e2.end - e2.start, r[t2]);
+  }), t && i && K(t), J(e, o.node, o.start, s.node, s.start + c.length);
+}
+function xt(e, t, n, r) {
+  let i = n.text, a = !!t.closest(V), o = 0;
+  for (; !a && o < i.length && o < r.length && i[o] === r[o]; ) o++;
+  o > 0 && kt(i.charCodeAt(o - 1)) && o--;
+  let s = 0;
+  for (; !a && s < i.length - o && s < r.length - o && i[i.length - 1 - s] === r[r.length - 1 - s]; ) s++;
+  s > 0 && At(i.charCodeAt(i.length - s)) && s--;
+  let c = n.start + o, l = n.end - s, u = r.slice(o, r.length - s);
+  return c === 0 && l === n.node.length && /^\s|\s$/.test(u) ? false : (J(e, n.node, c, n.node, l, t), Et(e, u ? `insertText` : `delete`, u));
+}
+function St(e, t, n) {
+  let r = (e2, t2) => e2.replace(/\u00a0/g, ` `) === t2.replace(/\u00a0/g, ` `), i = t.node;
+  if (i.isConnected && r(i.data.slice(t.start, t.start + n.length), n)) return { node: i, start: t.start, end: t.start + n.length };
+  let a = q(e);
+  if (!a || !a.rangeCount) return null;
+  let o = a.getRangeAt(0), s = o.endContainer;
+  return s.nodeType !== 3 || o.endOffset < n.length || !r(s.data.slice(o.endOffset - n.length, o.endOffset), n) ? null : { node: s, start: o.endOffset - n.length, end: o.endOffset };
+}
+function Ct(e, t, n, r) {
+  let i = n[0], a = n[n.length - 1], o = e.createRange();
+  o.setStart(i.node, i.start), o.setEnd(a.node, a.end);
+  let s = o.cloneContents(), c = [], l = e.createTreeWalker(s, 5, { acceptNode(e2) {
+    return e2.nodeType === 1 ? B.has(G(e2)) ? 2 : 3 : e2.length ? 1 : 3;
+  } });
+  for (; l.nextNode(); ) c.push(l.currentNode);
+  if (c.length !== n.length || c.some((e2, t2) => e2.data !== n[t2].text)) return false;
+  c.forEach((e2, t2) => {
+    e2.data = r[t2];
+  });
+  let u = e.createElement(`div`);
+  u.appendChild(s);
+  let d = e.createRange();
+  return d.setStart(i.node, i.start), d.collapse(true), J(e, i.node, i.start, a.node, a.end, t), Et(e, `insertHTML`, u.innerHTML) ? (wt(e, t, d, r.join(``)), true) : false;
+}
+function wt(e, t, n, r) {
+  let i = q(e);
+  if (!i || !i.rangeCount) return;
+  let a = i.getRangeAt(0), o = { node: a.endContainer, offset: a.endOffset }, s = [Tt(e, t, o, r.length), { node: n.startContainer, offset: n.startOffset }];
+  for (let t2 of s) if (t2) try {
+    let n2 = e.createRange();
+    if (n2.setStart(t2.node, t2.offset), n2.setEnd(o.node, o.offset), n2.toString().replace(/\u00a0/g, ` `) === r.replace(/\u00a0/g, ` `)) {
+      J(e, t2.node, t2.offset, o.node, o.offset);
+      return;
+    }
+  } catch {
+  }
+}
+function Tt(e, t, n, r) {
+  if (n.node.nodeType !== 3) return null;
+  if (n.offset >= r) return { node: n.node, offset: n.offset - r };
+  r -= n.offset;
+  let i = e.createTreeWalker(t, 4);
+  for (i.currentNode = n.node; i.previousNode(); ) {
+    let e2 = i.currentNode;
+    if (!W(e2)) {
+      if (e2.length >= r) return { node: e2, offset: e2.length - r };
+      r -= e2.length;
+    }
+  }
+  return null;
+}
+function Et(e, t, n) {
+  try {
+    return e.execCommand(t, false, n) === true;
+  } catch {
+    return false;
+  }
+}
+function Dt(e) {
+  let t = e.nodeType === 1 ? e : e.parentElement;
+  if (!t || !Ot(t)) return null;
+  for (; t.parentElement && Ot(t.parentElement); ) t = t.parentElement;
+  return t;
+}
+function Ot(e) {
+  if (typeof e.isContentEditable == `boolean`) return e.isContentEditable;
+  if (e.ownerDocument && e.ownerDocument.designMode === `on`) return true;
+  let t = e.closest(`[contenteditable]`);
+  return !!t && t.getAttribute(`contenteditable`) !== `false`;
+}
+function K(e) {
+  let t = e.ownerDocument.defaultView || window, n = { bubbles: true, composed: true, inputType: `insertReplacementText` }, r = typeof t.InputEvent == `function` ? new t.InputEvent(`input`, n) : new t.Event(`input`, n);
+  e.dispatchEvent(r);
+}
+function q(e) {
+  return e === document ? window.getSelection() : e.getSelection();
+}
+function J(e, t, n, r, i, a) {
+  if (t.isConnected && r.isConnected) try {
+    a && !a.contains(e.activeElement) && typeof a.focus == `function` && a.focus({ preventScroll: true });
+    let o = e.createRange();
+    o.setStart(t, n), o.setEnd(r, i);
+    let s = q(e);
+    s.removeAllRanges(), s.addRange(o);
+  } catch {
+  }
+}
+function kt(e) {
+  return e >= 55296 && e <= 56319;
+}
+function At(e) {
+  return e >= 56320 && e <= 57343;
+}
+    return z;
+  })(cases);
+  // @richtext-end
+
+  // ==========================================================================
   // 2. Userscript glue — replaces the extension's background page, commands,
   //    context menus, popup/options and content-script DOM plumbing.
   //    Only Userscripts-supported APIs are used: GM.getValue, GM.setValue,
@@ -895,18 +1150,22 @@ return E;
 
   const SETTINGS_KEY = 'cc.settings';
 
-  // Stored under `cc.settings` in GM storage (every field is optional):
+  // Stored under `cc.settings` in GM storage (every field is optional). The menu
+  // (last button of the toolbar, or Alt+Shift+,) changes everything but `enabled`:
   //   enabled     boolean  false = shortcuts and toolbar off        (default true)
   //   toolbar     boolean  false = no floating toolbar on selection (default true)
   //   language    string   'auto' = navigator.language, else 'en', 'nl', 'de', ...
   //   properNouns boolean  apply the proper-noun dictionary          (default true)
+  //   offSites    string[] hostnames where shortcuts and toolbar are off
   const DEFAULT_SETTINGS = Object.freeze({
     enabled: true,
     toolbar: true,
     language: 'auto',
     properNouns: true,
+    offSites: Object.freeze([]),
   });
   const settings = { ...DEFAULT_SETTINGS };
+  const isOn = () => settings.enabled && !settings.offSites.includes(location.hostname);
 
   async function loadSettings() {
     if (typeof GM === 'undefined' || !GM || typeof GM.getValue !== 'function') return;
@@ -917,6 +1176,7 @@ return E;
         if (typeof stored.toolbar === 'boolean') settings.toolbar = stored.toolbar;
         if (typeof stored.language === 'string' && stored.language) settings.language = stored.language;
         if (typeof stored.properNouns === 'boolean') settings.properNouns = stored.properNouns;
+        if (Array.isArray(stored.offSites)) settings.offSites = stored.offSites.filter((site) => typeof site === 'string');
       } else if (typeof GM.setValue === 'function') {
         // First run: write the defaults so the key exists and can be edited later.
         try {
@@ -928,7 +1188,16 @@ return E;
     }
   }
 
-  // Shortcut map from the Tier 1 plan: Alt+Shift+1..9 and 0.
+  async function saveSettings(patch) {
+    Object.assign(settings, patch);
+    try {
+      await GM.setValue(SETTINGS_KEY, { ...settings });
+    } catch (err) {
+      console.warn('[convert-case] could not save settings:', err);
+    }
+  }
+
+  // Shortcut map from the Tier 1 plan: Alt+Shift+1..9 and 0. The rest is in the menu.
   // `method` is the matching key on the verbatim `cases` object (original `E`).
   const ACTIONS = {
     lower: { label: 'lowercase', method: 'toLowerCase', digit: '1', button: 'lower' },
@@ -941,9 +1210,15 @@ return E;
     constant: { label: 'CONSTANT_CASE', method: 'toConstantCase', digit: '8' },
     slug: { label: 'slug', method: 'toSlug', digit: '9' },
     inverse: { label: 'inverse', method: 'toInverseCase', digit: '0' },
+    capitalized: { label: 'Capitalized Case', method: 'toCapitalizedCase' },
+    alternating: { label: 'AlTeRnAtInG', method: 'toAlternatingCase' },
+    pascal: { label: 'PascalCase', method: 'toPascalCase' },
+    dot: { label: 'dot.case', method: 'toDotCase' },
+    noAccents: { label: 'no accents', method: 'toNoAccents' },
+    noCase: { label: 'no case', method: 'toNoCase' },
   };
   const DIGIT_ACTIONS = {};
-  for (const id of Object.keys(ACTIONS)) DIGIT_ACTIONS['Digit' + ACTIONS[id].digit] = id;
+  for (const id of Object.keys(ACTIONS)) if (ACTIONS[id].digit) DIGIT_ACTIONS['Digit' + ACTIONS[id].digit] = id;
   const TOOLBAR_ACTIONS = Object.keys(ACTIONS).filter((id) => ACTIONS[id].button);
 
   // <input> types whose selectionStart/selectionEnd are meaningful besides
@@ -957,6 +1232,7 @@ return E;
   let toolbarSnap = null;
   let toolbarVisible = false;
   let toolbarTimer = 0;
+  let menu = null;
   let toastHost = null;
   let toastEl = null;
   let toastTimer = 0;
@@ -1054,16 +1330,17 @@ return E;
   // exactly as the original passes its stored `settings` object.
   // --------------------------------------------------------------------------
 
-  function convertText(actionId, rawText) {
-    const action = ACTIONS[actionId];
-    if (!action) return rawText;
-    const fn = cases[action.method];
-    if (typeof fn !== 'function') return rawText;
+  function converter(actionId) {
+    const fn = cases[ACTIONS[actionId].method];
     const caseOptions = {
       language: settings.language,
       proper_nouns_enabled: settings.properNouns !== false,
     };
-    return cases.withEdges(rawText, (core) => fn(core, caseOptions));
+    return (core) => fn(core, caseOptions);
+  }
+
+  function convertText(actionId, rawText) {
+    return cases.withEdges(rawText, converter(actionId));
   }
 
   // --------------------------------------------------------------------------
@@ -1073,8 +1350,8 @@ return E;
   async function copyToClipboard(text) {
     if (typeof GM !== 'undefined' && GM && typeof GM.setClipboard === 'function') {
       try {
-        await GM.setClipboard(text);
-        return true;
+        // Userscripts answers false when macOS did not take the text.
+        if ((await GM.setClipboard(text)) !== false) return true;
       } catch (err) {
         console.warn('[convert-case] GM.setClipboard failed:', err);
       }
@@ -1173,6 +1450,7 @@ return E;
     if (start < 0 || end > oldValue.length || end <= start) return false;
     let canExec = false;
     try {
+      if (deepActiveElement() !== el) el.focus({ preventScroll: true });
       if (el.selectionStart !== start || el.selectionEnd !== end) el.setSelectionRange(start, end);
       canExec = el.selectionStart === start && el.selectionEnd === end;
     } catch (_err) {
@@ -1207,68 +1485,32 @@ return E;
     return true;
   }
 
-  // execCommand('insertText') leaves the caret right after the inserted text.
-  // Re-select the converted text (when it landed in one text node) so another
-  // shortcut or toolbar click can convert it again.
-  function reselectInserted(text) {
-    try {
-      const sel = window.getSelection();
-      if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return;
-      const range = sel.getRangeAt(0);
-      const node = range.startContainer;
-      const caret = range.startOffset;
-      const len = text.length;
-      if (node && node.nodeType === 3 && caret >= len && node.data.slice(caret - len, caret) === text) {
-        const next = document.createRange();
-        next.setStart(node, caret - len);
-        next.setEnd(node, caret);
-        sel.removeAllRanges();
-        sel.addRange(next);
-      }
-    } catch (_err) { /* selection stays where the browser put it */ }
-  }
-
-  function replaceEditableSelection(snap, text) {
+  function replaceEditableSelection(snap, convert) {
+    // A click on the toolbar may have collapsed the selection; the range from
+    // when the toolbar appeared still points at the same text.
     const sel = window.getSelection();
-    if (!sel) return false;
-    let current = '';
-    try {
-      current = sel.toString();
-    } catch (_err) {
-      current = '';
+    const range = sel && sel.rangeCount > 0 && !sel.isCollapsed ? sel.getRangeAt(0) : snap.range;
+    if (!range || !range.startContainer.isConnected) return false;
+    const slate = snap.root.closest('[contenteditable="true"][data-slate-editor="true"]');
+    const converted = richText.process(range, convert, { undoable: !slate });
+    if (slate) {
+      slate.dispatchEvent(new InputEvent('beforeinput', { bubbles: true, cancelable: true, data: converted, inputType: 'insertText' }));
     }
-    if (current !== snap.text && snap.range) {
-      // The click on the toolbar may have collapsed the selection; restore the
-      // range captured when the toolbar was shown.
-      try {
-        if (snap.range.startContainer.isConnected && snap.range.endContainer.isConnected) {
-          sel.removeAllRanges();
-          sel.addRange(snap.range.cloneRange());
-        }
-      } catch (_err) { /* ignore */ }
-    }
-    let ok = false;
-    try {
-      ok = document.execCommand('insertText', false, text) === true;
-    } catch (_err) {
-      ok = false;
-    }
-    if (ok) reselectInserted(text);
-    return ok;
+    return true;
   }
 
   async function runAction(actionId, snap) {
     const action = ACTIONS[actionId];
     if (!action || !snap) return;
+    if (snap.kind === 'editable' && replaceEditableSelection(snap, converter(actionId))) {
+      if (toolbarVisible) scheduleToolbar(40);
+      return;
+    }
     const converted = convertText(actionId, snap.text);
     if (snap.kind === 'input') {
       if (converted === snap.text) return;
       if (!snap.el || !snap.el.isConnected) return;
       replaceInputSelection(snap.el, snap.start, snap.end, converted);
-    } else if (snap.kind === 'editable') {
-      if (converted === snap.text) return;
-      const ok = !!(snap.root && snap.root.isConnected && replaceEditableSelection(snap, converted));
-      if (!ok) await copyAndToast(converted, action.label);
     } else {
       await copyAndToast(converted, action.label);
     }
@@ -1296,8 +1538,22 @@ return E;
 
   function onKeydown(e) {
     if (!settings.enabled) return;
+    if (menu && e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      hideToolbar();
+      return;
+    }
     if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
     if (e.isComposing || e.keyCode === 229) return;
+    if (e.code === 'Comma' && !e.repeat && !isPasswordContext(e.target)) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (menu) hideToolbar();
+      else openMenu();
+      return;
+    }
+    if (!isOn()) return;
     let actionId = DIGIT_ACTIONS[e.code];
     if (!actionId && /^[0-9]$/.test(String(e.key || ''))) actionId = DIGIT_ACTIONS['Digit' + e.key];
     if (!actionId) return;
@@ -1313,6 +1569,41 @@ return E;
   // --------------------------------------------------------------------------
   // Floating mini toolbar (lower, UPPER, Title, snake)
   // --------------------------------------------------------------------------
+
+  function makeButton(text, title) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = text;
+    btn.title = title;
+    btn.style.cssText = [
+      'appearance: none',
+      '-webkit-appearance: none',
+      'margin: 0',
+      'padding: 5px 8px',
+      'border: 0',
+      'border-radius: 5px',
+      'background: transparent',
+      'color: #f9fafb',
+      'font: inherit',
+      'line-height: 1',
+      'text-align: left',
+      'cursor: pointer',
+      'white-space: nowrap',
+      'user-select: none',
+      '-webkit-user-select: none',
+    ].join('; ') + ';';
+    btn.addEventListener('pointerenter', () => { btn.style.background = 'rgba(255, 255, 255, 0.16)'; });
+    btn.addEventListener('pointerleave', () => { btn.style.background = 'transparent'; });
+    return btn;
+  }
+
+  function makeActionButton(id, text) {
+    const { label, digit } = ACTIONS[id];
+    const btn = makeButton(text, digit ? `${label} (Alt+Shift+${digit})` : label);
+    btn.dataset.action = id;
+    btn.addEventListener('click', onToolbarClick);
+    return btn;
+  }
 
   function ensureToolbar() {
     if (toolbarHost && toolbarHost.isConnected) return toolbarHost;
@@ -1338,38 +1629,24 @@ return E;
       '-webkit-user-select: none',
     ].join('; ') + ';';
     for (const id of TOOLBAR_ACTIONS) {
-      const action = ACTIONS[id];
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = action.button;
-      btn.title = `${action.label} (Alt+Shift+${action.digit})`;
-      btn.dataset.action = id;
-      btn.style.cssText = [
-        'appearance: none',
-        '-webkit-appearance: none',
-        'margin: 0',
-        'padding: 5px 8px',
-        'border: 0',
-        'border-radius: 5px',
-        'background: transparent',
-        'color: #f9fafb',
-        'font: inherit',
-        'line-height: 1',
-        'cursor: pointer',
-        'white-space: nowrap',
-        'user-select: none',
-        '-webkit-user-select: none',
-      ].join('; ') + ';';
-      btn.addEventListener('pointerenter', () => { btn.style.background = 'rgba(255, 255, 255, 0.16)'; });
-      btn.addEventListener('pointerleave', () => { btn.style.background = 'transparent'; });
-      btn.addEventListener('click', onToolbarClick);
+      const btn = makeActionButton(id, ACTIONS[id].button);
       bar.appendChild(btn);
     }
-    shadow.appendChild(bar);
-    // Never let a toolbar press move focus or collapse the page selection.
-    host.addEventListener('mousedown', (e) => {
+    const more = makeButton('⋯', 'All cases and settings (Alt+Shift+,)');
+    more.setAttribute('aria-label', 'All cases and settings');
+    more.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      if (menu) closeMenu();
+      else openMenu();
+    });
+    bar.appendChild(more);
+    shadow.appendChild(bar);
+    // Never let a toolbar press move focus or collapse the page selection. A
+    // <select> does not open without its own mousedown.
+    host.addEventListener('mousedown', (e) => {
+      e.stopPropagation();
+      if (!e.composedPath().some((node) => node.tagName === 'SELECT')) e.preventDefault();
     });
     appendHost(host);
     toolbarHost = host;
@@ -1382,7 +1659,7 @@ return E;
     const btn = e.currentTarget;
     const actionId = btn && btn.dataset ? btn.dataset.action : '';
     if (!actionId) return;
-    if (!settings.enabled) {
+    if (!isOn()) {
       hideToolbar();
       return;
     }
@@ -1392,7 +1669,96 @@ return E;
       hideToolbar();
       return;
     }
+    closeMenu();
     runAction(actionId, snap).catch((err) => console.warn('[convert-case]', err));
+  }
+
+  // --------------------------------------------------------------------------
+  // Menu: every conversion of the extension, and the settings
+  // --------------------------------------------------------------------------
+
+  const LANGUAGES = { auto: 'same as Safari', nl: 'Nederlands', en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', el: 'Ελληνικά', sl: 'Slovenščina', tr: 'Türkçe' };
+
+  function makeCheckbox(text, checked, onChange) {
+    const row = document.createElement('label');
+    row.style.cssText = 'display: flex; align-items: center; gap: 8px; padding: 5px 8px; cursor: pointer;';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = checked;
+    box.style.cssText = 'margin: 0;';
+    box.addEventListener('change', () => onChange(box.checked));
+    row.append(box, text);
+    return row;
+  }
+
+  function buildMenu(hasSelection) {
+    const element = document.createElement('div');
+    element.setAttribute('role', 'dialog');
+    element.setAttribute('aria-label', 'Convert Case');
+    element.style.cssText = [
+      'box-sizing: border-box',
+      'width: 264px',
+      'max-width: calc(100vw - 16px)',
+      'max-height: calc(100vh - 60px)',
+      'overflow: auto',
+      'margin: 4px 0 0',
+      'padding: 6px',
+      'border-radius: 8px',
+      'background: #111827',
+      'color: #f9fafb',
+      'color-scheme: dark',
+      'box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28)',
+      'font: 500 12px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    ].join('; ') + ';';
+    if (hasSelection) {
+      const grid = document.createElement('div');
+      grid.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.16);';
+      grid.append(...Object.keys(ACTIONS).filter((id) => !ACTIONS[id].button).map((id) => makeActionButton(id, ACTIONS[id].label)));
+      element.append(grid);
+    }
+
+    const language = document.createElement('select');
+    language.style.cssText = 'margin-left: auto; font: inherit;';
+    const known = settings.language in LANGUAGES ? LANGUAGES : { ...LANGUAGES, [settings.language]: settings.language };
+    language.append(...Object.entries(known).map(([value, name]) => new Option(name, value)));
+    language.value = settings.language;
+    language.addEventListener('change', () => saveSettings({ language: language.value }));
+    const languageRow = document.createElement('label');
+    languageRow.style.cssText = 'display: flex; align-items: center; gap: 8px; padding: 5px 8px;';
+    languageRow.append('Language of the text', language);
+
+    const site = location.hostname;
+    element.append(
+      makeCheckbox('Show this toolbar when I select text', settings.toolbar, (toolbar) => saveSettings({ toolbar })),
+      makeCheckbox('Keep names like iPhone as they are', settings.properNouns, (properNouns) => saveSettings({ properNouns })),
+      languageRow,
+      makeCheckbox(`Off on ${site}`, settings.offSites.includes(site), (off) => {
+        const others = settings.offSites.filter((other) => other !== site);
+        saveSettings({ offSites: off ? [...others, site] : others });
+      })
+    );
+    return element;
+  }
+
+  function openMenu() {
+    const snap = isOn() ? readSelection() : null;
+    const host = ensureToolbar();
+    if (snap) toolbarSnap = snap;
+    menu = buildMenu(Boolean(toolbarSnap));
+    host.shadowRoot.append(menu);
+    if (!toolbarVisible) {
+      toolbarVisible = true;
+      host.shadowRoot.firstElementChild.style.display = snap ? 'flex' : 'none';
+      setHostStyle(host, 'display', 'block');
+    }
+    placeToolbar(toolbarSnap && getAnchor(toolbarSnap));
+  }
+
+  function closeMenu() {
+    if (!menu) return;
+    menu.remove();
+    menu = null;
+    toolbarHost.shadowRoot.firstElementChild.style.display = 'flex';
   }
 
   function getAnchor(snap) {
@@ -1403,9 +1769,26 @@ return E;
     return null;
   }
 
+  // Without an anchor (menu opened without a selection) it goes to the bottom, in the middle.
+  function placeToolbar(anchor) {
+    const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    const { width, height } = toolbarHost.getBoundingClientRect();
+    const rect = anchor ? anchor.rect : { left: vw / 2, width: 0, top: vh - 16, bottom: vh - 16 };
+    const margin = 8;
+    let left = anchor && anchor.align === 'left' ? rect.left + 4 : rect.left + rect.width / 2 - width / 2;
+    left = Math.max(margin, Math.min(left, vw - width - margin));
+    let top = rect.top - height - 8;
+    if (top < margin) top = rect.bottom + 8;
+    top = Math.max(margin, Math.min(top, vh - height - margin));
+    setHostStyle(toolbarHost, 'left', `${Math.round(left)}px`);
+    setHostStyle(toolbarHost, 'top', `${Math.round(top)}px`);
+  }
+
   function updateToolbar() {
     toolbarTimer = 0;
-    if (!settings.enabled || !settings.toolbar) {
+    if (menu) return;
+    if (!isOn() || !settings.toolbar) {
       hideToolbar();
       return;
     }
@@ -1433,15 +1816,7 @@ return E;
     toolbarSnap = snap;
     toolbarVisible = true;
     setHostStyle(host, 'display', 'block');
-    const barRect = host.shadowRoot.firstElementChild.getBoundingClientRect();
-    const margin = 8;
-    let left = anchor.align === 'left' ? rect.left + 4 : rect.left + rect.width / 2 - barRect.width / 2;
-    left = Math.max(margin, Math.min(left, vw - barRect.width - margin));
-    let top = rect.top - barRect.height - 8;
-    if (top < margin) top = rect.bottom + 8;
-    top = Math.max(margin, Math.min(top, vh - barRect.height - margin));
-    setHostStyle(host, 'left', `${Math.round(left)}px`);
-    setHostStyle(host, 'top', `${Math.round(top)}px`);
+    placeToolbar(anchor);
   }
 
   function hideToolbar() {
@@ -1449,13 +1824,15 @@ return E;
       clearTimeout(toolbarTimer);
       toolbarTimer = 0;
     }
+    closeMenu();
     toolbarSnap = null;
     toolbarVisible = false;
     if (toolbarHost) setHostStyle(toolbarHost, 'display', 'none');
   }
 
   function scheduleToolbar(delay = 150) {
-    if (!settings.enabled || !settings.toolbar) {
+    if (menu) return;
+    if (!isOn() || !settings.toolbar) {
       hideToolbar();
       return;
     }
@@ -1478,7 +1855,7 @@ return E;
   }
 
   function onSelectionChange() {
-    if (!settings.enabled || !settings.toolbar) return;
+    if (!isOn() || !settings.toolbar) return;
     // While the toolbar is hidden, only bother when a selection actually exists
     // (keeps typing in inputs/editors at zero timers).
     if (toolbarVisible || hasLikelySelection()) scheduleToolbar(150);
@@ -1527,12 +1904,16 @@ return E;
     window.addEventListener('scroll', hideToolbar, { capture: true, passive: true });
     window.addEventListener('resize', hideToolbar, { passive: true });
     window.addEventListener('blur', hideToolbar);
+    // The menu in another tab may have changed the settings.
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) loadSettings();
+    });
   }
 
   async function init() {
     registerListeners();
     await loadSettings();
-    if (settings.enabled && settings.toolbar) scheduleToolbar(0);
+    if (isOn() && settings.toolbar) scheduleToolbar(0);
     else hideToolbar();
   }
 

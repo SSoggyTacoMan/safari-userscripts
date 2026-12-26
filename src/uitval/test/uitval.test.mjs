@@ -45,9 +45,12 @@ function createEnv({ storage = {}, hidden = false } = {}) {
   }
 
   const docListeners = new Map();
+  const toasts = [];
   const document = {
     hidden,
     documentElement: { tagName: 'HTML' },
+    body: { append: (el) => toasts.push(el.textContent) },
+    createElement: () => ({ style: {}, setAttribute() {}, remove() {} }),
     getElementsByClassName(token) {
       return els.filter((el) => el.className.split(/\s+/).includes(token));
     },
@@ -70,14 +73,6 @@ function createEnv({ storage = {}, hidden = false } = {}) {
       winListeners.get(type).push(fn);
     },
   };
-  const historyCalls = [];
-  const history = {
-    pushState(state, title, url) {
-      historyCalls.push(url);
-    },
-  };
-  window.history = history;
-
   class MutationObserver {
     constructor(cb) {
       observer.cb = cb;
@@ -92,25 +87,27 @@ function createEnv({ storage = {}, hidden = false } = {}) {
     if (observer.cb) observer.cb([], observer);
   }
 
-  let timers = new Map();
+  const timers = new Map();
   let nextTimerId = 1;
   const delays = [];
   function setTimeoutFake(fn, ms) {
     const id = nextTimerId++;
-    timers.set(id, fn);
+    timers.set(id, { fn, ms });
     delays.push(ms);
     return id;
   }
   function clearTimeoutFake(id) {
     timers.delete(id);
   }
+  // Only the debounced check; the timer that takes the toast away again does not count.
+  const debounced = () => [...timers].filter(([, { ms }]) => ms === DEBOUNCE_MS);
   function pendingTimers() {
-    return timers.size;
+    return debounced().length;
   }
   function flushTimers() {
-    const due = [...timers.values()];
-    timers = new Map();
-    for (const fn of due) fn();
+    const due = debounced();
+    for (const [id] of due) timers.delete(id);
+    for (const [, { fn }] of due) fn();
   }
 
   const store = new Map(Object.entries(storage));
@@ -118,7 +115,6 @@ function createEnv({ storage = {}, hidden = false } = {}) {
   const sandbox = {
     window,
     document,
-    history,
     MutationObserver,
     GM: {
       async getValue(key, def) {
@@ -140,8 +136,7 @@ function createEnv({ storage = {}, hidden = false } = {}) {
 
   return {
     document,
-    history,
-    historyCalls,
+    toasts,
     logs,
     store,
     observer,
@@ -287,32 +282,6 @@ test('pauses while the tab is hidden and catches up on visibilitychange', async 
   assert.equal(small.className, SMALL);
 });
 
-test('SPA triggers: pushState, popstate and hashchange schedule a debounced apply', async () => {
-  const env = createEnv();
-  const big = env.addEl('appointmentItem');
-  env.start();
-  await env.settle();
-
-  big.setSilently('appointmentItem');
-  env.history.pushState({}, '', '/app/rooster');
-  assert.deepEqual(env.historyCalls, ['/app/rooster']);
-  assert.equal(env.pendingTimers(), 1);
-  env.flushTimers();
-  assert.equal(big.className, BIG);
-
-  big.setSilently('appointmentItem');
-  env.dispatchWin('popstate', { type: 'popstate' });
-  assert.equal(env.pendingTimers(), 1);
-  env.flushTimers();
-  assert.equal(big.className, BIG);
-
-  big.setSilently('appointmentItem');
-  env.dispatchWin('hashchange', { type: 'hashchange' });
-  assert.equal(env.pendingTimers(), 1);
-  env.flushTimers();
-  assert.equal(big.className, BIG);
-});
-
 test('Alt+Shift+U toggles, persists, and ignores repeats/other keys', async () => {
   const env = createEnv();
   const big = env.addEl('appointmentItem');
@@ -351,6 +320,8 @@ test('Alt+Shift+U toggles, persists, and ignores repeats/other keys', async () =
   await env.settle();
   assert.equal(off.prevented, true);
   assert.equal(env.store.get('uitval.enabled'), false);
+  assert.equal(big.className, 'appointmentItem', 'switching off shows the real timetable again');
+  assert.deepEqual(env.toasts, ['uitval uit: dit is je echte rooster']);
 
   // Disabled: mutations schedule nothing and nothing is rewritten.
   const whileOff = env.addEl('appointmentItem');

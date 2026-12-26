@@ -1,7 +1,7 @@
 // Glue tests for Convert Case v1: load src/index.js against the fake DOM.
 // Run: node test/glue.test.mjs
-// No npm deps. Covers shortcuts, password skip, editable replace, copy+toast,
-// and settings.enabled = false.
+// No npm deps. Covers shortcuts, password skip, copy+toast and settings.enabled = false.
+// Rich text needs a real browser: tests/tier1-convert-case.test.mjs.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -49,6 +49,7 @@ async function boot({ stored = null } = {}) {
     document: fake.document,
     GM,
     navigator: { language: 'en-US' },
+    location: { hostname: 'example.com' },
     Event: fake.FakeEvent,
     setTimeout,
     clearTimeout,
@@ -139,20 +140,6 @@ function keydown(fake, { code, key, target }) {
   keydown(fake, { code: 'Digit6', key: '6', target: area });
   await sleep(20);
   same(area.value, 'hello_world', 'textarea selection converts to snake_case');
-}
-
-{
-  const { fake } = await boot();
-  const editable = fake.document.createElement('div');
-  editable.setAttribute('contenteditable', 'true');
-  const text = fake.document.createTextNode('Hello World');
-  editable.appendChild(text);
-  fake.document.body.appendChild(editable);
-  fake.document.activeElement = editable;
-  fake.setPageSelection(editable, text, 0, text, 11);
-  keydown(fake, { code: 'Digit1', key: '1', target: editable });
-  await sleep(20);
-  same(text.data, 'hello world', 'contenteditable converts to lowercase');
 }
 
 {

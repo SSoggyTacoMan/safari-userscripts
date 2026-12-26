@@ -1,4 +1,4 @@
-// Sanity checks for the installed official Claude Counter userscript.
+// Sanity checks for Claude Counter: the official userscript with local fixes for the claude.ai redesign.
 // Run with: node src/claude-counter/check.mjs
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const files = {
-  dist: join(here, '../../dist/claude-counter.user.js'),
+  upstream: join(here, 'upstream/claude-counter.user.js'),
   src: join(here, 'src/index.js'),
 };
 
@@ -24,11 +24,12 @@ function check(cond, label, detail = '') {
   }
 }
 
+const upstreamSha = createHash('sha256').update(readFileSync(files.upstream)).digest('hex');
+check(upstreamSha === UPSTREAM_SHA256, 'upstream: byte-identical to upstream commit 18b18eb', upstreamSha);
+check(readFileSync(files.src).equals(readFileSync(join(here, '../../dist/claude-counter.user.js'))), 'dist: byte-identical to src');
+
 for (const [label, path] of Object.entries(files)) {
   const text = readFileSync(path, 'utf8');
-  const sha = createHash('sha256').update(text).digest('hex');
-  check(sha === UPSTREAM_SHA256, `${label}: byte-identical to upstream commit 18b18eb`, sha);
-  check(Buffer.byteLength(text) === 41138, `${label}: size 41138 bytes`, String(Buffer.byteLength(text)));
 
   const headerMatch = text.match(/^\/\/ ==UserScript==\n([\s\S]*?)\n\/\/ ==\/UserScript==\n/);
   check(!!headerMatch, `${label}: has UserScript metadata block`);
@@ -43,7 +44,8 @@ for (const [label, path] of Object.entries(files)) {
 
   const one = (k) => meta.get(k) || [];
   check(one('name').length === 1 && one('name')[0] === 'Claude Counter', `${label}: @name Claude Counter`);
-  check(one('version').length === 1 && one('version')[0] === '0.4.2-userscript', `${label}: @version 0.4.2-userscript`);
+  const version = label === 'upstream' ? '0.4.2-userscript' : '0.4.2-userscript.1';
+  check(one('version').length === 1 && one('version')[0] === version, `${label}: @version ${version}`);
   check(one('match').length === 1 && one('match')[0] === 'https://claude.ai/*', `${label}: @match https://claude.ai/*`);
   check(one('grant').length === 1 && one('grant')[0] === 'none', `${label}: @grant none`);
   check(one('run-at').length === 1 && one('run-at')[0] === 'document-start', `${label}: @run-at document-start`);

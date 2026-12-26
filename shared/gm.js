@@ -26,7 +26,8 @@ export async function gmList() {
 }
 
 export async function copyText(text) {
-  if (hasGM('setClipboard')) return GM.setClipboard(text, 'text/plain');
+  // Userscripts answers false when the copy did not work.
+  if (hasGM('setClipboard') && (await GM.setClipboard(text, 'text/plain')) !== false) return;
   await navigator.clipboard.writeText(text);
 }
 

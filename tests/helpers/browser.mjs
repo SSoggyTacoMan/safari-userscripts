@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -214,5 +215,15 @@ export async function waitUntil(check, { timeout = 5000, interval = 50, message 
     if (value) return value;
     if (Date.now() > deadline) throw new Error(`timed out waiting for ${message}`);
     await new Promise((resolve) => setTimeout(resolve, interval));
+  }
+}
+
+export async function waitForValue(read, expected, { timeout, message = 'value' } = {}) {
+  let seen;
+  try {
+    await waitUntil(async () => (seen = await read()) === expected, { timeout });
+  } catch (error) {
+    assert.equal(seen, expected, message);
+    throw error;
   }
 }

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         uitval
 // @namespace    local.maaren.userscripts
-// @version      0.1.0
+// @version      0.2.0
 // @description  Laat alle afspraken op zportal.nl/app als uitgevallen/vrij zien (port van de Firefox-extensie "uitval" 1.1)
 // @match        *://*.zportal.nl/app/*
 // @run-at       document-idle
@@ -29,12 +29,44 @@
     console.warn('[uitval] could not read saved state, defaulting to enabled', err);
   }
 
+  // What each appointment really looked like, so switching off shows the real timetable again.
+  const originals = new WeakMap();
+
+  function overwrite(el, classes) {
+    if (el.className === classes) return;
+    if (!originals.has(el)) originals.set(el, el.className);
+    el.className = classes;
+  }
+
   function apply() {
     if (!enabled) return;
-    for (const el of document.getElementsByClassName('appointmentItem'))
-      if (el.className !== BIG) el.className = BIG;
-    for (const el of document.getElementsByClassName('compactAppointmentItem'))
-      if (el.className !== SMALL) el.className = SMALL;
+    for (const el of document.getElementsByClassName('appointmentItem')) overwrite(el, BIG);
+    for (const el of document.getElementsByClassName('compactAppointmentItem')) overwrite(el, SMALL);
+  }
+
+  function restore() {
+    for (const name of ['appointmentItem', 'compactAppointmentItem']) {
+      for (const el of document.getElementsByClassName(name)) {
+        if (originals.has(el)) el.className = originals.get(el);
+        originals.delete(el);
+      }
+    }
+  }
+
+  let toast = null;
+  let toastTimer = null;
+  function showToast(text) {
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.setAttribute('role', 'status');
+      toast.style.cssText =
+        'position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483647; padding: 8px 14px; ' +
+        'border-radius: 8px; background: #111827; color: #fff; font: 500 14px/1.4 -apple-system, sans-serif; pointer-events: none;';
+    }
+    toast.textContent = text;
+    document.body.append(toast);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.remove(), 1500);
   }
 
   let timer = null;
@@ -57,20 +89,6 @@
     attributeFilter: ['class'],
   });
 
-  // SPA navigation: DOM changes are covered by the observer above; these are extra triggers.
-  window.addEventListener('popstate', schedule);
-  window.addEventListener('hashchange', schedule);
-  try {
-    const origPush = history.pushState;
-    history.pushState = function () {
-      const result = origPush.apply(this, arguments);
-      schedule();
-      return result;
-    };
-  } catch (err) {
-    console.warn('[uitval] could not hook history.pushState', err);
-  }
-
   // Catch up on anything that changed while the tab was hidden.
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) apply();
@@ -86,6 +104,8 @@
       timer = null;
     }
     if (enabled) apply();
+    else restore();
+    showToast(enabled ? 'uitval aan' : 'uitval uit: dit is je echte rooster');
     try {
       await GM.setValue(STORAGE_KEY, enabled);
     } catch (err) {
