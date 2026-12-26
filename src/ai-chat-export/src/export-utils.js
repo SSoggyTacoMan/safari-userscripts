@@ -100,7 +100,7 @@ function convertToHTML(title, messages) {
 
 		// 3. tables
 		text = text.replace(
-			/((?:[^\n]*\|[^\n]*\n)+)/g,
+			/((?:[^\n|]*\|[^\n]*\n)+)/g,
 			(block) => {
 				const lines = block.trim().split('\n')
 				if (lines.length < 2) return block

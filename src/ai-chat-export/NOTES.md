@@ -16,7 +16,7 @@ The parsers still run verbatim; only the parts below differ.
 | `content/main.js` | `chrome.runtime.onMessage` (`getMessages`) becomes the exported `getMessages()`. The parser is re-detected on every call, so SPA navigation works. |
 | `content/parsers/claude.js`, `content/claude_react_reader.page.js` | `chrome.runtime.getURL(...)` + `<script src>` becomes `shared/inject-page.js` (reuses a CSP nonce). When the CSP blocks it, artifacts fall back to the title-only line, as in the original. |
 | `content/parsers/qwen.js` | Also matches `chat.qwenlm.ai` (the host in the manifest) in addition to `chat.qwen.ai`. |
-| `export-utils.js` | `downloadFile` moved to `shared/download.js`. Tables end with a blank line so the text after them is still parsed; links are rendered and non-http(s) schemes become `#`; raw HTML in messages is escaped for the HTML export. |
+| `export-utils.js` | `downloadFile` moved to `shared/download.js`. Tables end with a blank line so the text after them is still parsed; the table pattern no longer backtracks badly on a line full of `|`; links are rendered and non-http(s) schemes become `#`; raw HTML in messages is escaped for the HTML export. |
 | `content/utils/html-to-markdown.js` | Text inside `$...$` / `$$...$$` is not Markdown-escaped, so `\log` or `x_1` stay valid LaTeX. Code blocks are untouched. |
 | `excerpt-utils.js` | Also recognises the Turndown-escaped header (`excerpt\_from\_previous\_claude\_message.txt:`), which is what Claude actually emits. |
 | `share.js` | `fetch` → `GM.xmlHttpRequest` through `gmFetch`, same path and body, but on `https://ai.ssoggy.com`: `ai.ssoggy.me` now answers with a 301, which turns the upload into a GET and breaks it (the Firefox extension has the same problem today). |
