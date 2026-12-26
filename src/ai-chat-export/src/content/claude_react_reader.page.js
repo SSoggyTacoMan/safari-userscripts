@@ -6,7 +6,7 @@
 
     if (event.data?.type === 'ReqAtftInfo') {
       const index = event.data.idx;
-      const artifacts = document.querySelectorAll('div.artifact-block-cell');
+      const artifacts = document.querySelectorAll('.artifact-block-cell, [class~="group/artifact-block"]');
       const artifactElement = artifacts[index];
 
       let artifactInfo = null;
@@ -36,9 +36,13 @@
               }
             }
 
-            // Fallback: Dump text content if React lookup fails, but mark as raw
-            if (!artifactInfo) {
-              // artifactInfo = { fallback: true, text: artifactElement.innerText };
+            // Since the redesign of 2026 the component around the card gets the artifact as `properties`.
+            for (let parent = fiber.return, depth = 0; !artifactInfo && parent && depth < 6; parent = parent.return, depth++) {
+              if (parent.memoizedProps?.properties?.id) artifactInfo = parent.memoizedProps.properties;
+            }
+            if (artifactInfo) {
+              const { title, content, language } = artifactInfo;
+              artifactInfo = { title, content, language };
             }
           }
         } catch (e) {

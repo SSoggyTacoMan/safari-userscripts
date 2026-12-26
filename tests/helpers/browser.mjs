@@ -106,7 +106,7 @@ async function createTab(context, origin) {
         return route.abort();
       }
       if (url.pathname === '/__blank') return route.fulfill({ contentType: 'text/html', body: '' });
-      const target = url.pathname === '/__gm_xhr' ? '/__gm_xhr' : host(url, request);
+      const target = url.pathname === '/__gm_xhr' ? '/__gm_xhr' : await host(url, request);
       if (!target) {
         tab.external.push(url.href);
         return route.abort();
@@ -121,13 +121,12 @@ async function createTab(context, origin) {
   page.on('framenavigated', async (frame) => {
     const url = frame.url();
     if (!/^https?:/.test(url) || !tab.scripts.length) return;
+    const runs = tab.scripts
+      .filter(({ meta }) => !meta.noframes || frame === page.mainFrame())
+      .filter(({ meta, matchAll }) => matchAll || meta.match.some((pattern) => matchesPattern(pattern, url)))
+      .map(({ file, code, meta }) => `(${RUNTIME})(${JSON.stringify({ file, code, meta })});`);
     try {
-      if (!(await evalInContent(frame, '!globalThis.__documentSeen && (globalThis.__documentSeen = true)'))) return;
-      for (const { file, code, meta, matchAll } of tab.scripts) {
-        if (meta.noframes && frame !== page.mainFrame()) continue;
-        if (!matchAll && !meta.match.some((pattern) => matchesPattern(pattern, url))) continue;
-        await evalInContent(frame, `(${RUNTIME})(${JSON.stringify({ file, code, meta })})`);
-      }
+      await evalInContent(frame, `if (!globalThis.__documentSeen) { globalThis.__documentSeen = true; ${runs.join('\n')} }`);
     } catch (error) {
       if (!/navigat|closed|detached|destroyed/i.test(String(error))) tab.errors.push(`inject: ${error}`);
     }
@@ -140,7 +139,7 @@ export async function createEnvironment(browserName, { routes = {}, gmXhr } = {}
   const server = await startServer({ routes, gmXhr, requests });
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await playwright[browserName].launch();
-  const context = await browser.newContext({ locale: 'nl-NL', viewport: { width: 1280, height: 860 }, acceptDownloads: true });
+  const context = await browser.newContext({ locale: 'nl-NL', viewport: { width: 1280, height: 860 }, acceptDownloads: true, serviceWorkers: 'block' });
   const idle = [];
 
   return {

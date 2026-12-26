@@ -43,7 +43,7 @@ export class QwenParser extends ChatParser {
 
       if (isUser) {
         // Extract attachments first
-        const fileItems = message.querySelectorAll('.index-module__file-message-document___OjWnc');
+        const fileItems = message.querySelectorAll('[class*="file-message-document"]');
         fileItems.forEach((item) => {
           const fileNameEl = item.querySelector('.fileitem-file-name-text');
           const fileExtEl = item.querySelector('.fileitem-file-name-ext');

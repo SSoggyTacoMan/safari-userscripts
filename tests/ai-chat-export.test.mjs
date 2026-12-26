@@ -137,6 +137,26 @@ for (const browserName of BROWSERS) {
       execFileSync('unzip', ['-tq', docx.path]);
     });
 
+    test('claude: artifacts are found on the redesigned page too', async () => {
+      const { page } = await open('claude');
+      await page.evaluate(() => {
+        // The card as in claude.ai build 9abbb1f586 (December 2026): other class, and the artifact is a prop of the component around it.
+        const card = (title) => `<div class="group/artifact-block relative isolate flex"><button aria-label="Open"></button><div><div>${title}</div><div>Code · Version 2</div></div></div>`;
+        document.querySelectorAll('.artifact-block-cell').forEach((cell) => cell.remove());
+        document.querySelectorAll('.font-claude-response')[1].insertAdjacentHTML('beforeend', card('sort.py'));
+        document.querySelectorAll('.font-claude-response')[1].insertAdjacentHTML('afterend', card('Unreadable'));
+        const [first, second] = document.querySelectorAll('[class~="group/artifact-block"]');
+        const component = { memoizedProps: { properties: { id: 'a1', title: 'sort.py', language: 'python', content: 'def sort(x):\n    return sorted(x)', onOpen() {} } } };
+        first.__reactFiber$abc = { memoizedProps: { children: [{ props: { artifactId: 'a1' } }] }, return: component };
+        second.__reactFiber$abc = { memoizedProps: { children: [] }, return: { memoizedProps: {}, return: null } };
+      });
+      const dialog = await openDialog(page);
+      const { text } = await download(page, dialog, '.MD');
+      assert.equal(text.match(/sort\.py/g).length, 1);
+      assert.match(text, /> \*\*Artifact: sort\.py\*\*\n```python\ndef sort\(x\):\n    return sorted\(x\)\n```/);
+      assert.match(text, /\[Artifact: Unreadable - content extraction failed\]/);
+    });
+
     test('claude: the HTML file shows markup from the chat as text and drops script links', async () => {
       const { page } = await open('claude');
       const dialog = await openDialog(page);

@@ -10,6 +10,7 @@ Port of Firefox extension **Convert Case 2.6.0** (`{356d3987-45f1-4dd6-8fc2-4f03
 - `src/convert-case/test/cases.test.mjs` — engine differential tests vs the original XPI
 - `src/convert-case/test/fake-dom.mjs` — dependency-free DOM stand-in
 - `src/convert-case/test/glue.test.mjs` — shortcut / selection / clipboard glue tests
+- `tests/tier1-convert-case.test.mjs` — the acceptance checks in WebKit and Chromium, with rich text compared to the extension's own code
 
 Userscripts folder copy:
 
@@ -33,38 +34,33 @@ On any `http`/`https` page, a non-collapsed selection can be converted with:
 | Alt+Shift+0 | inverse |
 
 - Editable `input` / `textarea`: replace in place (`execCommand('insertText')`, fallback `setRangeText`) so undo stays available.
-- `contenteditable`: `execCommand('insertText')`; if that fails, copy + toast.
+- `contenteditable`: the extension's own code, copied like the case engine. It changes the text nodes one by one, so bold text, links and paragraphs stay.
 - Plain page text / readonly fields: `GM.setClipboard` + toast `Copied: <case>`.
 - Password fields are ignored.
-- Optional floating toolbar on selection: lower / UPPER / Title / snake.
-- Settings in GM storage under `cc.settings`: `enabled`, `toolbar`, `language`, `properNouns`.
+- Floating toolbar on selection: lower / UPPER / Title / snake, and a menu (also Alt+Shift+,) with the other twelve cases and the settings.
+- Settings in GM storage under `cc.settings`: `toolbar`, `language`, `properNouns`, `offSites` (all in the menu) and `enabled`.
 
 ## Deviations from the Firefox extension
 
 - No toolbar popup, options page, context menus, or background page.
-- No per-site disable list / custom shortcut editor (v1).
+- No editor for shortcuts, own names or Title Case words. No "copy after conversion".
+- Page text is copied; the extension changes it on the page.
 - Case engine is the original pure block, kept verbatim (including the guarded `typeof chrome` i18n language check).
 - `@noframes` — original ran in all frames.
 
-## Verified locally (2026-12-22)
+## Fixed 2026-12-26
 
-- `node --check src/convert-case/src/index.js` — OK
-- `node --check dist/convert-case.user.js` — OK
-- `node src/convert-case/test/cases.test.mjs` — 96 assertions, 151848 differential comparisons, 0 mismatches
-- `node src/convert-case/test/glue.test.mjs` — 26 assertions, including collapsed selection, password skip, input/textarea/contenteditable replace, page-text copy+toast, and `enabled=false`
-- Installed copy in the Userscripts folder is byte-identical to `dist/convert-case.user.js`
+- **Rich text lost its layout.** Version 0.1.0 replaced the whole selection in a mail or document with plain text: bold, links and
+  other markup were gone.
+- **The settings could not be reached.** Nothing in Userscripts edits GM storage, so the toolbar could not be turned off.
+- Copying says so when macOS did not take the text (`GM.setClipboard` answers `false` then).
 
-## Found 2026-12-25
+## Checked
 
-- **Test gap, fixed:** the `contenteditable` case in `test/glue.test.mjs` lowercased text that was already lowercase. It now starts from `Hello World` and passes (fake DOM only; Gmail still needs the Safari test).
-- **Install state:** `convert-case.user.js` is listed under `disabled` in the Userscripts `manifest.json`. Enable it in the popup before testing.
-
-## Still needs a live Safari test
-
-1. Open the Userscripts popup, enable **Convert Case**, allow on websites, reload a page.
-2. Select text in a textarea/input → each shortcut converts; ⌘Z restores.
-3. Select text on a normal page → shortcut copies converted text and shows the toast.
-4. Collapsed selection does nothing; password fields stay untouched.
-5. Try Wikipedia, GitHub, and a Google Doc / Gmail compose field.
-6. Confirm typing is unaffected and idle CPU stays ~0 %.
-7. Confirm Userscripts lists `@grant GM.getValue` / `GM.setValue` / `GM.setClipboard`.
+- `node src/convert-case/test/cases.test.mjs`: 96 assertions, 151848 comparisons with the original engine, 0 mismatches.
+- `node src/convert-case/test/glue.test.mjs`: 25 assertions.
+- `npm run test:suite -- tier1`: every shortcut with undo, rich text under a strict security policy with Trusted Types, the menu, the settings.
+  Rich text gives the same result and selection as the extension's own code for 48 combinations of text and case.
+- Automated WebKit undoes everything since the page opened in one go. Whether ⌘Z in Safari takes back only the conversion is on the list
+  in `ACCEPTANCE-TIER1.md`.
+- On 2026-12-25 the script was listed under `disabled` in Userscripts. Turn it on in the popup.

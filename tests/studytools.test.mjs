@@ -31,7 +31,7 @@ Math.random = () => 0.5;
   });
 }
 `;
-const prelude = { file: 'prelude.user.js', code: PRELUDE, matchAll: true, meta: { 'run-at': ['document-start'] } };
+const prelude = { file: 'prelude.user.js', code: PRELUDE, matchAll: true, meta: { 'run-at': ['document-start'], 'inject-into': ['content'] } };
 
 const text = (page, selector) => page.locator(selector).first().innerText().then((value) => value.replace(/\s+/g, ' ').trim());
 const tap = (page, selector) => page.locator(selector).first().evaluate((element) => element.click());
@@ -57,6 +57,7 @@ async function tour(page) {
   await waitUntil(async () => /^\S+ \d+ \S+$/.test((seen.date = await text(page, '#st-start .st-title'))), { timeout: 10000, message: 'the date' });
   await page.evaluate(() => document.querySelectorAll('#st-start-header-greeting, #st-start .st-title').forEach((element) => element.remove()));
   seen.start = await text(page, '#st-start');
+  await shows(page, '.main-menu', 'Start');
   seen.menu = await text(page, '.main-menu');
   seen.shortcut = await page.locator('.st-shortcut-icon').first().evaluate((icon) => icon.parentElement.href);
   await tap(page, '#st-start-edit-widgets');

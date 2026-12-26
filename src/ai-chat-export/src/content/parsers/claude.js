@@ -5,6 +5,9 @@ import readerSource from '../claude_react_reader.page.js';
 
 let readerInjected = false;
 
+// The second name is the one since the redesign of 2026; claude_react_reader.page.js looks for the same two.
+const ARTIFACT = '.artifact-block-cell, [class~="group/artifact-block"]';
+
 export class ClaudeParser extends ChatParser {
   isAvailable(url) {
     return url.includes('claude.ai');
@@ -15,7 +18,7 @@ export class ClaudeParser extends ChatParser {
     const messages = [];
 
     // Inject the React reader script if not already injected
-    if (!readerInjected && document.querySelector('.artifact-block-cell')) {
+    if (!readerInjected && document.querySelector(ARTIFACT)) {
       readerInjected = injectPage(readerSource);
     }
 
@@ -77,7 +80,7 @@ export class ClaudeParser extends ChatParser {
       '[data-testid="user-message"]',
       '.font-claude-message',
       '.font-claude-response',
-      '.artifact-block-cell',
+      ARTIFACT,
     ].join(', ');
 
     // Fallback selectors (Good for missing content, but maybe less formatting)
@@ -106,7 +109,7 @@ export class ClaudeParser extends ChatParser {
     });
 
     // Pre-calculate artifact indices
-    const artifactElements = document.querySelectorAll('.artifact-block-cell');
+    const artifactElements = document.querySelectorAll(ARTIFACT);
     const artifactMap = new Map();
     artifactElements.forEach((el, index) => artifactMap.set(el, index));
 
@@ -128,15 +131,15 @@ export class ClaudeParser extends ChatParser {
         role = 'Claude';
         // Convert HTML to markdown
         const clone = el.cloneNode(true);
-        clone.querySelectorAll('button').forEach((btn) => btn.remove());
+        clone.querySelectorAll(`button, ${ARTIFACT}`).forEach((extra) => extra.remove());
         content = convertToMarkdown(clone);
-      } else if (el.matches('.artifact-block-cell')) {
+      } else if (el.matches(ARTIFACT)) {
         role = 'Claude Artifact';
 
         const index = artifactMap.get(el);
         if (index !== undefined) {
           const info = await getArtifactInfo(index);
-          if (info) {
+          if (info?.content) {
             const artTitle = info.title || 'Artifact';
             const artContent = info.content || '';
             const artLang = info.language || 'text';
@@ -154,7 +157,7 @@ export class ClaudeParser extends ChatParser {
             // Fallback: try to read the header from DOM
             const header =
               el.querySelector('.flex.items-center.gap-2') || el.querySelector('.font-bold');
-            const fallbackTitle = header ? header.innerText.split('\n')[0] : 'Unknown Artifact';
+            const fallbackTitle = info?.title || (header || el).innerText.trim().split('\n')[0] || 'Unknown Artifact';
             content = `\n> [Artifact: ${fallbackTitle} - content extraction failed]\n`;
           }
         }

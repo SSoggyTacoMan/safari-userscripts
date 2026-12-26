@@ -6,7 +6,7 @@ Ports of Firefox extensions to [Userscripts for Safari](https://github.com/quoid
 |---|---|---|
 | `uitval` | uitval 1.1 | Tier 1, see `src/uitval/NOTES.md` |
 | `Live List Total` | Live List Total 2.3.0 | Tier 1, see `src/live-list-total/NOTES.md` |
-| `Claude Counter` | Claude Counter 0.4.2 (official userscript) | Tier 1, see `src/claude-counter/NOTES.md` |
+| `Claude Counter` | Claude Counter 0.4.2 (official userscript, repaired) | Tier 1, see `src/claude-counter/NOTES.md` |
 | `Convert Case` | Convert Case 2.6.0 | Tier 1, see `src/convert-case/NOTES.md` |
 | `GlazenBol` | GlazenBol 0.1.4 | built, waiting for a live Safari check |
 | `AI-Chat-Export` | AI-Chat-Export 1.0.0 | built, waiting for a live Safari check |
@@ -34,7 +34,8 @@ Settings are stored under the script's **file name**. Renaming `glazenbol.user.j
 - `shared/` holds the modules the four bundled ports use. `build.mjs` only ever writes those four files in `dist/`.
 - `tests/` runs the built scripts in WebKit and compares them with the original extensions in Chromium: `npm test`
   (`BROWSERS=webkit,chromium npm test` runs everything in both, `SKIP_DIFFERENTIAL=1` leaves the comparison out).
-  `npm run test:tier1` runs the Tier 1 checks.
+  `npm run test:suite -- tier1 glazenbol` runs a part of it, `npm run test:tier1` only the quick Tier 1 logic.
+- GitHub Actions (`.github/workflows/tests.yml`) runs everything in both browsers for each pull request.
 - What still needs a real Safari: `tests/manual-checklists.md`, and `ACCEPTANCE-TIER1.md` for Tier 1.
 
 ## Facts about Userscripts 4.8.6 that shaped the ports
@@ -61,8 +62,9 @@ Makes every appointment in Zermelo (`*.zportal.nl/app`) look cancelled. Option+S
 | Kept | The look, copied class for class |
 | Lost | Nothing |
 | Changed | Runs by itself instead of after a click on the toolbar button; reacts to page changes instead of checking twice a second |
+| Added | Switching it off shows your real timetable at once, with a message |
 
-Switching it off shows the real schedule at the next week or day change, or after a reload. Details: `src/uitval/NOTES.md`.
+Details: `src/uitval/NOTES.md`.
 
 ## Live List Total
 
@@ -72,30 +74,34 @@ Shows the running total of a wishlist on `verlanglijst.online/mijnlijstjes`. The
 |---|---|
 | Kept | Total, currency, position, theme, own colour, font size, border, Reset |
 | Lost | Syncing settings between devices; the drawn colour wheel is now the system colour picker |
+| Fixed | Prices from € 1.000 counted as € 1; the total was missing when you clicked through from the homepage |
 
 Details: `src/live-list-total/NOTES.md`.
 
 ## Claude Counter
 
-Token count, cache timer and usage bars on claude.ai. This is the project's own userscript, unchanged.
+Token count, cache timer and usage bars on claude.ai. This is the project's own userscript, repaired: claude.ai's redesign of
+August 2026 broke it, and the project has not fixed that yet.
 
 | | |
 |---|---|
 | Kept | Everything |
-| Changed | Userscripts downloads the tokenizer from unpkg.com once; without it the count stays at 0 |
+| Changed | New places on the redesigned page; counts again after every reply, also on accounts with the newest interface |
+| Needs | The tokenizer, which Userscripts downloads from unpkg.com once; without it the count stays at 0 |
 
 Source: <https://github.com/she-llac/claude-counter>. Details: `src/claude-counter/NOTES.md`.
 
 ## Convert Case
 
 Select text on any page and press Option+Shift+1 to 0: lower, UPPER, Title, Sentence, camel, snake, kebab, CONSTANT, slug,
-inverse. In a text field the text is replaced (undo works), elsewhere the result is copied.
+inverse. In a text field the text is replaced (undo works, and bold text and links stay), elsewhere the result is copied.
+Option+Shift+, or the last button of the toolbar opens a menu with the other cases and the settings.
 
 | | |
 |---|---|
-| Kept | The conversion code, unchanged |
-| Lost | Context menu, toolbar popup, options page, own shortcuts, switching off per site, frames inside a page |
-| Added | An optional small toolbar on the selection |
+| Kept | All sixteen conversions and the code for rich text, unchanged; language and names settings |
+| Lost | Context menu, own shortcuts, own word lists, "copy after conversion", frames inside a page, Google Docs |
+| Added | A small toolbar on the selection, which you can turn off; switching off per site |
 
 Password fields are left alone. Details: `src/convert-case/NOTES.md`.
 

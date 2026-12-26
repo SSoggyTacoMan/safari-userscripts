@@ -1,123 +1,61 @@
-# Tier 1 live Safari acceptance checklist
+# Tier 1 acceptance: what the tests cover, and what still needs your Safari
 
-The 20 boxes come from the "Acceptance tests" sections of `safari-userscripts-plan-cheap-models.md`.
-Safari 27.4, Userscripts 4.8.6. Option = `Alt`.
+The 20 checks come from the "Acceptance tests" sections of `safari-userscripts-plan-cheap-models.md`.
+Almost all of them now run by themselves, in WebKit and Chromium, on the files in `dist/`:
 
-**Local coverage** says what the existing local checks already exercise. It never replaces the Safari test.
+```bash
+npm run test:tier1                                # logic only, a few seconds
+npm run test:suite -- tier1                       # everything below, in both browsers
+BROWSERS=webkit npm run test:suite -- tier1       # WebKit only
+```
 
-- **Logic**: the logic runs in Node against a fake DOM or as pure functions.
-- **Static**: only the file text or metadata is checked.
-- **None**: manual only.
+**Live site** means: also tried by hand on 2026-12-26 on the site's real pages, with a made-up account and made-up answers
+from its server. That shows the script fits the site as it is today. It is not part of the tests, because sites change.
 
-## 0. Setup (once)
+| Check | Tested by | Live site |
+|---|---|---|
+| **C1** Token count and bar appear and go up after a reply | `tier1-claude-counter` C1, also for the newest interface and for switching between versions of a message | no, needs a login |
+| **C2** Cache timer counts down, usage bars with reset times | `tier1-claude-counter` C2, also in dark mode and on accounts without limits | no |
+| **C3** One widget after switching chats | `tier1-claude-counter` C3, plus: covers nothing, also in a narrow window | no |
+| **C4** No errors, only claude.ai requests | `tier1-claude-counter` C4, under the security policy claude.ai sent on 2026-12-01 | no |
+| **L1** Right sum, follows changes | `tier1-live-list-total` L1, also for prices from 1,000 up | yes |
+| **L2** Does not count itself | `tier1-live-list-total` L2 | no |
+| **L3** Positions, themes, font sizes, border | `tier1-live-list-total` L3 | default only |
+| **L4** Settings are kept, apply at once, Reset | `tier1-live-list-total` L4, also in a second tab | no |
+| **L5** Hidden outside the lists | `tier1-live-list-total` L5, also when you come from the homepage | yes |
+| **L6** No errors, quiet when idle, usable when narrow | `tier1-live-list-total` L2 and L6 | no errors |
+| **U1** Every lesson looks cancelled | `tier1-uitval` U1 | yes, Zermelo 26.12.1 |
+| **U2** Also after switching week or view | `tier1-uitval` U2 | view: yes |
+| **U3** Option+Shift+U switches and is remembered | `tier1-uitval` U3 | yes, not the reload |
+| **U4** No errors, quiet when idle | `tier1-uitval` U4 | yes |
+| **U5** Works in the School profile | cannot be tested without Safari | no |
+| **V1** Every shortcut converts, ⌘Z restores | `tier1-convert-case` V1, textarea and single-line field | no |
+| **V2** Page text is copied, with a toast | `tier1-convert-case` V2 | no |
+| **V3** Nothing without a selection or in password fields | `tier1-convert-case` V3 | no |
+| **V4** Works on 3 sites, typing is left alone | `tier1-convert-case` V4, on simple test pages under the names of Gmail, Wikipedia and GitHub (GitHub with a strict security policy) | no |
+| **V5** No errors, quiet when idle | `tier1-convert-case` V5 | no |
 
-1. Safari → Settings → Extensions: Userscripts is on and allowed for claude.ai, verlanglijst.online, zportal.nl and the sites used for Convert Case.
-2. Safari → Settings → Profiles → School → Extensions: Userscripts is on there too.
-3. Open the Userscripts popup. Check that `uitval`, `Live List Total`, `Claude Counter` and `Convert Case` are listed.
-4. **Turn `Convert Case` on. It is currently disabled.**
-5. Settings → Advanced → "Show features for web developers". Open Web Inspector with ⌥⌘I, Console tab.
-6. Reload each target site after enabling.
+"Quiet when idle" means: not one change to the page in a few seconds. The tests do not measure CPU.
 
-For idle CPU: leave the page alone for 30 s, then look at its web content process in Activity Monitor, or record a CPU timeline in Web Inspector. It should be about 0 %. If the site itself is busy, turn the script off, reload and compare.
+## Left for you in Safari
 
-## 1. Claude Counter (claude.ai)
+The tests cannot load the Userscripts app itself or use your accounts.
 
-- [ ] **C1. Token count and context bar appear and update.** (None)
-  1. Open an existing chat. A `~N tokens` count and mini bar appear near the chat title, with N above 0.
-  2. Send a message. After the reply, N goes up.
-  - `~0 tokens` means the tokenizer did not load. A widget that never updates may mean the script was not injected into the page context. Report either.
-- [ ] **C2. Cache timer counts down and usage bars render.** (None)
-  1. After the reply, the cache timer starts near 5:00 and counts down.
-  2. Session and Weekly bars show with reset times (needs an active org session).
-- [ ] **C3. One widget after switching chats.** (None)
-  1. Switch between 3 chats in the sidebar, then start a new chat. No reload.
-  2. There is never a second copy of the widget.
-- [ ] **C4. No console errors, no requests outside claude.ai from the script.** (Static)
-  1. Console: no errors from the script.
-  2. Network tab, reload, filter `unpkg`: nothing. The tokenizer is already cached by Userscripts.
-  - claude.ai makes its own third-party requests. Those do not count.
+**Once**
 
-## 2. Live List Total (verlanglijst.online/mijnlijstjes)
+- [ ] Install the new versions (see the README) and open the Userscripts popup. `uitval`, `Live List Total`, `Claude Counter` and
+      `Convert Case` are listed. **Turn `Convert Case` on**, it was off on 2026-12-25.
+- [ ] Safari → Settings → Extensions: Userscripts is allowed on claude.ai, verlanglijst.online, zportal.nl and wherever you want
+      Convert Case. Settings → Profiles → School → Extensions: on there too.
 
-- [ ] **L1. Correct sum, and updates within about 200 ms.** (Logic for the sum only)
-  1. Open your list. Check the banner against the listed prices.
-  2. Paste in the Console:
-     ```js
-     document.querySelectorAll('span.product-price').forEach(e => e.textContent = '€ 0,00');
-     ['€ 1,50','€ 2,25','€ 10,00'].forEach(t => { const s = document.createElement('span'); s.className = 'product-price'; s.dataset.test = '1'; s.textContent = t; document.body.append(s); });
-     ```
-     Banner: `€ 13.75`. The dot is correct: the plan says `13,75`, but the original extension also prints a dot.
-  3. `document.querySelector('[data-test]').textContent = '€ 3,00'` → `€ 15.25`.
-  4. `document.querySelector('[data-test]').remove()` → `€ 12.25`.
-  5. Reload to restore the page.
-  - Known quirk copied from the original: `€ 1.234,56` counts as 1.234.
-- [ ] **L2. Banner does not count itself.** (None)
-  1. Watch the total for 10 s. It does not grow or flicker.
-- [ ] **L3. Positions, themes, font sizes, border.** (Logic for value validation only)
-  1. Click the ⚙ at bottom left.
-  2. Try all 5 positions. In Bottom Left the banner sits to the right of the ⚙, not under it. (Fixed 2026-12-25; the fixed file is installed, and its source is on branch `fix/tier1-acceptance`.)
-  3. Try Dark, Light, and Custom with a colour.
-  4. Try font size 10 and 50.
-  5. Turn the border off and on.
-- [ ] **L4. Settings persist, apply live, and Reset works.** (Logic for value validation only)
-  1. Set a non-default position, theme and size. Each applies without reload.
-  2. Reload. All are kept.
-  3. Press "Reset to defaults": dark, bottom right flush with the corner, 14 px, border on. Reload and check again.
-- [ ] **L5. Banner hidden outside `/mijnlijstjes`.** (None)
-  1. Use the site's own links to leave the page. No banner.
-  2. Go back. The banner returns.
-  - Do not test this with `history.pushState` in the Console. The script cannot see that call.
-- [ ] **L6. No console errors, idle CPU about 0 %, usable when narrow.** (None)
-  1. Check the console and idle CPU.
-  2. Make the window as narrow as it goes. The ⚙ and every panel control are still reachable.
+**Per script, with the Console open (⌥⌘I): no errors from the script**
 
-## 3. uitval (School profile, `<school>.zportal.nl/app/`)
-
-In the Christmas holiday the current week may be empty. Go to a week with lessons.
-
-- [ ] **U1. All appointments show the cancelled/free style.** (Logic)
-  1. Open the schedule. Every large and compact appointment looks cancelled/free.
-  2. If one does not, or looks different from a really cancelled lesson, copy its `class` attribute with Web Inspector. The class list may have changed since the original extension.
-- [ ] **U2. New items are styled after switching week or day.** (Logic)
-  1. Switch week, day and view a few times. No reload.
-- [ ] **U3. Option+Shift+U toggles and persists.** (Logic)
-  1. Press it. The console logs `[uitval] enabled = false`.
-  2. Items already restyled stay that way. Switch week: new items look normal.
-  3. Reload. Still off.
-  4. Press again: restyled at once. Reload. Still on.
-- [ ] **U4. No console errors, idle CPU about 0 % after 30 s.** (None)
-- [ ] **U5. Works in the School profile.** (None)
-  1. Confirm U1 to U3 were done in a School profile window.
-
-## 4. Convert Case
-
-- [ ] **V1. Each shortcut converts in a text field, and ⌘Z restores.** (Logic for conversion and replacement; undo: none)
-  1. In a plain textarea (for example a GitHub comment box, without submitting), type `hello big World`.
-  2. For each row: ⌘A, press the shortcut, compare, then ⌘Z and check the original is back.
-
-     | Option+Shift+ | Expected |
-     |---|---|
-     | 1 | `hello big world` |
-     | 2 | `HELLO BIG WORLD` |
-     | 3 | `Hello Big World` |
-     | 4 | `Hello big world` |
-     | 5 | `helloBigWorld` |
-     | 6 | `hello_big_world` |
-     | 7 | `hello-big-world` |
-     | 8 | `HELLO_BIG_WORLD` |
-     | 9 | `hello-big-world` |
-     | 0 | `HELLO BIG wORLD` |
-
-  3. Repeat one or two in a single-line input (for example Wikipedia search).
-- [ ] **V2. Page text is copied, with a toast.** (Logic)
-  1. Select some article text, press Option+Shift+2.
-  2. A `Copied: …` toast shows, the page is unchanged, and ⌘V elsewhere pastes the uppercase text.
-- [ ] **V3. No effect without a selection; password fields untouched.** (Logic)
-  1. With only a caret in a field, press Option+Shift+2. Your text is not converted.
-  2. On a login page, type the dummy value `abc` in the password field, ⌘A, press Option+Shift+2. In the Console, `document.querySelector('input[type=password]').value` is not `ABC`. Do not submit.
-  - In both cases macOS may type its own Option+Shift symbol. That is expected.
-- [ ] **V4. Works on 3 sites without breaking typing.** (None)
-  1. Gmail compose (a draft, unsent): select text, try 1, 2 and 3, then ⌘Z. Local tests do not really cover this kind of rich-text field.
-  2. Wikipedia and GitHub: repeat a shortcut on each.
-  3. On each, type normally, select with the mouse and check the small toolbar (lower, UPPER, Title, snake) does not get in the way.
-- [ ] **V5. No console errors, idle CPU about 0 %.** (None)
+- [ ] **Claude Counter:** open a chat. `~N tokens` (not `~0`) and the cache timer are next to the title, the Session and Weekly bars
+      under the message box. Send a message: the count goes up within ten seconds. This is the check that matters most: the new
+      layout was rebuilt from claude.ai's own code, not from a logged-in page.
+- [ ] **Live List Total:** go to your list from the homepage. The total is right.
+- [ ] **uitval (U5, School profile):** your timetable looks cancelled. Option+Shift+U shows the real one, and again hides it.
+- [ ] **Convert Case:** in a Gmail draft, select text with bold in it and press Option+Shift+2. Bold stays. ⌘Z brings your text back,
+      without taking away what you typed before.
+- [ ] Leave each page alone for 30 s: its process in Activity Monitor is near 0 %. If not, turn the script off, reload and compare.
+- [ ] Restart Safari: everything still works and the settings are still there.
