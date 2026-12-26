@@ -2,8 +2,8 @@ let overview, contents;
 let currentStudyGuideId;
 
 // Run at start and when the URL changes
-studyguidePopstate()
-window.addEventListener('popstate', studyguidePopstate)
+runModule('studyguides', studyguidePopstate)
+window.addEventListener('popstate', () => runModule('studyguides', studyguidePopstate))
 async function studyguidePopstate() {
     if (document.location.href.split('?')[0].includes('/studiewijzer')) {
         if (!syncedStorage['sg-enabled']) return;

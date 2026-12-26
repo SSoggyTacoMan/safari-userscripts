@@ -4,9 +4,10 @@ let currentTheme,
 // Apply the styles instantly,
 // and whenever the settings change
 // and whenever the system theme changes
-studytoolsShim.domReady().then(() => applyStyles())
-chrome.storage.sync.onChanged.addListener(() => applyStyles())
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyStyles())
+const restyle = () => studytoolsReady.then(() => runModule('theme', () => applyStyles()))
+studytoolsShim.domReady().then(restyle)
+chrome.storage.sync.onChanged.addListener(restyle)
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', restyle)
 
 // TODO: Use color-mix() for these things: color-mix(in hsl, hsl(<color here>), hsl(${h} ${correctionSL[scheme]['accent-secondary']}))
 // const correctionSL = {
@@ -156,6 +157,7 @@ function rootVarsForTheme(scheme = 'light', color = { h: 207, s: 95, l: 55 }) {
 async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
     if (!dontUpdate && chrome?.storage) await initialiseStorage();
 
+    const restyleMagister = syncedStorage['module-style'] !== false
     let now = new Date()
 
     let themeFixed = syncedStorage['ptheme']?.split(',')
@@ -193,7 +195,7 @@ async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
     :root { 
         ${rootVarsForTheme(currentTheme?.[0], overrideColor || { h: currentTheme?.[1], s: currentTheme?.[2], l: currentTheme?.[3] })} 
         ${rootVarsGeneral}
-        ${(syncedStorage['darken-content'] && currentTheme?.[0] === 'dark') ? rootVarsInvert : ''}
+        ${(restyleMagister && syncedStorage['darken-content'] && currentTheme?.[0] === 'dark') ? rootVarsInvert : ''}
     }
     
     .st-force-dark {
@@ -204,9 +206,9 @@ async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
         ${rootVarsForTheme('light', overrideColor || { h: currentTheme?.[1], s: currentTheme?.[2], l: currentTheme?.[3] })} 
     }
 
-    :root, html, body, * {
+    ${restyleMagister ? `:root, html, body, * {
         color-scheme: ${currentTheme?.[0]} !important;
-    }
+    }` : ''}
     `, 'study-tools-vars')
 
     if (varsOnly) return
@@ -215,7 +217,7 @@ async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
 
     // Menu bar decorations
     function decorations() {
-        let style = syncedStorage['decoration']?.split(',')[0],
+        let style = restyleMagister && syncedStorage['decoration']?.split(',')[0],
             size = syncedStorage['decoration-size'] ?? 1,
             css
         switch (style) {
@@ -270,7 +272,7 @@ async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
         handleSpecialTheme('christmas')
     }
 
-    createStyle(`
+    createStyle(!restyleMagister ? '' : `
 body>.container {
     display: grid;
     grid-template: 
@@ -2000,9 +2002,11 @@ ul.main-menu {
     }
 }
 
-stylePopstate()
-window.addEventListener('popstate', stylePopstate)
+const restyleFrame = () => studytoolsReady.then(() => runModule('theme', stylePopstate))
+restyleFrame()
+window.addEventListener('popstate', restyleFrame)
 async function stylePopstate() {
+    if (syncedStorage['module-style'] === false) return
     const frame = await awaitElement?.('.view iframe', false, 4000, true)
     if (!frame) return
 

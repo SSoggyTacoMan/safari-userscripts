@@ -13,5 +13,5 @@
 // @grant        GM.listValues
 // ==/UserScript==
 
-// Port of Study Tools 3.16.3 by Quinten Althues (https://github.com/QkeleQ10/Study-Tools). The extension ships without a
-// licence file; this is a personal-use port and is not for redistribution. See src/studytools/NOTES.md.
+// Port of Study Tools 3.16.3 by Quinten Althues (https://github.com/QkeleQ10/Study-Tools, AGPL-3.0). Modified to run as a
+// userscript; every change is listed in src/studytools/NOTES.md.

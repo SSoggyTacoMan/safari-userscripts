@@ -1,8 +1,8 @@
 // Run at start and when the URL changes
-booksPopstate()
-window.addEventListener('popstate', booksPopstate)
+runModule('books', booksPopstate)
+window.addEventListener('popstate', () => runModule('books', booksPopstate))
 async function booksPopstate() {
-    if (document.location.href.split('?')[0].includes('/leermiddelen')) booksList()
+    if (document.location.href.split('?')[0].includes('/leermiddelen')) await booksList()
 }
 
 async function booksList() {

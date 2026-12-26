@@ -1,9 +1,9 @@
 chrome.runtime.sendMessage({ action: 'popstateDetected' }) // Revive the service worker
 
 // Run when the extension and page are loaded
-main()
+runModule('menu', main)
 async function main() {
-    handleAnnouncements();
+    runModule('announcements', handleAnnouncements);
 
     const todayDate = new Date(new Date().setHours(0, 0, 0, 0))
 
@@ -234,10 +234,11 @@ fetch(`https://raw.githubusercontent.com/QkeleQ10/http-resources/main/study-tool
                 eggs = data
             })
     })
+    .catch(error => console.warn('[StudyTools] eggs.json failed', error))
 
 // Run at start and when the URL changes
-mainPopstate()
-window.addEventListener('popstate', mainPopstate)
+runModule('menu', mainPopstate)
+window.addEventListener('popstate', () => runModule('menu', mainPopstate))
 async function mainPopstate() {
     chrome.runtime.sendMessage({ action: 'popstateDetected' }) // Re-awaken the service worker
 

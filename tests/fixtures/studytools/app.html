@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <title>Magister</title>
   <style>
-    body { margin: 0; display: flex; height: 100vh; font-family: sans-serif; }
+    body { margin: 0; font-family: sans-serif; }
+    .container { display: flex; height: 100vh; }
     .appbar { display: flex; flex-direction: column; width: 80px; flex: none; }
     .appbar > .spacer { flex: 1; }
     .menu-host { width: 160px; flex: none; }
@@ -12,6 +13,7 @@
   </style>
 </head>
 <body>
+  <div class="container">
   <div class="appbar-host">
     <nav class="appbar">
       <a href="#/"><img class="logo-expanded" alt="Magister"><img class="logo-collapsed" alt="M"></a>
@@ -33,13 +35,14 @@
     </nav>
   </div>
   <div class="view ng-scope" id="view"></div>
+  </div>
   <script>
     const hookOnly = location.search.includes('hookonly');
     if (!hookOnly) sessionStorage.setItem('oidc.user:https://accounts.magister.net:M6-testschool.magister.net', JSON.stringify({ access_token: '__TOKEN__'.slice(7), expires_at: 4102444800 }));
     const views = {
       cijfers: '<div id="cijfers-container">eigen cijferoverzicht</div>',
       studiewijzer: '<div id="studiewijzer-container">eigen studiewijzers</div>',
-      leermiddelen: '<div id="leermiddelen-container"><table><tbody><tr data-ng-repeat="leermiddel in items"><td><a data-ng-bind="leermiddel.Titel">Getal en Ruimte</a></td><td>wiskunde B</td><td data-ng-bind="leermiddel.EAN">9789001</td></tr></tbody></table></div>'
+      leermiddelen: '<div id="leermiddelen-container"><table><tbody><tr data-ng-repeat="leermiddel in items"><td><a data-ng-bind="leermiddel.Titel">Getal en Ruimte</a></td><td>wiskunde B</td><td data-ng-bind="leermiddel.EAN">9789001</td></tr><tr data-ng-repeat="leermiddel in items"><td><a data-ng-bind="leermiddel.Titel">Nieuw Nederlands</a></td><td>Nederlandse taal</td><td data-ng-bind="leermiddel.EAN">9789002</td></tr></tbody></table></div>'
     };
     function route() {
       const name = Object.keys(views).find((key) => location.hash.includes(key));

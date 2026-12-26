@@ -1,12 +1,13 @@
 import { createElement } from '@shared/dom.js';
+import { downloadFile } from '@shared/download.js';
 import { openSettings } from '@shared/settings-ui.js';
-import categories from '../settings.js';
 import { presets, propertyKeys } from '../themePresets.js';
-import { DEFAULTS } from './storage.js';
+import { categories, DEFAULTS } from './storage.js';
 import css from './settings-dialog.css';
 
 const HEADINGS = {
-  theme: 'Thema', login: 'Inloggen', sidebar: 'Menubalk', start: 'Start', grades: 'Cijfers', studyguide: 'Studiewijzers', about: 'Overig'
+  theme: 'Thema', login: 'Inloggen', sidebar: 'Menubalk', start: 'Start', grades: 'Cijfers', studyguide: 'Studiewijzers', about: 'Overig',
+  modules: 'Onderdelen'
 };
 const DECORATIONS = [['none', 'Geen'], ['waves', 'Golven'], ['zig-zag', 'Zigzag'], ['polka-dot', 'Stippen'], ['stripes', 'Strepen'], ['lego', 'Noppen'], ['custom', 'Eigen afbeelding (URL)']];
 const WALLPAPERS = [['none', 'Geen'], ['custom', 'Eigen afbeelding (URL)']];
@@ -227,6 +228,47 @@ const presetItem = {
   }
 };
 
+// The .sttheme files the extension's popup saves: a theme as JSON, without what equals the default theme.
+function parseThemeFile(content) {
+  const theme = JSON.parse(content);
+  if (![...propertyKeys, 'name', 'date'].some((key) => key in theme)) throw new TypeError('No theme in this file');
+  const usable = (value) => ['string', 'number'].includes(typeof value);
+  return Object.fromEntries(propertyKeys.map((key) => [key, usable(theme[key]) ? theme[key] : presets[0][key]]));
+}
+
+function createThemeFile(values) {
+  const changed = propertyKeys.filter((key) => values[key] !== presets[0][key]);
+  return JSON.stringify({ ...Object.fromEntries(changed.map((key) => [key, values[key]])), date: new Date().toISOString() });
+}
+
+const themeFileItem = {
+  type: 'custom',
+  render: (store) => {
+    const button = (text, onclick) => createElement('button', { type: 'button', class: 'us-button', text, onclick });
+    const input = createElement('input', { type: 'file', hidden: true, 'aria-label': 'Themabestand' });
+    const element = row(
+      'Themabestand (.sttheme)', 'Van Study Tools in een andere browser, of van iemand anders.',
+      button('Openen', () => input.click()),
+      button('Opslaan', () => downloadFile(createThemeFile(store.get()), 'study-tools.sttheme', 'application/json')),
+      input
+    );
+    const note = element.querySelector('.us-field__description');
+    input.addEventListener('change', async () => {
+      const [file] = input.files;
+      input.value = '';
+      if (!file) return;
+      try {
+        await store.set(parseThemeFile(await file.text()));
+        note.textContent = 'Thema toegepast.';
+      } catch (error) {
+        console.warn('[StudyTools] could not read the theme file', error);
+        note.textContent = 'Dit is geen themabestand.';
+      }
+    });
+    return { element, update: () => {} };
+  }
+};
+
 function createSettingsStore(area) {
   let values = structuredClone(DEFAULTS);
   const subscribers = new Set();
@@ -252,7 +294,7 @@ export function createSettingsDialog(area) {
   const store = createSettingsStore(area);
   const schema = categories.flatMap((category) => [
     { type: 'heading', label: HEADINGS[category.id] || category.id },
-    ...(category.id === 'theme' ? [presetItem] : []),
+    ...(category.id === 'theme' ? [presetItem, themeFileItem] : []),
     ...category.settings.filter((setting) => !setting.hide).map(toItem)
   ]);
 
