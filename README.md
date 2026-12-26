@@ -151,7 +151,7 @@ Settings open from "Study Tools" in Magister's left bar (on the login page: the 
 |---|---|
 | Kept | Themes and `.sttheme` files, Start page, grades, study guides, books, shortcuts, hotkeys, login autofill |
 | Lost | Toolbar popup and its theme previews, settings sync, the study-tools.nl theme store (that site is gone) |
-| Changed | The sign-in token is read in the page and kept in memory only; each part can be switched off under "Onderdelen" |
+| Changed | The sign-in token is read in the page and kept in memory only; every part can be switched off in the settings |
 
 This is school software: try it read-only first, in a separate Safari profile, and keep the Firefox extension until the
 checklist passes. Source: <https://github.com/QkeleQ10/Study-Tools> (AGPL-3.0).

@@ -1,4 +1,4 @@
-const CSS = ['main', 'today/today', 'today/schedule', 'today/widgets', 'gamification', 'grades', 'studyguide', 'shadow-elements'];
+const CSS = ['main', 'today/today', 'today/schedule', 'today/widgets', 'gamification', 'grades', 'studyguide'];
 const APP_SCRIPTS = [
   'main', 'today/schedule', 'today/widgets', 'today/today', 'gamification', 'grades/grades', 'grades/list', 'grades/backup',
   'grades/statistics', 'grades/calculator', 'studyguide', 'books'
@@ -15,6 +15,7 @@ export default async ({ file, literal, esm }) => {
     'chrome = studytoolsShim.chrome;',
     'var onMagister = /(^|\\.)magister\\.net$/.test(location.hostname);',
     `var studytoolsCss = ${JSON.stringify(styles.join('\n'))};`,
+    await literal('magisterElementsCss', 'src/styles/shadow-elements.css'),
     await literal('studytoolsHook', 'src/shim/auth-hook.page.js'),
     "studytoolsShim.start(onMagister ? { css: studytoolsCss, hook: studytoolsHook } : {});",
     '(async () => {',

@@ -22,7 +22,7 @@ For every script, after installing it as described in the README:
 - [ ] Console: no errors from StudyTools; CPU near 0 % while idle.
 - [ ] Only then try anything that writes: elective enrolment (KWT), marking homework done.
 
-If a page breaks, switch parts off in the settings under "Onderdelen" to find out which one does it.
+If a page breaks, switch parts off in the settings to find out which one does it.
 
 ## Cleanplaats (marktplaats.nl)
 

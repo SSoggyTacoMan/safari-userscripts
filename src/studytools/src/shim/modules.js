@@ -2,6 +2,7 @@
 // have their own setting. runModule() in util.js reads `module-<name>`; style.js reads `module-style`.
 export default {
   id: 'modules',
+  description: 'Herlaad Magister om een wijziging overal door te voeren.',
   settings: [
     {
       id: 'module-style',

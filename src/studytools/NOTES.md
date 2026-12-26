@@ -31,14 +31,16 @@ anyway.
 ## How it is built
 
 `parts.mjs` concatenates the original content scripts in manifest order into one function, with the manifest's URL gating.
-The CSS files are applied as one constructed stylesheet. `diff -r original/src/scripts src/scripts` shows every change:
+The CSS files are applied as one constructed stylesheet, except `shadow-elements.css`: it only recolours Magister's own calendar,
+absence and learning material pages, so `style.js` applies it together with the rest of Magister's look.
+`diff -r original/src/scripts src/scripts` shows every change:
 
 | File | Change |
 |---|---|
 | `api.js` | Waits for the token before using it. The 200 ms retry loop, which never ends when signed out, backs off to 60 s. |
 | `util.js` | Language data from the bundle; keeps the storage promise so page scripts start after it; repeating timers skip hidden tabs; `runModule()` starts each part, see below. |
 | `main.js` | Removed the call to `handleSpecialDecoration`, which does not exist (it crashed the birthday greeting), and the 1-in-2000 easter egg that replaced the current view with a third-party game site. |
-| `style.js` | Applies on DOM ready even when that has already passed; removed a document-wide `MutationObserver` that did nothing; leaves Magister's own look alone when `module-style` is off. |
+| `style.js` | Applies on DOM ready even when that has already passed; removed a document-wide `MutationObserver` that did nothing; leaves Magister's own look alone when `module-style` is off, including the experimental menu and the holiday decorations. |
 | `grades/grades.js` | The introduction no longer throws when you leave the page within 200 ms. |
 | `login.js` | The footer link no longer reloads the page before its dialog can be read. |
 | `books.js`, `main.js`, `studyguide.js`, `style.js` | `popstate()` renamed per file, since they now share one scope. |
@@ -72,6 +74,9 @@ The same requests as the extension: Magister and `calendar.magister.net`; announ
 the author's `raw.githubusercontent.com` repository; images of a theme preset if you pick one; a few easter-egg images and a
 sound from other hosts. Nothing is sent to anyone else and there is no telemetry.
 
+Magister sends no Content-Security-Policy (checked on a school's public sign-in and app page on 2026-12-26), so the `<style>`
+elements of `style.js` and the page hook are not blocked.
+
 `calendar.magister.net` (electives) is another origin. Its preflight accepted a school origin with the `Authorization` and
 `X-Request-Source` headers on 2026-12-26 (tried without signing in), so plain `fetch` should work there.
 
@@ -95,7 +100,8 @@ The study-tools.nl theme store is not ported because it is gone: the domain no l
 - One tour through every feature runs in WebKit on the port, and in Chromium on the port and the original extension, where
   everything on screen has to read the same: Start page, widget editor, hiding a widget, menu names, shortcut, hotkey, grade
   overview, calculator, statistics, backup file and importing it again, study guide with a section and its files, renaming a
-  book. The same goes for Wrapped, with the date moved to June.
+  book, the colours of the absence page and the message frame, and no duplicates after going back and forth. The same goes for
+  Wrapped, with the date moved to June.
 - WebKit only: both token sources, the token not stored, settings applying live and surviving a reload, the switches, a
   failing part leaving the others working, login autofill and pause after logout, Microsoft account picking.
 

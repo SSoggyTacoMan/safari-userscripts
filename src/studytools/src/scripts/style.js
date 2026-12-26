@@ -254,11 +254,11 @@ async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
     decorations()
 
     // Valentine's day mode
-    if (now.getMonth() === 1 && now.getDate() === 14) {
+    if (restyleMagister && now.getMonth() === 1 && now.getDate() === 14) {
         handleSpecialTheme('valentine')
     }
     // Halloween mode
-    if (now.getMonth() === 9 && now.getDate() === 31) {
+    if (restyleMagister && now.getMonth() === 9 && now.getDate() === 31) {
         if (await getFromStorage('no-special-decorations', 'session') !== 'halloween') {
             const audio = new Audio(`https://www.myinstants.com/media/sounds/${['thunder-sound-effect', 'thunder-crack'].random()}.mp3`)
             setTimeout(() => audio.play(), 9800)
@@ -268,7 +268,7 @@ async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
         }
     }
     // Christmas mode
-    if (now.getMonth() === 11 && [24, 25, 26, 27].includes(now.getDate())) {
+    if (restyleMagister && now.getMonth() === 11 && [24, 25, 26, 27].includes(now.getDate())) {
         handleSpecialTheme('christmas')
     }
 
@@ -1773,6 +1773,7 @@ table.table-grid-layout>tbody>tr.selected {
     background-color: var(--st-background-overlay) !important;
 }
 `, 'study-tools')
+    createStyle(restyleMagister ? magisterElementsCss : '', 'study-tools-elements')
 
     if (Math.random() < 0.003) createStyle(`span.st-title:after { content: '🧡' !important; font-size: 9px !important; margin-bottom: -100%; }`, 'study-tools-easter-egg')
 
@@ -1792,7 +1793,7 @@ table.table-grid-layout>tbody>tr.selected {
 `, 'study-tools-start-overhaul')
     } else { createStyle('', 'study-tools-start-overhaul') }
 
-    if (syncedStorage['menu-beta']) {
+    if (restyleMagister && syncedStorage['menu-beta']) {
         createStyle(`
 .container {
     grid-template:

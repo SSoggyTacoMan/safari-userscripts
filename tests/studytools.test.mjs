@@ -35,6 +35,9 @@ const prelude = { file: 'prelude.user.js', code: PRELUDE, matchAll: true, meta: 
 
 const text = (page, selector) => page.locator(selector).first().innerText().then((value) => value.replace(/\s+/g, ' ').trim());
 const tap = (page, selector) => page.locator(selector).first().evaluate((element) => element.click());
+const variable = (page, selector, name) =>
+  page.locator(selector).first().evaluate((element, property) => getComputedStyle(element).getPropertyValue(property).trim(), name);
+const countOf = (page, ...selectors) => page.evaluate((list) => list.map((selector) => document.querySelectorAll(selector).length), selectors);
 const visit = (page, hash) => page.evaluate((value) => (location.hash = value), hash);
 const shows = (page, selector, ...parts) =>
   waitUntil(
@@ -113,13 +116,31 @@ async function tour(page) {
   await tap(page, '.st-dialog .st-button.primary');
   await shows(page, '#leermiddelen-container', 'Zelfgekozen titel');
   seen.books = await text(page, '#leermiddelen-container');
+
+  await visit(page, '#/afwezigheid');
+  seen.absence = await variable(page, 'att-absence-root', '--dna-background');
+  await visit(page, '#/berichten');
+  await page.locator('.view iframe.st-approve').waitFor({ state: 'attached', timeout: 10000 });
+  seen.messages = await page.locator('.view iframe').evaluate((frame) => getComputedStyle(frame.contentDocument.body).getPropertyValue('--dna-background').trim());
+
+  // Going back and forth must not leave a second copy of anything.
+  await visit(page, '#/vandaag');
+  await shows(page, '#st-start', 'Boekverslag', 'Wiskunde B (B9)');
+  await visit(page, '#/cijfers/cijferoverzicht');
+  await shows(page, '#st-grades', '8,8');
+  seen.copies = await countOf(page, '#st-grades', '.st-grade-table', '#st-grade-calculator-pane');
+  await visit(page, '#/vandaag');
+  await shows(page, '#st-start', 'Boekverslag', 'Wiskunde B (B9)');
+  seen.copies.push(...(await countOf(page, '#st-start', '#st-sch', '#st-widgets', '#st-appbar-metrics', '.st-shortcut-icon')));
   return seen;
 }
 
-const JUNE_20 = () => {
+const shiftTo = (month, date) => {
   const today = new Date();
-  return new Date(today.getFullYear(), 5, 20, 12).getTime() - today.getTime();
+  return new Date(today.getFullYear(), month, date, 12).getTime() - today.getTime();
 };
+const JUNE_20 = () => shiftTo(5, 20);
+const DECEMBER_25 = () => shiftTo(11, 25);
 
 async function wrapped(page) {
   await page.locator('#st-wrapped-invoke').waitFor({ state: 'attached', timeout: 20000 });
@@ -230,10 +251,12 @@ for (const browserName of BROWSERS) {
       assert.equal(seen.shortcut, 'https://testschool.zportal.nl/app');
       assert.equal(seen.backup.grades.length, 4);
       assert.equal(seen.backup.grades[1].CijferKolom.Weging, 2);
+      assert.deepEqual(seen.copies, Array(8).fill(1));
+      assert.deepEqual(await countOf(tab.page, '#st-userscript-settings'), [1]);
       assert.deepEqual(unexpected(tab), { errors: [], external: [] });
       await tab.page.reload();
-      await tab.page.locator('#leermiddelen-container .st-button').first().waitFor({ state: 'attached', timeout: 10000 });
-      assert.match(await text(tab.page, '#leermiddelen-container'), /Zelfgekozen titel/);
+      await visit(tab.page, '#/leermiddelen');
+      await shows(tab.page, '#leermiddelen-container', 'Zelfgekozen titel');
     });
 
     test('Wrapped shows up in summer', async () => {
@@ -266,23 +289,44 @@ for (const browserName of BROWSERS) {
     });
 
     test('parts can be switched off, and Magister can keep its own look', async () => {
-      const tab = await startPage(TODAY, {
-        store: { 'studytools.sync.module-books': false, 'studytools.sync.module-announcements': false, 'studytools.sync.ptheme': 'dark,207,95,55' }
-      });
-      const { page } = tab;
-      const restyled = () => page.locator('#study-tools').evaluate((style) => style.textContent.length > 0);
-      const colorScheme = () => page.evaluate(() => getComputedStyle(document.querySelector('.view')).colorScheme);
-      assert.equal(await restyled(), true);
-      assert.equal(await colorScheme(), 'dark');
-      await page.locator('#st-userscript-settings a').click();
-      await page.locator('#us-settings-host dialog').getByLabel('Magister zelf opmaken').uncheck();
-      await waitUntil(async () => !(await restyled()), { message: 'own look' });
-      assert.equal(await colorScheme(), 'normal');
-      assert.ok((await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--st-accent-primary'))).trim());
-      await visit(page, '#/leermiddelen');
-      await page.waitForTimeout(1500);
-      assert.equal(await page.locator('#leermiddelen-container .st-button').count(), 0);
-      assert.ok(!tab.external.some((url) => url.endsWith('announcements.json')));
+      clock.shift = DECEMBER_25(); // Study Tools decorates the menu bar on this day
+      try {
+        const off = (...names) => Object.fromEntries(names.map((name) => [`studytools.sync.module-${name}`, false]));
+        const tab = await startPage(`${SCHOOL}/magister/?shift=${clock.shift}#/vandaag`, {
+          store: { ...off('books', 'announcements'), 'studytools.sync.ptheme': 'dark,207,95,55', 'studytools.sync.menu-beta': true }
+        });
+        const { page } = tab;
+        const look = async () => {
+          await visit(page, '#/afwezigheid');
+          return {
+            colorScheme: await page.locator('.view').evaluate((element) => getComputedStyle(element).colorScheme),
+            absence: await variable(page, 'att-absence-root', '--dna-background'),
+            menu: await page.locator('nav.menu').evaluate((element) => getComputedStyle(element).backgroundImage),
+            appbar: await page.locator('.appbar-host').evaluate((element) => getComputedStyle(element).position)
+          };
+        };
+        const magister = { colorScheme: 'normal', absence: '', menu: 'none', appbar: 'static' };
+
+        const restyled = await look();
+        for (const [part, own] of Object.entries(magister)) assert.notEqual(restyled[part], own, part);
+        await page.locator('#st-userscript-settings a').click();
+        await page.locator('#us-settings-host dialog').getByLabel('Magister zelf opmaken').uncheck();
+        await waitUntil(async () => (await look()).colorScheme === 'normal', { message: 'own look' });
+        await page.reload();
+        await page.locator('#st-userscript-settings').waitFor({ state: 'attached' });
+        await waitUntil(() => variable(page, ':root', '--st-accent-primary'), { message: 'theme colours for the parts of Study Tools' });
+        assert.deepEqual(await look(), magister);
+
+        await visit(page, '#/leermiddelen');
+        await page.waitForTimeout(1500);
+        assert.equal(await page.locator('#leermiddelen-container .st-button').count(), 0);
+        await visit(page, '#/berichten');
+        await page.waitForTimeout(1500);
+        assert.equal(await page.locator('.view iframe.st-approve').count(), 0);
+        assert.ok(!tab.external.some((url) => url.endsWith('announcements.json')));
+      } finally {
+        clock.shift = 0;
+      }
     });
 
     test('theme files of the extension can be opened and saved', async () => {

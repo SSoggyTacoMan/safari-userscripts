@@ -42,6 +42,8 @@
     const views = {
       cijfers: '<div id="cijfers-container">eigen cijferoverzicht</div>',
       studiewijzer: '<div id="studiewijzer-container">eigen studiewijzers</div>',
+      berichten: '<iframe title="Berichten" srcdoc="<p>Ouderavond</p>"></iframe>',
+      afwezigheid: '<att-absence-root>eigen absenties</att-absence-root>',
       leermiddelen: '<div id="leermiddelen-container"><table><tbody><tr data-ng-repeat="leermiddel in items"><td><a data-ng-bind="leermiddel.Titel">Getal en Ruimte</a></td><td>wiskunde B</td><td data-ng-bind="leermiddel.EAN">9789001</td></tr><tr data-ng-repeat="leermiddel in items"><td><a data-ng-bind="leermiddel.Titel">Nieuw Nederlands</a></td><td>Nederlandse taal</td><td data-ng-bind="leermiddel.EAN">9789002</td></tr></tbody></table></div>'
     };
     function route() {

@@ -293,7 +293,7 @@ function createSettingsStore(area) {
 export function createSettingsDialog(area) {
   const store = createSettingsStore(area);
   const schema = categories.flatMap((category) => [
-    { type: 'heading', label: HEADINGS[category.id] || category.id },
+    { type: 'heading', label: HEADINGS[category.id] || category.id, description: category.description },
     ...(category.id === 'theme' ? [presetItem, themeFileItem] : []),
     ...category.settings.filter((setting) => !setting.hide).map(toItem)
   ]);
