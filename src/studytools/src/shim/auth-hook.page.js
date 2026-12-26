@@ -10,7 +10,15 @@
       return null;
     }
   };
-  const post = (url, authorization) => window.postMessage({ source: 'studytools-auth', url, authorization }, location.origin);
+  // Any script on this page can read these messages, as it can read Magister's own sign-in storage, so send only news.
+  let sent = '';
+  const post = (url, authorization) => {
+    const user = url.split('/personen/')[1]?.split(/[/?#]/)[0];
+    const news = `${authorization}|${user}`;
+    if ((!authorization && !user) || news === sent) return;
+    sent = news;
+    window.postMessage({ source: 'studytools-auth', url, authorization }, location.origin);
+  };
 
   const requests = new WeakMap();
   const { open, setRequestHeader } = XMLHttpRequest.prototype;

@@ -236,7 +236,6 @@ function createControlPanel() {
     }
 
     const panelText = getPanelLocaleText();
-    const reviewCTA = getReviewCTAConfig();
 
     panel.innerHTML = DOMPurify.sanitize(`
         <div class="cleanplaats-header" id="cleanplaats-header">
@@ -463,17 +462,6 @@ function createControlPanel() {
                         </svg>
                     </span>
                     <span class="cleanplaats-contact-title">${panelText.feedbackText}</span>
-                </a>
-                <a
-                    href="${reviewCTA.url}"
-                    class="cleanplaats-contact cleanplaats-contact-compact cleanplaats-external-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="${panelText.reviewAriaLabel(reviewCTA.linkLabel)}"
-                    aria-label="${panelText.reviewAriaLabel(reviewCTA.linkLabel)}"
-                >
-                    <span class="cleanplaats-contact-icon" aria-hidden="true">★</span>
-                    <span class="cleanplaats-contact-title">${panelText.reviewLabel}</span>
                 </a>
             </div>
             </div>

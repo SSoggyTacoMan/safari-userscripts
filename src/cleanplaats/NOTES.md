@@ -22,6 +22,7 @@ function scope: the shim, both stylesheets and the page bridge first, `theme-ini
 | `content/search-bridge.js` | Also sets the chosen number of results on the site's own search requests (fetch and XHR). This replaces the `declarativeNetRequest` redirect rule. |
 | `content/storage.js` | Mirrors the results-per-page setting to `localStorage` so it is known before storage loads. |
 | `content/alerts.js` | Consent texts no longer mention Firefox; pressing the consent button continues at once. |
+| `content/ui.js` | The "leave a review" link is removed: it pointed to the store listing of the extension. |
 
 Dropped: `background/*`, `pages/data-consent.*`, and the keep-alive wake-ups (they become no-ops).
 

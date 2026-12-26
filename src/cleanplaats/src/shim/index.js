@@ -89,13 +89,7 @@ export function startPage({ darkModeCss, bridgeSource }) {
   if (window.top !== window.self) return;
   console.info(`[${__SCRIPT_NAME__}] v${__SCRIPT_VERSION__} loaded`);
   if (!injectPage(bridgeSource)) console.warn('Cleanplaats: the page blocked the search bridge');
-  let page = location.pathname + location.search;
-  onUrlChange(() => {
-    const next = location.pathname + location.search;
-    if (next === page) return;
-    page = next;
-    rewriteListingUrl();
-  });
+  onUrlChange(() => rewriteListingUrl());
 }
 
 export function whenReady(contentCss, run) {

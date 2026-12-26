@@ -41,6 +41,8 @@ export function getModifiedUrl(urlString, resultsPerPage, sortMode) {
   return url.href;
 }
 
+let replaced = { url: '', at: 0 };
+
 export function rewriteListingUrl() {
   if (window.top !== window.self || !LISTING_PAGE.test(location.href)) return;
   let resultsPerPage;
@@ -53,5 +55,8 @@ export function rewriteListingUrl() {
     return;
   }
   const next = getModifiedUrl(location.href, resultsPerPage, sortMode);
-  if (next) location.replace(next);
+  // Should the site ever undo the rewrite, do not fight it in a loop.
+  if (!next || (next === replaced.url && Date.now() - replaced.at < 5000)) return;
+  replaced = { url: next, at: Date.now() };
+  location.replace(next);
 }

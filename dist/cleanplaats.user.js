@@ -310,6 +310,7 @@ ${code}`;
     url.hash = Object.entries(options).filter(([, value]) => value).map(([key, value]) => `${key}:${value}`).join("|");
     return url.href;
   }
+  var replaced = { url: "", at: 0 };
   function rewriteListingUrl() {
     if (window.top !== window.self || !LISTING_PAGE.test(location.href)) return;
     let resultsPerPage;
@@ -322,7 +323,9 @@ ${code}`;
       return;
     }
     const next = getModifiedUrl(location.href, resultsPerPage, sortMode);
-    if (next) location.replace(next);
+    if (!next || next === replaced.url && Date.now() - replaced.at < 5e3) return;
+    replaced = { url: next, at: Date.now() };
+    location.replace(next);
   }
 
   // src/cleanplaats/src/shim/seller-ads.js
@@ -486,13 +489,7 @@ ${code}`;
     if (window.top !== window.self) return;
     console.info(`[${"Cleanplaats"}] v${"0.1.0"} loaded`);
     if (!injectPage(bridgeSource)) console.warn("Cleanplaats: the page blocked the search bridge");
-    let page = location.pathname + location.search;
-    onUrlChange(() => {
-      const next = location.pathname + location.search;
-      if (next === page) return;
-      page = next;
-      rewriteListingUrl();
-    });
+    onUrlChange(() => rewriteListingUrl());
   }
   function whenReady(contentCss, run) {
     if (window.top !== window.self) return;
@@ -15643,7 +15640,6 @@ function createControlPanel() {
     }
 
     const panelText = getPanelLocaleText();
-    const reviewCTA = getReviewCTAConfig();
 
     panel.innerHTML = DOMPurify.sanitize(`
         <div class="cleanplaats-header" id="cleanplaats-header">
@@ -15870,17 +15866,6 @@ function createControlPanel() {
                         </svg>
                     </span>
                     <span class="cleanplaats-contact-title">${panelText.feedbackText}</span>
-                </a>
-                <a
-                    href="${reviewCTA.url}"
-                    class="cleanplaats-contact cleanplaats-contact-compact cleanplaats-external-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="${panelText.reviewAriaLabel(reviewCTA.linkLabel)}"
-                    aria-label="${panelText.reviewAriaLabel(reviewCTA.linkLabel)}"
-                >
-                    <span class="cleanplaats-contact-icon" aria-hidden="true">★</span>
-                    <span class="cleanplaats-contact-title">${panelText.reviewLabel}</span>
                 </a>
             </div>
             </div>

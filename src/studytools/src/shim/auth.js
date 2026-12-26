@@ -42,6 +42,7 @@ export function createAuth() {
   let capturedUserId = null;
   let accountUserId = null;
   let accountRequest = null;
+  let accountAskedAt = 0;
 
   window.addEventListener('message', (event) => {
     if (event.source !== window || event.data?.source !== 'studytools-auth') return;
@@ -56,6 +57,8 @@ export function createAuth() {
   const userId = () => capturedUserId || fromPerformance() || accountUserId;
 
   const askAccount = (authorization) => {
+    if (!accountUserId && Date.now() - accountAskedAt > 30000) accountRequest = null;
+    if (!accountRequest) accountAskedAt = Date.now();
     accountRequest ||= fetch(`${location.origin}/api/account?noCache=0`, {
       headers: { Authorization: authorization, 'X-Request-Source': 'study-tools' }
     })
@@ -63,10 +66,7 @@ export function createAuth() {
       .then((account) => {
         accountUserId = account?.Persoon?.Id ? String(account.Persoon.Id) : null;
       })
-      .catch((error) => console.warn('[StudyTools] account lookup failed', error))
-      .finally(() => {
-        if (!accountUserId) accountRequest = null;
-      });
+      .catch((error) => console.warn('[StudyTools] account lookup failed', error));
     return accountRequest;
   };
 

@@ -175,6 +175,11 @@ for (const browserName of BROWSERS) {
         return seen;
       });
       assert.deepEqual(changes, ['#limit:30|sortBy:PRICE|sortOrder:INCREASING']);
+      // The site also rewrites just the hash, for instance when a filter changes.
+      await page.evaluate(() => history.pushState({}, '', '#offeredSince:Vandaag'));
+      await waitUntil(() => page.url().endsWith('/q/tafel/#offeredSince:Vandaag|limit:30|sortBy:PRICE|sortOrder:INCREASING'), {
+        message: 'limit and sorting restored'
+      });
     });
 
     test('dark mode is applied early, in frames too, and toggles', async () => {
