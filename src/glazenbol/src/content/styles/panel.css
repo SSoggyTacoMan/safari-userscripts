@@ -1,0 +1,727 @@
+/* GlazenBol panel: "Marktbord".
+   White board, hairline rules, one market green reserved for what GlazenBol
+   is doing (switch on, counts, total). Theme lives on the shadow host. */
+
+:host {
+  all: initial;
+  --bf-ground: #ffffff;
+  --bf-ink: #1d2420;
+  --bf-ink-2: #4a5550;
+  --bf-ink-3: #6b746f;
+  --bf-rule: #e6ebe8;
+  --bf-hover: #f4f7f5;
+  --bf-green: #1f6b47;
+  --bf-green-ink: #17583a;
+  --bf-green-field: #e8efe9;
+  --bf-switch-off: #c9d0cc;
+  --bf-focus: #2f8a5f;
+  --bf-shadow: 0 10px 30px rgba(20, 34, 27, 0.16), 0 1px 3px rgba(20, 34, 27, 0.08);
+  --bf-scrim: rgba(18, 26, 22, 0.5);
+  --bf-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--bf-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+:host([data-theme="dark"]) {
+  --bf-ground: #151b18;
+  --bf-ink: #e7ece9;
+  --bf-ink-2: #b9c3be;
+  --bf-ink-3: #8e9993;
+  --bf-rule: #27302c;
+  --bf-hover: #1d2521;
+  --bf-green: #5cc08f;
+  --bf-green-ink: #7fd3a8;
+  --bf-green-field: #1d2b24;
+  --bf-switch-off: #3a4540;
+  --bf-focus: #7fd3a8;
+  --bf-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --bf-scrim: rgba(0, 0, 0, 0.6);
+}
+
+:host([data-bf-ready="false"]) .bf-panel,
+:host([data-bf-ready="false"]) .bf-bubble {
+  visibility: hidden;
+  transition: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+::selection {
+  background: var(--bf-green-field);
+  color: var(--bf-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--bf-focus);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.bf-icon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.bf-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Panel and its unfold ----------
+   Panel and bubble are one shape: collapsed, the panel is clipped to a 48px
+   circle exactly where the bubble sits, and opening grows the circle. */
+
+.bf-panel {
+  --bf-corner: calc(100% - 24px) calc(100% - 24px);
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483646;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  max-height: min(640px, calc(100vh - 40px));
+  display: flex;
+  flex-direction: column;
+  background: var(--bf-ground);
+  color: var(--bf-ink);
+  border-radius: 14px;
+  box-shadow: var(--bf-shadow);
+  overflow: hidden;
+  clip-path: circle(150% at var(--bf-corner));
+  transition: clip-path 0.42s var(--bf-ease), opacity 0.2s ease, visibility 0s 0s;
+}
+
+.bf-panel--collapsed {
+  clip-path: circle(24px at var(--bf-corner));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: clip-path 0.32s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.16s ease 0.16s, visibility 0s 0.32s;
+}
+
+/* ---------- Header ---------- */
+
+.bf-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px 10px 14px;
+  flex: none;
+}
+
+.bf-head__logo {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.bf-head__title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+.bf-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bf-ink-2);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bf-icon-btn:hover {
+  background: var(--bf-hover);
+  color: var(--bf-ink);
+}
+
+.bf-icon-btn[aria-pressed="true"] {
+  background: var(--bf-green-field);
+  color: var(--bf-green-ink);
+}
+
+/* ---------- Views ---------- */
+
+.bf-views {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bf-rule) transparent;
+}
+
+.bf-view {
+  padding-bottom: 4px;
+}
+
+/* ---------- Total: the board's headline ---------- */
+
+.bf-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 12px 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--bf-green-field);
+  color: var(--bf-ink-2);
+}
+
+.bf-total__text {
+  text-wrap: balance;
+}
+
+.bf-total__n {
+  min-width: 2ch;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--bf-green);
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-total--zero {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--bf-rule);
+}
+
+.bf-total--zero .bf-total__n {
+  display: none;
+}
+
+/* ---------- Rows ---------- */
+
+.bf-rows,
+.bf-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.bf-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-top: 1px solid var(--bf-rule);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.bf-row:hover {
+  background: var(--bf-hover);
+}
+
+.bf-row__label {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bf-row__badge {
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+}
+
+.bf-row__badge svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bf-row__meta {
+  color: var(--bf-ink-3);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.bf-row__icon {
+  color: var(--bf-ink-3);
+}
+
+.bf-row__chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--bf-ink-3);
+}
+
+/* The price column: a fixed cell, so a changing count never moves the row. */
+.bf-count {
+  flex: none;
+  width: 3ch;
+  text-align: right;
+  font-weight: 650;
+  color: var(--bf-green);
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-count--empty {
+  color: var(--bf-ink-3);
+  font-weight: 400;
+}
+
+.bf-count--tick {
+  animation: bf-tick 0.5s var(--bf-ease);
+}
+
+@keyframes bf-tick {
+  from {
+    opacity: 0.2;
+    transform: translateY(-3px);
+  }
+}
+
+/* Every row ends in the same 30px slot (switch or chevron), so the counts
+   before it line up in one column. */
+.bf-trail {
+  flex: none;
+  width: 30px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- Switch ---------- */
+
+.bf-switch__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.bf-switch {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--bf-switch-off);
+  transition: background-color 0.18s ease;
+}
+
+.bf-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s var(--bf-ease);
+}
+
+.bf-switch__input:checked + .bf-trail .bf-switch {
+  background: var(--bf-green);
+}
+
+.bf-switch__input:checked + .bf-trail .bf-switch::after {
+  transform: translateX(12px);
+}
+
+.bf-switch__input:focus-visible + .bf-trail .bf-switch {
+  outline: 2px solid var(--bf-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Groups ---------- */
+
+.bf-group {
+  margin-top: 6px;
+}
+
+.bf-group__title {
+  padding: 12px 14px 6px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--bf-ink-2);
+}
+
+.bf-row--sort .bf-row__label {
+  white-space: nowrap;
+}
+
+.bf-row--sort {
+  cursor: default;
+  margin-top: 6px;
+}
+
+.bf-row--sort:hover {
+  background: transparent;
+}
+
+.bf-select {
+  min-width: 0;
+  max-width: 138px;
+  padding: 5px 24px 5px 9px;
+  border: 1px solid var(--bf-rule);
+  border-radius: 7px;
+  background: var(--bf-ground) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b746f' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 7px center / 14px;
+  color: var(--bf-ink);
+  font: inherit;
+  appearance: none;
+  cursor: pointer;
+}
+
+.bf-select:hover {
+  border-color: var(--bf-switch-off);
+}
+
+.bf-foot {
+  padding: 10px 14px 10px;
+  border-top: 1px solid var(--bf-rule);
+  color: var(--bf-ink-3);
+  font-size: 11.5px;
+}
+
+.bf-note {
+  padding: 0 14px 8px;
+  color: var(--bf-ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* ---------- Sub views ---------- */
+
+.bf-subhead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px 8px 8px;
+}
+
+.bf-subhead__title {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.bf-list {
+  list-style: none;
+}
+
+.bf-list__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-top: 1px solid var(--bf-rule);
+}
+
+.bf-list__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bf-text-btn {
+  border: 0;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bf-green-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bf-text-btn:hover {
+  background: var(--bf-green-field);
+}
+
+.bf-empty {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--bf-rule);
+  color: var(--bf-ink-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ---------- Tooltip ---------- */
+
+.bf-tooltip {
+  position: fixed;
+  z-index: 2147483647;
+  max-width: 240px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: var(--bf-ink);
+  color: var(--bf-ground);
+  font-size: 12px;
+  line-height: 1.4;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.bf-tooltip--visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- Bubble (collapsed) ---------- */
+
+.bf-bubble {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483646;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bf-ground);
+  box-shadow: 0 4px 14px rgba(20, 34, 27, 0.22), 0 1px 3px rgba(20, 34, 27, 0.12);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.6);
+  transition: opacity 0.16s ease, transform 0.3s var(--bf-ease), box-shadow 0.2s ease, visibility 0s 0.3s;
+}
+
+.bf-bubble--visible {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  transition: opacity 0.2s ease 0.18s, transform 0.36s var(--bf-ease) 0.14s, box-shadow 0.2s ease, visibility 0s 0s;
+}
+
+.bf-bubble--visible:hover {
+  transform: scale(1.1);
+  box-shadow: 0 8px 22px rgba(20, 34, 27, 0.26), 0 2px 4px rgba(20, 34, 27, 0.12);
+  transition-delay: 0s;
+}
+
+:host([data-theme="dark"]) .bf-bubble {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--bf-rule);
+}
+
+/* icon-96.png carries wide transparent padding: scale past it so the ball
+   fills about 80% of the disc, clipped to the disc's circle. */
+.bf-bubble__logo {
+  grid-area: 1 / 1;
+  width: 58px;
+  height: 58px;
+  max-width: none;
+  display: block;
+  clip-path: circle(24px at 50% 50%);
+}
+
+.bf-bubble__chip {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--bf-green);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--bf-ground);
+}
+
+:host([data-theme="dark"]) .bf-bubble__chip {
+  color: #0f1713;
+}
+
+/* ---------- Toast ---------- */
+
+.bf-empty-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 2147483647;
+  max-width: min(90vw, 440px);
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: var(--bf-ground);
+  color: var(--bf-ink);
+  box-shadow: var(--bf-shadow);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 16px);
+  transition: transform 0.3s var(--bf-ease), opacity 0.2s ease;
+}
+
+.bf-empty-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- Welcome / update overlay ---------- */
+
+.bf-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--bf-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.bf-welcome--visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bf-welcome__card {
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 22px 18px;
+  border-radius: 14px;
+  background: var(--bf-ground);
+  color: var(--bf-ink);
+  box-shadow: var(--bf-shadow);
+  transform: translateY(8px);
+  transition: transform 0.36s var(--bf-ease);
+}
+
+.bf-welcome--visible .bf-welcome__card {
+  transform: none;
+}
+
+.bf-welcome__header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+}
+
+.bf-welcome__logo {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 56px;
+  height: 56px;
+}
+
+.bf-welcome__title {
+  grid-column: 1;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.bf-welcome__intro {
+  grid-column: 1;
+  color: var(--bf-ink-2);
+  line-height: 1.45;
+}
+
+.bf-welcome__steps {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+  line-height: 1.45;
+}
+
+.bf-welcome__steps li::marker {
+  color: var(--bf-green);
+  font-weight: 700;
+}
+
+.bf-welcome__hint {
+  color: var(--bf-ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.bf-welcome__footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.bf-button--primary {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bf-green);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+:host([data-theme="dark"]) .bf-button--primary {
+  color: #0f1713;
+}
+
+.bf-button--primary:hover {
+  background: var(--bf-green-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-panel,
+  .bf-panel--collapsed,
+  .bf-bubble,
+  .bf-bubble--visible,
+  .bf-empty-toast,
+  .bf-welcome,
+  .bf-welcome__card,
+  .bf-switch,
+  .bf-switch::after {
+    transition: none;
+  }
+
+  .bf-count--tick {
+    animation: none;
+  }
+}

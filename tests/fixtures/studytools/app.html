@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Magister</title>
+  <style>
+    body { margin: 0; display: flex; height: 100vh; font-family: sans-serif; }
+    .appbar { display: flex; flex-direction: column; width: 80px; flex: none; }
+    .appbar > .spacer { flex: 1; }
+    .menu-host { width: 160px; flex: none; }
+    .view { position: relative; flex: 1; min-width: 0; height: 100vh; overflow: auto; }
+  </style>
+</head>
+<body>
+  <div class="appbar-host">
+    <nav class="appbar">
+      <a href="#/"><img class="logo-expanded" alt="Magister"><img class="logo-collapsed" alt="M"></a>
+      <div class="menu-button"><a id="user-menu" href="#/"><figure><img alt="Sam Leerling"></figure></a></div>
+      <div class="spacer"></div>
+      <div class="menu-button"><a id="menu-berichten-new" href="#/berichten"><span>Berichten</span></a></div>
+    </nav>
+  </div>
+  <div class="menu-host">
+    <nav class="menu ng-scope">
+      <ul class="main-menu">
+        <li><a id="menu-vandaag" href="#/vandaag"><span>Vandaag</span></a></li>
+        <li><a href="#/agenda"><span>Agenda</span></a></li>
+        <li><a href="#/cijfers/cijferoverzicht"><span>Cijfers</span></a></li>
+        <li><a href="#/elo/studiewijzer"><span>Studiewijzers</span></a></li>
+        <li><a href="#/leermiddelen"><span>Leermiddelen</span></a></li>
+      </ul>
+      <div class="menu-footer"><a href="#/"><span>Menu inklappen</span></a></div>
+    </nav>
+  </div>
+  <div class="view ng-scope" id="view"></div>
+  <script>
+    const hookOnly = location.search.includes('hookonly');
+    if (!hookOnly) sessionStorage.setItem('oidc.user:https://accounts.magister.net:M6-testschool.magister.net', JSON.stringify({ access_token: '__TOKEN__'.slice(7), expires_at: 4102444800 }));
+    const views = {
+      cijfers: '<div id="cijfers-container">eigen cijferoverzicht</div>',
+      studiewijzer: '<div id="studiewijzer-container">eigen studiewijzers</div>',
+      leermiddelen: '<div id="leermiddelen-container"><table><tbody><tr data-ng-repeat="leermiddel in items"><td><a data-ng-bind="leermiddel.Titel">Getal en Ruimte</a></td><td>wiskunde B</td><td data-ng-bind="leermiddel.EAN">9789001</td></tr></tbody></table></div>'
+    };
+    function route() {
+      const name = Object.keys(views).find((key) => location.hash.includes(key));
+      document.getElementById('view').innerHTML = name ? views[name] : '';
+    }
+    window.addEventListener('hashchange', route);
+    route();
+    function poll() {
+      const request = new XMLHttpRequest();
+      request.open('GET', '/api/personen/12345/berichten');
+      request.setRequestHeader('Authorization', '__TOKEN__');
+      request.send();
+    }
+    poll();
+    // Magister keeps calling its API, so a hook that arrives late still sees a request.
+    if (hookOnly) setInterval(poll, 500);
+  </script>
+</body>
+</html>

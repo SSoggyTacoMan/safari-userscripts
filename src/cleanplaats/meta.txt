@@ -1,0 +1,22 @@
+// ==UserScript==
+// @name         Cleanplaats
+// @namespace    local.maaren.userscripts
+// @version      0.1.0
+// @description  Filter Marktplaats spam, sellers and terms (userscript port of Cleanplaats 3.0.4, MPL-2.0, modified)
+// @match        *://*.marktplaats.nl/*
+// @match        *://*.2dehands.be/*
+// @match        *://*.2ememain.be/*
+// @run-at       document-start
+// @inject-into  auto
+// @grant        GM.getValue
+// @grant        GM.setValue
+// @grant        GM.deleteValue
+// @grant        GM.listValues
+// @grant        GM.openInTab
+// ==/UserScript==
+
+// Port of Cleanplaats 3.0.4 (https://github.com/Aron220/Cleanplaats), modified: the storage, background and network
+// blocking pieces are replaced for the userscript sandbox. See src/cleanplaats/NOTES.md.
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
+// distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// Bundles DOMPurify 3.2.5 (Apache-2.0 / MPL-2.0).

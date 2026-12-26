@@ -1,0 +1,118 @@
+# Safari userscripts
+
+Ports of Firefox extensions to [Userscripts for Safari](https://github.com/quoid/userscripts) (tested against 4.8.6, Safari 27.4).
+
+| Script | Port of | Status |
+|---|---|---|
+| `uitval` | uitval 1.1 | Tier 1, see `src/uitval/NOTES.md` |
+| `Live List Total` | Live List Total 2.3.0 | Tier 1, see `src/live-list-total/NOTES.md` |
+| `Claude Counter` | Claude Counter 0.4.2 (official userscript) | Tier 1, see `src/claude-counter/NOTES.md` |
+| `Convert Case` | Convert Case 2.6.0 | Tier 1, see `src/convert-case/NOTES.md` |
+| `GlazenBol` | GlazenBol 0.1.4 | built, waiting for a live Safari check |
+| `AI-Chat-Export` | AI-Chat-Export 1.0.0 | built, waiting for a live Safari check |
+| `Cleanplaats` | Cleanplaats 3.0.4 | built, waiting for a live Safari check |
+| `StudyTools` | Study Tools 3.16.3 | built on a mock Magister, **not yet tried on the real one** |
+
+## Install
+
+1. `npm install && npm run build` (or `npm run build -- glazenbol` for one script). Output: `dist/<slug>.user.js`.
+2. Copy the file into the Userscripts folder, or point the app's save location at `dist/`:
+   `cp dist/glazenbol.user.js ~/Library/Containers/com.userscripts.macos.Userscripts-Extension/Data/Documents/scripts/`
+3. **Open the Userscripts popup once.** Safari keeps using the old code until you do.
+4. Toggle the script on, allow Userscripts on the site, reload the page.
+
+Repeat 2 to 4 after every build. Safari profiles share the script files, but Userscripts has to be enabled per profile
+(Settings → Profiles → *profile* → Extensions). Private windows need "Allow in Private Browsing".
+
+Settings are stored under the script's **file name**. Renaming `glazenbol.user.js` starts it with empty settings.
+
+## Layout
+
+- `src/<slug>/original/` is the unpacked XPI. Read-only reference.
+- `src/<slug>/src/` is the port, `src/<slug>/meta.txt` its metadata block, `src/<slug>/NOTES.md` what changed and why.
+- `shared/` holds the modules the four bundled ports use. `build.mjs` only ever writes those four files in `dist/`.
+- `tests/` runs the built scripts in WebKit: `npm test` (`BROWSERS=webkit,chromium npm test` for both).
+  `tests/manual-checklists.md` lists what still needs a real Safari.
+
+## Facts about Userscripts 4.8.6 that shaped the ports
+
+Read from the extension's own content script and background page:
+
+- Injection is asynchronous, also for `@run-at document-start`. Page scripts can run first.
+- Any `@grant` moves an `auto` script to the content world. It shares the DOM with the page, not its JavaScript objects.
+- `GM.addStyle` inserts CSS with `cssOrigin: "user"`. Every rule without `!important` then loses to the page's own CSS, and
+  the CSS cannot be removed. The ports use `shared/styles.js` (constructed stylesheets), which also works under a strict CSP
+  and does not touch the DOM that React hydrates.
+- `GM.xmlHttpRequest` stringifies missing options, so an omitted `method` is sent as `undefined`. `gmFetch` in `shared/gm.js`
+  passes all of them.
+- Patching `history.pushState` in the content world never sees the page's calls. `onUrlChange` uses the Navigation API.
+- GM storage has no change events. `shared/storage-area.js` imitates `chrome.storage`: it notifies this tab, tells other tabs of
+  the same origin through a `BroadcastChannel`, and re-reads when a tab becomes visible.
+
+## GlazenBol
+
+Hides sponsored products, ad blocks and "Merkloos" products on bol.com, with a panel to switch filters, block sellers and
+brands, set a default sort order and turn on dark mode.
+
+| | |
+|---|---|
+| Kept | All filters, block lists, "Alles behalve…", counts, panel and bubble, welcome overlay, empty-page toast, dark mode |
+| Lost | Syncing settings between devices |
+| Added | Filters pause in hidden tabs |
+
+Known issue, same as the extension: each open tab saves its own copy of the block lists, so the last tab to save wins.
+Source: <https://github.com/Aron220/GlazenBol>. Details: `src/glazenbol/NOTES.md`.
+
+
+## AI-Chat-Export
+
+Exports Claude, ChatGPT, Gemini, DeepSeek, Mistral, Meta AI, Perplexity, Qwen and Google Search AI chats from an in-page
+Export button to Markdown, text, JSON, HTML or DOCX, copies Markdown, or uploads the chat to `ai.ssoggy.com` for a share link.
+
+| | |
+|---|---|
+| Kept | All nine parsers, same message/JSON shape, thinking blocks, all five download formats plus copy, share upload and link |
+| Lost | Toolbar popup (replaced by the floating Export button and dialog) |
+| Added | Drag-to-move button position, `qwenlm.ai` host, escaping fixes for HTML/DOCX/math, quoted-excerpt detection |
+
+The share upload needs Userscripts to allow requests to `ai.ssoggy.com`. Source: <https://github.com/SSoggyTacoMan/AI-Chat-Export>
+(GPL-3.0, Turndown MIT). Details: `src/ai-chat-export/NOTES.md`.
+
+## Cleanplaats
+
+Filters Marktplaats, 2dehands and 2ememain: paid ads, sellers, words, price, categories, bids, reserved items, dark mode.
+
+| | |
+|---|---|
+| Kept | All filters and the panel, onboarding, results per page, default sorting, export/import, seller checks, search alerts |
+| Lost | Blocking ad and tracker requests (they are hidden instead) |
+| Changed | Alerts consent is asked in the panel and stored by the script |
+
+Search alerts send your e-mail address, searches and filters to `api.cleanplaats.com`, only after you give consent there.
+Licence: MPL-2.0, `src/cleanplaats/LICENSE`. Source: <https://github.com/Aron220/Cleanplaats>. Details: `src/cleanplaats/NOTES.md`.
+
+## StudyTools
+
+Themes, a Start page with schedule and widgets, a grade overview with calculator and backup, study guides and more for Magister.
+Settings open from "Study Tools" in Magister's left bar (on the login page: the footer).
+
+| | |
+|---|---|
+| Kept | Themes, Start page, grades, study guides, books, shortcuts, hotkeys, login autofill |
+| Lost | Toolbar popup and its previews, theme store and `.sttheme` files, settings sync |
+| Changed | The sign-in token is read in the page and kept in memory only |
+
+This is school software: try it read-only first, in a separate Safari profile, and keep the Firefox extension until the
+checklist passes. No licence file upstream, so personal use only. Source: <https://github.com/QkeleQ10/Study-Tools>.
+Details: `src/studytools/NOTES.md`.
+
+## Licences
+
+| Port | Upstream licence (GitHub, 2026-12-25) |
+|---|---|
+| Claude Counter | MIT |
+| Cleanplaats | MPL-2.0, the licence text is in the XPI |
+| StudyTools | AGPL-3.0, not mentioned in the XPI |
+| AI-Chat-Export | GPL-3.0, not mentioned in the XPI |
+| GlazenBol | none found: personal use only, ask upstream before publishing |
+| uitval, Live List Total, Convert Case | no licence in the XPI: personal use only |

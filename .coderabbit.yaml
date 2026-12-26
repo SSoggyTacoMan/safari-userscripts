@@ -1,0 +1,5 @@
+reviews:
+  path_filters:
+    # Built output and the unpacked original extensions (read-only reference).
+    - "!dist/**"
+    - "!src/*/original/**"

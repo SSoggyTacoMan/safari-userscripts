@@ -1,0 +1,106 @@
+.ace-dialog {
+  width: 320px;
+  margin: auto;
+  padding: 18px;
+  border: 0;
+  border-radius: 14px;
+  background: #1a1a1a;
+  color: #e0e0e0;
+  box-shadow: var(--us-shadow);
+}
+
+.ace-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.ace-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ace-header img {
+  width: 28px;
+  height: 28px;
+}
+
+.ace-header h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ace-close {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #b0b0b0;
+}
+
+.ace-close:hover {
+  background: #333333;
+}
+
+.ace-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ace-note {
+  margin: 6px 0 14px;
+  color: #a0a0a0;
+  font-size: 12px;
+}
+
+.ace-label {
+  margin: 0;
+  color: #b0b0b0;
+}
+
+.ace-button {
+  flex: 1;
+  padding: 9px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: #333333;
+  color: #e0e0e0;
+  font-weight: 500;
+}
+
+.ace-button:hover {
+  background: #3f3f3f;
+}
+
+.ace-button--primary {
+  background: #c25f3f;
+  color: #ffffff;
+}
+
+.ace-button--primary:hover {
+  background: #a9502f;
+}
+
+.ace-button[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ace-status {
+  min-height: 19px;
+  margin: 12px 0 0;
+  color: #ffb86c;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ace-status--error {
+  color: #ff8a8a;
+}

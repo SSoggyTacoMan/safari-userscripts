@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="nl">
+<head><meta charset="utf-8"><title>Inloggen</title></head>
+<body>
+  <div class="app-container">
+    <form onsubmit="return false">
+      <input id="username" autocomplete="off">
+      <button type="button" id="username_submit">Doorgaan</button>
+    </form>
+  </div>
+  <script>
+    window.typed = [];
+    username.addEventListener('input', () => typed.push(username.value));
+    username_submit.addEventListener('click', () => (document.body.dataset.submitted = username.value));
+  </script>
+</body>
+</html>

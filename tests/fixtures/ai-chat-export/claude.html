@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sorting a list in Python - Claude</title></head>
+<body>
+<nav><button>New chat</button></nav>
+<main>
+  <div class="overflow-y-auto" id="chat">
+    <div data-testid="user-message"><p>How do I sort a list in <strong>Python</strong>?</p><button>Edit</button></div>
+    <div class="font-claude-response">
+      <h2>Two ways</h2>
+      <p>Use <code>sorted()</code> or <code>list.sort()</code>:</p>
+      <pre><code class="language-python">numbers = [3, 1, 2]
+print(sorted(numbers))
+if 1 &lt; 2 and 3 &gt; 2:
+    print("&lt;b&gt;ok&lt;/b&gt;")</code></pre>
+      <ul><li>returns a new list</li><li>sorts <em>in place</em></li></ul>
+      <button>Copy</button>
+    </div>
+    <div data-testid="user-message"><p>excerpt_from_previous_claude_message.txt:</p><p>sorts in place</p><p>What does that mean? Show a table &amp; a link.</p></div>
+    <div class="font-claude-response">
+      <table><thead><tr><th>Call</th><th>Result</th></tr></thead><tbody><tr><td>sorted(x)</td><td>new list</td></tr><tr><td>x.sort()</td><td>None<br>x changes</td></tr></tbody></table>
+      <p>See <a href="https://docs.python.org/3/howto/sorting.html">the docs</a>, not <a href="javascript:alert(document.domain)">this</a>.</p>
+      <p>Raw text: &lt;img src=x onerror="window.pwned = 1"&gt; and AT&amp;T.</p>
+      <pre><code class="language-bash">echo "$a\\$b" # x_1 * 2</code></pre>
+      <p>Math: <span data-math="x_1 \cdot y^*"></span> and <span class="katex"><span class="katex-mathml"><math><semantics><annotation encoding="application/x-tex">n \log n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true">n log n</span></span></p>
+    </div>
+    <div class="artifact-block-cell"><div class="flex items-center gap-2">sort.py
+Code</div></div>
+    <div class="artifact-block-cell"><div class="flex items-center gap-2"><div>Unreadable</div><div>Document</div></div></div>
+    <div data-testid="user-message"><p>Thanks!</p></div>
+  </div>
+</main>
+<script nonce="fixture">
+  const cells = document.querySelectorAll('.artifact-block-cell');
+  cells[0].__reactFiber$abc = { memoizedProps: { children: [{ props: { properties: { id: 'a1', title: 'sort.py', language: 'python', content: 'def sort(x):\n    return sorted(x)' } } }] } };
+  cells[1].__reactFiber$abc = { memoizedProps: { children: 'text' } };
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+import { createElement } from "../utils/dom.js";
+import { EXTENSION_NAME } from "../../shared/constants.js";
+import LOGO_URL from "../../images/icon-128.png";
+
+const createInfoOverlay = ({ titleText, introText, steps, noteText, hintText, buttonText }) => {
+  const overlay = createElement("div", {
+    className: "bf-welcome",
+    attrs: { role: "dialog", "aria-modal": "true", "aria-hidden": "true" }
+  });
+  overlay.style.opacity = "0";
+  overlay.style.pointerEvents = "none";
+
+  const card = createElement("div", { className: "bf-welcome__card" });
+  const header = createElement("div", { className: "bf-welcome__header" });
+  const logo = createElement("img", {
+    className: "bf-welcome__logo",
+    attrs: {
+      src: LOGO_URL,
+      alt: ""
+    }
+  });
+  const title = createElement("h2", { className: "bf-welcome__title", text: titleText });
+  const intro = createElement("p", {
+    className: "bf-welcome__intro",
+    text: introText
+  });
+  header.append(logo, title, intro);
+
+  let stepsElement = null;
+  if (Array.isArray(steps) && steps.length > 0) {
+    stepsElement = createElement("ol", { className: "bf-welcome__steps" });
+    steps.forEach((step) => {
+      stepsElement.appendChild(createElement("li", { text: step }));
+    });
+  }
+
+  let note = null;
+  if (noteText) {
+    note = createElement("p", {
+      className: "bf-welcome__hint",
+      text: noteText
+    });
+  }
+
+  let hint = null;
+  if (hintText) {
+    hint = createElement("p", {
+      className: "bf-welcome__hint",
+      text: hintText
+    });
+  }
+
+  const footer = createElement("div", { className: "bf-welcome__footer" });
+  const closeButton = createElement("button", {
+    className: "bf-button bf-button--primary",
+    text: buttonText
+  });
+  closeButton.type = "button";
+  footer.appendChild(closeButton);
+
+  card.append(header);
+  if (stepsElement) {
+    card.appendChild(stepsElement);
+  }
+  if (note) {
+    card.appendChild(note);
+  }
+  if (hint) {
+    card.appendChild(hint);
+  }
+  card.appendChild(footer);
+  overlay.appendChild(card);
+
+  const hide = () => {
+    overlay.classList.remove("bf-welcome--visible");
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.style.opacity = "0";
+    overlay.style.pointerEvents = "none";
+  };
+
+  const show = () => {
+    overlay.style.opacity = "";
+    overlay.style.pointerEvents = "";
+    overlay.classList.add("bf-welcome--visible");
+    overlay.setAttribute("aria-hidden", "false");
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    try {
+      closeButton.focus({ preventScroll: true });
+    } catch (error) {
+      closeButton.focus();
+    }
+    if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+      window.scrollTo(scrollX, scrollY);
+    }
+  };
+
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) {
+      hide();
+    }
+  });
+
+  closeButton.addEventListener("click", hide);
+
+  const handleKeydown = (event) => {
+    if (event.key === "Escape") {
+      hide();
+    }
+  };
+
+  document.addEventListener("keydown", handleKeydown);
+
+  return {
+    element: overlay,
+    show,
+    hide,
+    destroy: () => {
+      document.removeEventListener("keydown", handleKeydown);
+      overlay.remove();
+    }
+  };
+};
+
+export function createWelcomeOverlay() {
+  return createInfoOverlay({
+    titleText: `Welkom bij ${EXTENSION_NAME}`,
+    introText: "GlazenBol haalt gesponsorde producten, reclameblokken en merkloze rommel uit je zoekresultaten.",
+    steps: [
+      "Rechtsonder staat het GlazenBol-paneel. Het getal laat zien hoeveel producten op deze pagina zijn weggehaald.",
+      "Zet filters aan of uit met de schakelaars.",
+      "Ga met je muis over een product en klik op 'Blokkeer' om een verkoper of merk voortaan te verbergen.",
+      "Klik op het pijltje om het paneel in te klappen tot een bolletje."
+    ],
+    hintText: "Deze uitleg staat ook onder Instellingen.",
+    buttonText: "Aan de slag"
+  });
+}
+
+export function createUpdateOverlay({ version, intro, highlights, note }) {
+  const titleSuffix = version ? ` (${version})` : "";
+  return createInfoOverlay({
+    titleText: `Wat is er nieuw?${titleSuffix}`,
+    introText: intro,
+    steps: highlights,
+    noteText: note,
+    buttonText: "Top, bedankt"
+  });
+}
