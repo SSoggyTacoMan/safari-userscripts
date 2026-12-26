@@ -88,8 +88,9 @@ statistics and backup, study guides, book renaming, menu shortcuts and hotkeys, 
 Lost: the toolbar popup (now "Study Tools" in Magister's left bar) with its theme preview pictures and list of saved themes,
 settings sync through the browser account, and Polish and Russian (the popup never offered them).
 
-Theme files still work. The extension cannot export its other settings, but a theme can come along: in the popup, Thema →
-Opgeslagen → save the current theme → export it, then open the `.sttheme` file under "Themabestand" in the settings here.
+Settings can come along from Firefox. In the extension's popup, Over → "Voorkeuren kopiëren/plakken", copy the text, save it as a
+`.json` file and open that with "Importeren" in the settings here. Names you gave books, teachers and study guides are not
+settings and stay behind. A theme can also be moved on its own: Thema → Opgeslagen → export there, "Themabestand" here.
 
 The study-tools.nl theme store is not ported because it is gone: the domain no longer exists (NXDOMAIN on 2026-12-26).
 

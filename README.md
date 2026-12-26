@@ -152,6 +152,9 @@ Settings open from "Study Tools" in Magister's left bar (on the login page: the 
 | Lost | Toolbar popup and its theme previews, settings sync, the study-tools.nl theme store (that site is gone) |
 | Changed | The sign-in token is read in the page and kept in memory only; every part can be switched off in the settings |
 
+To bring your settings from Firefox: in the extension's popup, Over → "Voorkeuren kopiëren/plakken", copy the text, save it as a
+`.json` file and open that with "Importeren" in the settings.
+
 This is school software: try it read-only first, in a separate Safari profile, and keep the Firefox extension until the
 checklist passes. Source: <https://github.com/QkeleQ10/Study-Tools> (AGPL-3.0).
 Details: `src/studytools/NOTES.md`.

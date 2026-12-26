@@ -262,9 +262,14 @@ for (const browserName of BROWSERS) {
     test('Wrapped shows up in summer', async () => {
       clock.shift = JUNE_20();
       try {
-        const tab = await open(`${SCHOOL}/magister/?shift=${clock.shift}#/vandaag`);
+        const url = `${SCHOOL}/magister/?shift=${clock.shift}#/vandaag`;
+        const tab = await open(url);
         assert.match(await wrapped(tab.page), /4 cijfers.*4\s*agenda-items.*67%\s*aanwezigheid/);
         assert.deepEqual(unexpected(tab).errors, []);
+
+        const { page } = await startPage(url, { store: { 'studytools.sync.module-wrapped': false } });
+        await page.waitForTimeout(1500);
+        assert.equal(await page.locator('#st-wrapped-invoke').count(), 0);
       } finally {
         clock.shift = 0;
       }
@@ -288,14 +293,21 @@ for (const browserName of BROWSERS) {
       assert.deepEqual([...names].sort(), ['[StudyTools] grades', '[StudyTools] menu']);
     });
 
-    test('parts can be switched off, and Magister can keep its own look', async () => {
+    // No ?shift= here: like the extension, the books page ignores the part of the address after a question mark.
+    test('renaming books and the announcements can be switched off', async () => {
+      const tab = await startPage(TODAY, { store: { 'studytools.sync.module-books': false, 'studytools.sync.module-announcements': false } });
+      await visit(tab.page, '#/leermiddelen');
+      await tab.page.waitForTimeout(1500);
+      assert.equal(await tab.page.locator('#leermiddelen-container .st-button').count(), 0);
+      assert.ok(!tab.external.some((url) => url.endsWith('announcements.json')));
+    });
+
+    test('Magister can keep its own look', async () => {
       clock.shift = DECEMBER_25(); // Study Tools decorates the menu bar on this day
       try {
-        const off = (...names) => Object.fromEntries(names.map((name) => [`studytools.sync.module-${name}`, false]));
-        const tab = await startPage(`${SCHOOL}/magister/?shift=${clock.shift}#/vandaag`, {
-          store: { ...off('books', 'announcements'), 'studytools.sync.ptheme': 'dark,207,95,55', 'studytools.sync.menu-beta': true }
+        const { page } = await startPage(`${SCHOOL}/magister/?shift=${clock.shift}#/vandaag`, {
+          store: { 'studytools.sync.ptheme': 'dark,207,95,55', 'studytools.sync.menu-beta': true }
         });
-        const { page } = tab;
         const look = async () => {
           await visit(page, '#/afwezigheid');
           return {
@@ -317,16 +329,24 @@ for (const browserName of BROWSERS) {
         await waitUntil(() => variable(page, ':root', '--st-accent-primary'), { message: 'theme colours for the parts of Study Tools' });
         assert.deepEqual(await look(), magister);
 
-        await visit(page, '#/leermiddelen');
-        await page.waitForTimeout(1500);
-        assert.equal(await page.locator('#leermiddelen-container .st-button').count(), 0);
         await visit(page, '#/berichten');
         await page.waitForTimeout(1500);
         assert.equal(await page.locator('.view iframe.st-approve').count(), 0);
-        assert.ok(!tab.external.some((url) => url.endsWith('announcements.json')));
       } finally {
         clock.shift = 0;
       }
+    });
+
+    test('settings copied from the extension can be imported', async () => {
+      const { page } = await startPage();
+      await page.locator('#st-userscript-settings a').click();
+      const dialog = page.locator('#us-settings-host dialog');
+      // What the popup shows under Over > Voorkeuren kopiëren/plakken: every stored key, also those that are not a setting.
+      const copied = { ptheme: 'dark,161,51,41', 'suf-threshold': 6, cc: false, books: { 9789001: 'Wiskunde' }, 'user-id': '999' };
+      await dialog.locator('input[type=file][accept*=json]').setInputFiles({ name: 'voorkeuren.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(copied)) });
+      await dialog.getByText('Instellingen geïmporteerd').waitFor();
+      const store = await gmStore(page, FILE);
+      assert.deepEqual(Object.keys(copied).map((key) => store[`studytools.sync.${key}`]), ['dark,161,51,41', 6, false, undefined, undefined]);
     });
 
     test('theme files of the extension can be opened and saved', async () => {
