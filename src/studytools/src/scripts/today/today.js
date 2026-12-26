@@ -4,8 +4,8 @@ let schedule, widgets,
     showNextDaySetting = syncedStorage['start-schedule-extra-day'] ?? true;
 
 // Run at start and when the URL changes 
-today()
-addEventListener('hashchange', today)
+runModule('start', today)
+addEventListener('hashchange', () => runModule('start', today))
 
 // Page 'Vandaag'
 async function today() {

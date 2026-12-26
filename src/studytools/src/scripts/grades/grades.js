@@ -4,8 +4,8 @@ let statsGrades = [],
     displayStatistics
 
 // Run at start and when the URL changes
-gradeOverview()
-window.addEventListener('popstate', gradeOverview)
+runModule('grades', gradeOverview)
+window.addEventListener('popstate', () => runModule('grades', gradeOverview))
 
 let listPane, backupPane, statisticsPane, calculatorPane;
 
@@ -139,6 +139,7 @@ async function gradeOverview() {
 
 async function handleTooltips() {
     await new Promise(resolve => setTimeout(resolve, 200));
+    if (!document.getElementById('st-grades')) return;
 
     if (!localStorage['st-tutorial-shown']) {
         const overlay = document.getElementById('st-grades').createChildElement('div', {

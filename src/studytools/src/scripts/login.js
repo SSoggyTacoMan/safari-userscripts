@@ -1,4 +1,4 @@
-login();
+runModule('login', login);
 
 async function login() {
     chrome.runtime.sendMessage({ action: 'popstateDetected' });

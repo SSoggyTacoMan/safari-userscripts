@@ -64,6 +64,17 @@ async function initialiseStorage() {
 }
 const studytoolsReady = initialiseStorage();
 
+// A failing part is reported by name and never stops the others. See shim/modules.js for the switches.
+function runModule(name, start) {
+    if (syncedStorage[`module-${name}`] === false) return;
+    const report = error => console.error(`[StudyTools] ${name} failed`, error);
+    try {
+        start()?.catch(report);
+    } catch (error) {
+        report(error);
+    }
+}
+
 /**
  * 
  * @param {Function} func 

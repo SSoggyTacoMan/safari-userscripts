@@ -4,9 +4,10 @@ let currentTheme,
 // Apply the styles instantly,
 // and whenever the settings change
 // and whenever the system theme changes
-studytoolsShim.domReady().then(() => applyStyles())
-chrome.storage.sync.onChanged.addListener(() => applyStyles())
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyStyles())
+const restyle = () => studytoolsReady.then(() => runModule('theme', () => applyStyles()))
+studytoolsShim.domReady().then(restyle)
+chrome.storage.sync.onChanged.addListener(restyle)
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', restyle)
 
 // TODO: Use color-mix() for these things: color-mix(in hsl, hsl(<color here>), hsl(${h} ${correctionSL[scheme]['accent-secondary']}))
 // const correctionSL = {
@@ -156,6 +157,7 @@ function rootVarsForTheme(scheme = 'light', color = { h: 207, s: 95, l: 55 }) {
 async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
     if (!dontUpdate && chrome?.storage) await initialiseStorage();
 
+    const restyleMagister = syncedStorage['module-style'] !== false
     let now = new Date()
 
     let themeFixed = syncedStorage['ptheme']?.split(',')
@@ -193,7 +195,7 @@ async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
     :root { 
         ${rootVarsForTheme(currentTheme?.[0], overrideColor || { h: currentTheme?.[1], s: currentTheme?.[2], l: currentTheme?.[3] })} 
         ${rootVarsGeneral}
-        ${(syncedStorage['darken-content'] && currentTheme?.[0] === 'dark') ? rootVarsInvert : ''}
+        ${(restyleMagister && syncedStorage['darken-content'] && currentTheme?.[0] === 'dark') ? rootVarsInvert : ''}
     }
     
     .st-force-dark {
@@ -204,9 +206,9 @@ async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
         ${rootVarsForTheme('light', overrideColor || { h: currentTheme?.[1], s: currentTheme?.[2], l: currentTheme?.[3] })} 
     }
 
-    :root, html, body, * {
+    ${restyleMagister ? `:root, html, body, * {
         color-scheme: ${currentTheme?.[0]} !important;
-    }
+    }` : ''}
     `, 'study-tools-vars')
 
     if (varsOnly) return
@@ -215,7 +217,7 @@ async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
 
     // Menu bar decorations
     function decorations() {
-        let style = syncedStorage['decoration']?.split(',')[0],
+        let style = restyleMagister && syncedStorage['decoration']?.split(',')[0],
             size = syncedStorage['decoration-size'] ?? 1,
             css
         switch (style) {
@@ -252,11 +254,11 @@ async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
     decorations()
 
     // Valentine's day mode
-    if (now.getMonth() === 1 && now.getDate() === 14) {
+    if (restyleMagister && now.getMonth() === 1 && now.getDate() === 14) {
         handleSpecialTheme('valentine')
     }
     // Halloween mode
-    if (now.getMonth() === 9 && now.getDate() === 31) {
+    if (restyleMagister && now.getMonth() === 9 && now.getDate() === 31) {
         if (await getFromStorage('no-special-decorations', 'session') !== 'halloween') {
             const audio = new Audio(`https://www.myinstants.com/media/sounds/${['thunder-sound-effect', 'thunder-crack'].random()}.mp3`)
             setTimeout(() => audio.play(), 9800)
@@ -266,11 +268,11 @@ async function applyStyles(varsOnly, overrideTheme, overrideColor, dontUpdate) {
         }
     }
     // Christmas mode
-    if (now.getMonth() === 11 && [24, 25, 26, 27].includes(now.getDate())) {
+    if (restyleMagister && now.getMonth() === 11 && [24, 25, 26, 27].includes(now.getDate())) {
         handleSpecialTheme('christmas')
     }
 
-    createStyle(`
+    createStyle(!restyleMagister ? '' : `
 body>.container {
     display: grid;
     grid-template: 
@@ -1771,6 +1773,7 @@ table.table-grid-layout>tbody>tr.selected {
     background-color: var(--st-background-overlay) !important;
 }
 `, 'study-tools')
+    createStyle(restyleMagister ? magisterElementsCss : '', 'study-tools-elements')
 
     if (Math.random() < 0.003) createStyle(`span.st-title:after { content: '🧡' !important; font-size: 9px !important; margin-bottom: -100%; }`, 'study-tools-easter-egg')
 
@@ -1790,7 +1793,7 @@ table.table-grid-layout>tbody>tr.selected {
 `, 'study-tools-start-overhaul')
     } else { createStyle('', 'study-tools-start-overhaul') }
 
-    if (syncedStorage['menu-beta']) {
+    if (restyleMagister && syncedStorage['menu-beta']) {
         createStyle(`
 .container {
     grid-template:
@@ -2000,9 +2003,11 @@ ul.main-menu {
     }
 }
 
-stylePopstate()
-window.addEventListener('popstate', stylePopstate)
+const restyleFrame = () => studytoolsReady.then(() => runModule('theme', stylePopstate))
+restyleFrame()
+window.addEventListener('popstate', restyleFrame)
 async function stylePopstate() {
+    if (syncedStorage['module-style'] === false) return
     const frame = await awaitElement?.('.view iframe', false, 4000, true)
     if (!frame) return
 

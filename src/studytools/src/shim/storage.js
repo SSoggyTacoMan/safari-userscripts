@@ -1,6 +1,8 @@
 import { createStorageArea } from '@shared/storage-area.js';
-import categories from '../settings.js';
+import upstreamCategories from '../settings.js';
+import modules from './modules.js';
 
+export const categories = [...upstreamCategories, modules];
 export const DEFAULTS = Object.fromEntries(
   categories.flatMap((category) => category.settings.map((setting) => [setting.id, setting.default]))
 );
@@ -27,7 +29,7 @@ function layered(area, { defaults = {}, virtual = {} } = {}) {
       if (typeof callback !== 'function') return result;
       result.then(callback, (error) => {
         console.error('[StudyTools] storage read failed', error);
-        callback({});
+        callback(structuredClone(defaults));
       });
       return undefined;
     }

@@ -27,17 +27,22 @@ panel and bubble, welcome overlay, empty-page toast, dark mode (also live in oth
 
 Lost: settings do not sync between devices.
 
-Unchanged limitation of the original: every tab keeps its own copy of the block lists and saves the whole list. Block something
+Unchanged limitations of the original: blocking by seller or brand does nothing on the homepage; every tab keeps its own copy of the block lists and saves the whole list. Block something
 in tab A, then in tab B that was already open, and A's entry is gone.
 
 ## Checked
 
-- `tests/glazenbol.test.mjs`: 12 behaviour tests in WebKit 27.2 (isolated world, stand-in GM API).
+- `tests/glazenbol.test.mjs`: 13 behaviour tests in WebKit 27.2 (isolated world, stand-in GM API), including going from the
+  homepage to a search and a product without a reload.
 - The same file loads the original extension in Chromium and compares it with the port: hidden elements, block buttons, "Alles
-  behalve…" rows, panel figures and sort value are equal on both fixtures and on a snapshot of a live search page
+  behalve…" rows, panel figures and sort value are equal on both fixtures, with a blocked seller and brand on a search,
+  category and homepage address, and on a snapshot of a live search page
   (`tests/.artifacts/bol-search.html`, not in git; the test is skipped when it is missing).
 - Live search page in Chromium on 2026-12-25: 8 products hidden, 49 block buttons, 6 "Alles behalve…" rows. After loading, 10 s
   of idling cost 0.18 % script time.
+- The same page left alone for 5 minutes on 2026-12-26: memory flat, 1.5 MB more than without the script, no measurable extra
+  script time. The script compiles in 2 ms (WebKit). A live category page also loaded without errors from the script, with 6
+  elements hidden.
 
-Not checked: a real Safari, the logged-in "Voor jou" feed (bol.com refuses headless browsers there) and real page-to-page
-navigation. See `tests/manual-checklists.md`.
+Not checked: a real Safari, the real homepage and its "Voor jou" feed (bol.com refuses headless browsers there) and bol.com's own
+page-to-page navigation. See `tests/manual-checklists.md`.

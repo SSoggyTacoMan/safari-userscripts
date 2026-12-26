@@ -22,6 +22,8 @@ For every script, after installing it as described in the README:
 - [ ] Console: no errors from StudyTools; CPU near 0 % while idle.
 - [ ] Only then try anything that writes: elective enrolment (KWT), marking homework done.
 
+If a page breaks, switch parts off in the settings to find out which one does it.
+
 ## Cleanplaats (marktplaats.nl)
 
 - [ ] Search and category page: top ads, Dagtoppers and business ads are gone, the panel counts them.
@@ -42,3 +44,13 @@ For every script, after installing it as described in the README:
 - [ ] Collapse the panel, reload: still collapsed.
 - [ ] Settings → "Donkere modus voor bol.com": the page turns dark and stays dark after a reload. A short white flash on load is
       expected, Userscripts injects later than an extension does.
+
+## AI-Chat-Export (Claude, ChatGPT, Gemini; then the others you use)
+
+- [ ] A chat of five or more messages: the Export button is in the bottom corner. The Markdown file has every message, with who
+      said it and the code blocks.
+- [ ] A long ChatGPT chat: messages far off screen are in the file too, and the page scrolls back to where you were.
+- [ ] Start a new chat without reloading: the export has the new chat.
+- [ ] Copy, then paste somewhere.
+- [ ] Google AI Mode: the button is there with an AI answer and absent on a normal results page.
+- [ ] Only if you use it: Share uploads the chat to ai.ssoggy.com and the link opens.
