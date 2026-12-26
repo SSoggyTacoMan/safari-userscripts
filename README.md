@@ -73,7 +73,6 @@ Shows the running total of a wishlist on `verlanglijst.online/mijnlijstjes`. The
 | Kept | Total, currency, position, theme, own colour, font size, border, Reset |
 | Lost | Syncing settings between devices; the drawn colour wheel is now the system colour picker |
 
-Known issue: in the position "Bottom Left" the gear covers the start of the total. Fixed on the branch `fix/tier1-acceptance`.
 Details: `src/live-list-total/NOTES.md`.
 
 ## Claude Counter
