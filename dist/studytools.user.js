@@ -223,7 +223,9 @@ var studytoolsShim = (() => {
     );
     root.append(button);
     const clamp = (value, max) => Math.min(Math.max(MARGIN_PX, value), Math.max(MARGIN_PX, max));
+    let placed = null;
     const moveTo = ({ right, bottom }) => {
+      placed = { right, bottom };
       host.style.setProperty("--us-fab-right", `${clamp(right, window.innerWidth - button.offsetWidth - MARGIN_PX)}px`);
       host.style.setProperty("--us-fab-bottom", `${clamp(bottom, window.innerHeight - button.offsetHeight - MARGIN_PX)}px`);
     };
@@ -272,6 +274,8 @@ var studytoolsShim = (() => {
         if (saved && Number.isFinite(saved.right) && Number.isFinite(saved.bottom)) moveTo(saved);
       });
     }
+    const reclamp = () => placed && moveTo(placed);
+    window.addEventListener("resize", reclamp);
     return {
       host,
       button,
@@ -281,7 +285,10 @@ var studytoolsShim = (() => {
       attach: () => {
         if (!host.isConnected) (document.body || document.documentElement).append(host);
       },
-      remove: () => host.remove()
+      remove: () => {
+        window.removeEventListener("resize", reclamp);
+        host.remove();
+      }
     };
   }
 
@@ -2183,7 +2190,9 @@ ${code}`;
       const deadline = Date.now() + timeout;
       for (; ; ) {
         const authorization = token();
-        if (authorization && !userId()) await askAccount(authorization);
+        if (authorization && !userId()) {
+          await Promise.race([askAccount(authorization), new Promise((resolve) => setTimeout(resolve, deadline - Date.now()))]);
+        }
         if (authorization && userId()) return true;
         if (Date.now() >= deadline) return false;
         await new Promise((resolve) => setTimeout(resolve, 250));
@@ -3045,7 +3054,7 @@ ${code}`;
           if (!same(oldValue, value)) changes[key] = changeOf(oldValue, value);
         })
       );
-      channel?.postMessage(Object.keys(changes));
+      channel?.postMessage(entries.map(([key]) => key));
       emit(changes);
     };
     const removeItems = (keys) => write(keys.map((key) => [key, void 0]));
@@ -4149,7 +4158,8 @@ const studytoolsReady = initialiseStorage();
  */
 function setIntervalImmediately(func, interval) {
     func()
-    return setInterval(() => { if (!document.hidden) func() }, interval)
+    // Short intervals are all cleared after a few seconds and must also finish in a background tab.
+    return setInterval(() => { if (interval < 1000 || !document.hidden) func() }, interval)
 }
 
 /**

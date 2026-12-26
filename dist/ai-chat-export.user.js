@@ -628,7 +628,9 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
     );
     root.append(button);
     const clamp = (value, max) => Math.min(Math.max(MARGIN_PX, value), Math.max(MARGIN_PX, max));
+    let placed = null;
     const moveTo = ({ right, bottom }) => {
+      placed = { right, bottom };
       host.style.setProperty("--us-fab-right", `${clamp(right, window.innerWidth - button.offsetWidth - MARGIN_PX)}px`);
       host.style.setProperty("--us-fab-bottom", `${clamp(bottom, window.innerHeight - button.offsetHeight - MARGIN_PX)}px`);
     };
@@ -677,6 +679,8 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
         if (saved && Number.isFinite(saved.right) && Number.isFinite(saved.bottom)) moveTo(saved);
       });
     }
+    const reclamp = () => placed && moveTo(placed);
+    window.addEventListener("resize", reclamp);
     return {
       host,
       button,
@@ -686,7 +690,10 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
       attach: () => {
         if (!host.isConnected) (document.body || document.documentElement).append(host);
       },
-      remove: () => host.remove()
+      remove: () => {
+        window.removeEventListener("resize", reclamp);
+        host.remove();
+      }
     };
   }
 

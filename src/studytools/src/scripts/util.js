@@ -71,7 +71,8 @@ const studytoolsReady = initialiseStorage();
  */
 function setIntervalImmediately(func, interval) {
     func()
-    return setInterval(() => { if (!document.hidden) func() }, interval)
+    // Short intervals are all cleared after a few seconds and must also finish in a background tab.
+    return setInterval(() => { if (interval < 1000 || !document.hidden) func() }, interval)
 }
 
 /**

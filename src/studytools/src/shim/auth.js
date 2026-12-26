@@ -74,7 +74,9 @@ export function createAuth() {
     const deadline = Date.now() + timeout;
     for (;;) {
       const authorization = token();
-      if (authorization && !userId()) await askAccount(authorization);
+      if (authorization && !userId()) {
+        await Promise.race([askAccount(authorization), new Promise((resolve) => setTimeout(resolve, deadline - Date.now()))]);
+      }
       if (authorization && userId()) return true;
       if (Date.now() >= deadline) return false;
       await new Promise((resolve) => setTimeout(resolve, 250));

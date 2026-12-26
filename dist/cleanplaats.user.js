@@ -197,7 +197,7 @@ ${code}`;
           if (!same(oldValue, value)) changes[key] = changeOf(oldValue, value);
         })
       );
-      channel?.postMessage(Object.keys(changes));
+      channel?.postMessage(entries.map(([key]) => key));
       emit(changes);
     };
     const removeItems = (keys) => write(keys.map((key) => [key, void 0]));

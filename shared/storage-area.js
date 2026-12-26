@@ -73,7 +73,8 @@ export function createStorageArea(prefix, areaName = 'local') {
         if (!same(oldValue, value)) changes[key] = changeOf(oldValue, value);
       })
     );
-    channel?.postMessage(Object.keys(changes));
+    // Another tab may hold a different value even when this tab sees no change.
+    channel?.postMessage(entries.map(([key]) => key));
     emit(changes);
   };
 
