@@ -28,8 +28,8 @@ Dropped: `background/*`, `pages/data-consent.*`, and the keep-alive wake-ups (th
 
 ## Parity
 
-Works as in the extension: all filters (top ads, Dagtoppers, business ads, stickers, reserved, bids, sellers, words, price,
-categories, single listings, homepage feed), the panel, onboarding and update notes, dark mode, results per page, default
+Works as in the extension: all filters (top ads, Dagtoppers, business ads, stickers, reserved, bids, sellers, words,
+categories, single listings; in the list, the photo grid and the homepage feed), the panel, onboarding and update notes, dark mode, results per page, default
 sorting, settings export/import, seller verification, and the search alerts panel (Cleanplaats server, after consent).
 
 Lost:
@@ -40,8 +40,9 @@ Lost:
   blocked. The extension kept them in its own storage.
 - Alerts consent is stored by the script instead of Firefox's data-collection permission.
 - Settings sync between tabs of the same site at once, between sites (marktplaats ↔ 2dehands) when a tab becomes visible.
-- With 50 or 100 results per page, the first server-rendered page can still show 30 if the site's scripts ran before the
-  script did. Userscripts injects asynchronously.
+- Userscripts injects asynchronously. If the site asked for its results before the script was there, that one answer is missed:
+  the page can show 30 results instead of 50 or 100, and filters that need the answer (categories, bids, and everything in
+  the photo grid) skip those ads until the next search or page.
 
 The search alerts call `api.cleanplaats.com` with plain `fetch`; its preflight accepted `https://www.marktplaats.nl` on
 2026-12-26.
@@ -51,14 +52,19 @@ The search alerts call `api.cleanplaats.com` with plain `fetch`; its preflight a
 `tests/cleanplaats.test.mjs`:
 
 - In Chromium the port and the original extension hide exactly the same cards on the fixture (default settings; blocked
-  seller, word and reserved; blocked description word) and on a snapshot of a live search page
-  (`tests/.artifacts/mp-search.html`, not in git).
-- In WebKit: filters and switches, seller and word blocks, export/import, results per page including the site's requests,
-  sorting after in-page navigation, dark mode including frames, no request to `api.cleanplaats.com` before consent, two-tab
-  sync, the seller ad store, and no DOM churn once settled.
+  seller, word and reserved; blocked description word) and on snapshots of live search pages of marktplaats.nl, 2dehands.be
+  and 2ememain.be (in `tests/.artifacts/`, not in git).
+- The same comparison on a small mock site (`tests/fixtures/cleanplaats/mock.mjs`) for the filters that need the site's own
+  answers: photo grid, categories, bids, blocked sellers in the homepage feed, the button on a feed card, the seller check on
+  an ad page, and a price range of 0. Port and original also ask the site for exactly the same things.
+- In WebKit: the same mock site, filters and switches, seller and word blocks, export/import, results per page including the
+  site's requests, sorting after in-page navigation, dark mode including frames, no request to `api.cleanplaats.com` before
+  consent, two-tab sync, the seller ad store, and no DOM churn once settled.
 - The URL rewrite is compared case by case with the original background code.
 
 Live marktplaats.nl in Chromium on 2026-12-25: search, page 2 and homepage without errors from the script; 0.7 % script time
-while idle.
+while idle. A search page left alone for 5 minutes on 2026-12-26: memory flat, 17 MB more than without the script; 0.44 % script
+time against 0.40 % without it. The script compiles in 9 ms (WebKit). On the same day a category page, a 2dehands.be and a
+2ememain.be search and the 2dehands.be homepage also loaded without errors from the script.
 
-Not checked: a real Safari, a signed-in account, 2dehands/2ememain live, the alerts service with a real account.
+Not checked: a real Safari, a signed-in account, the alerts service with a real account.

@@ -8,11 +8,17 @@ import { ROOT } from '../build.mjs';
 import { getModifiedUrl } from '../src/cleanplaats/src/shim/listing-url.js';
 import { BROWSERS, bundleForTest, createEnvironment, evalInContent, gmStore, loadDist, seedGmStore, waitUntil } from './helpers/browser.mjs';
 import { launchWithExtension } from './helpers/extension.mjs';
+import { SITE, siteReply } from './fixtures/cleanplaats/mock.mjs';
 
 const FILE = 'cleanplaats.user.js';
 const SEARCH = 'https://www.marktplaats.nl/q/kast/';
 const FIXTURE = path.join(ROOT, 'tests', 'fixtures', 'cleanplaats', 'search.html');
-const SNAPSHOT = path.join(ROOT, 'tests', '.artifacts', 'mp-search.html');
+// Saved search pages of the live sites, not in git. Their tests are skipped when the file is missing.
+const SNAPSHOTS = {
+  'https://www.marktplaats.nl': 'mp-search.html',
+  'https://www.2dehands.be': '2dh-search.html',
+  'https://www.2ememain.be': '2mm-search.html'
+};
 const ORIGINAL = path.join(ROOT, 'src', 'cleanplaats', 'original');
 
 const hiddenCards = (page) =>
@@ -22,6 +28,77 @@ const hiddenCards = (page) =>
 const tap = (page, selector) => page.locator(selector).first().evaluate((element) => element.click());
 
 const settings = (overrides) => ({ 'cleanplaats.cleanplaatsSettings': JSON.stringify(overrides) });
+
+const KEES = { id: '502', name: 'Kees' };
+const settled = async (page, expected) => {
+  await waitUntil(async () => JSON.stringify(await hiddenCards(page)) === JSON.stringify(expected), { timeout: 15000, message: `hidden cards ${expected}` }).catch(() => {});
+  await page.waitForTimeout(700);
+  return hiddenCards(page);
+};
+
+// Filters that need more than the card itself: the page's own search and feed answers, or a request about an ad.
+// `requests` is what Cleanplaats may ask the site for; everything else would be a new network call.
+const FEATURES = [
+  {
+    name: 'photo grid: seller, reserved, sticker, description, category and bids',
+    url: `${SITE}/q/raster/#limit:30`,
+    settings: {
+      blacklistedSellers: [KEES], blacklistedDescriptionTerms: ['kapot'], removeReservedListings: true, removeListingsWithBids: true,
+      blockedCategories: [{ id: '300', name: 'Boeken', site: 'nl' }]
+    },
+    look: (page) => settled(page, [102, 103, 104, 105, 106, 107, 110]),
+    expected: [102, 103, 104, 105, 106, 107, 110],
+    requests: ['/v/huis-en-inrichting/kasten/m107-advertentie', '/v/huis-en-inrichting/kasten/m108-advertentie']
+  },
+  {
+    name: 'homepage feed: blocked seller and subcategory, and the button on a card',
+    url: `${SITE}/`,
+    settings: { blacklistedSellers: [KEES], blockedCategories: [{ id: '310', name: 'Romans', parentId: '300', parentName: 'Boeken', site: 'nl' }] },
+    look: async (page) => {
+      const before = await settled(page, [201, 203, 204]);
+      await tap(page, '[data-card="205"] .cleanplaats-feed-seller-btn');
+      const after = await settled(page, [201, 203, 204, 205]);
+      await page.reload(); // the seller's other ad is looked up on the next visit
+      return [before, after, await settled(page, [201, 203, 204, 205, 206])];
+    },
+    expected: [[201, 203, 204], [201, 203, 204, 205], [201, 203, 204, 205, 206]],
+    requests: ['search 502', 'search 503', 'search m205']
+  },
+  {
+    name: 'ad page: what the site verified about the seller',
+    url: `${SITE}/v/huis-en-inrichting/kasten/m301-advertentie`,
+    settings: {},
+    look: async (page) => {
+      const panel = page.locator('#cleanplaats-seller-verification');
+      await panel.waitFor({ timeout: 15000 });
+      return (await panel.innerText()).replace(/\s+/g, ' ').trim();
+    },
+    requests: ['/v/api/seller-profile/504', '/v/huis-en-inrichting/kasten/m301-advertentie']
+  },
+  {
+    name: 'ad page: no panel when the seller cannot be looked up',
+    url: `${SITE}/v/huis-en-inrichting/kasten/m302-advertentie`,
+    settings: {},
+    look: async (page) => {
+      await page.waitForTimeout(3000);
+      return page.locator('#cleanplaats-seller-verification').count();
+    },
+    expected: 0,
+    requests: ['/v/api/seller-profile/599', '/v/huis-en-inrichting/kasten/m302-advertentie']
+  },
+  {
+    name: 'a price range from 0 to 0 stays filled in',
+    url: `${SITE}/q/gratis/#PriceCentsFrom:0|PriceCentsTo:0|limit:30`,
+    settings: {},
+    look: async (page) => {
+      const values = () => page.$$eval('[role=group] input', (inputs) => inputs.map((input) => input.value));
+      await waitUntil(async () => (await values()).every(Boolean), { timeout: 10000, message: 'range filled' });
+      return values();
+    },
+    expected: ['0', '0'],
+    requests: []
+  }
+];
 
 test('listing URL rewrite matches the original background script', async () => {
   const sandbox = { URL, console };
@@ -251,6 +328,25 @@ for (const browserName of BROWSERS) {
       assert.equal(await evalInContent(page, () => window.mutations), 0);
     });
 
+    for (const { name, url, settings: stored, look, expected, requests } of FEATURES) {
+      test(name, async () => {
+        const asked = [];
+        const tab = await env.open(url, {
+          scripts: [script],
+          hosts: { 'www.marktplaats.nl': (target) => siteReply(target, asked) },
+          beforeLoad: (page) => seedGmStore(page, FILE, { 'cleanplaats.firstRun': false, ...settings(stored) })
+        });
+        opened.push(tab);
+        await tab.page.locator('#cleanplaats-panel').waitFor({ state: 'attached' });
+        const seen = await look(tab.page);
+        if (expected === undefined) assert.match(seen, /2 van de 3|2 van 3|2\/3/);
+        else assert.deepEqual(seen, expected);
+        assert.deepEqual([...new Set(asked)].sort(), requests);
+        assert.deepEqual(tab.external, []);
+        assert.deepEqual(tab.errors.filter((error) => !/status of 500|Internal Server Error/.test(error)), []);
+      });
+    }
+
     test('a second tab picks up a change', async () => {
       const first = await open();
       const second = await open(SEARCH, { keepStorage: true });
@@ -312,7 +408,10 @@ describe('Cleanplaats compared with the original extension (chromium)', { skip: 
       settings: { blacklistedSellers: ['Piet'], blacklistedTerms: ['rode'], removeReservedListings: true, removeDagtoppers: false }
     },
     { name: 'fixture, blocked description word', file: FIXTURE, settings: { blacklistedDescriptionTerms: ['kapot'] } },
-    { name: 'live search page snapshot', file: SNAPSHOT, settings: { removePromotedListings: false, removeDagtoppers: false }, skip: !existsSync(SNAPSHOT) }
+    ...Object.entries(SNAPSHOTS).map(([site, name]) => {
+      const file = path.join(ROOT, 'tests', '.artifacts', name);
+      return { name: `live search page snapshot, ${new URL(site).host}`, site, file, settings: { removePromotedListings: false, removeDagtoppers: false }, skip: !existsSync(file) };
+    })
   ];
   let original;
   let env;
@@ -328,41 +427,67 @@ describe('Cleanplaats compared with the original extension (chromium)', { skip: 
     await env.close();
   });
 
-  const describeCards = async (page) => {
+  const inOriginal = async (url, stored, reply, look) => {
+    const worker = original.context.serviceWorkers()[0] || (await original.context.waitForEvent('serviceworker'));
+    await worker.evaluate(async (value) => {
+      await chrome.storage.local.clear();
+      await chrome.storage.local.set({ firstRun: false, ...(value && { cleanplaatsSettings: JSON.stringify(value) }) });
+    }, stored);
+    const page = await original.context.newPage();
+    let first = true;
+    await page.route(/^https?:/, (route) => {
+      const target = new URL(route.request().url());
+      if (target.origin !== new URL(url).origin) return route.abort();
+      if (first) {
+        first = false;
+        return route.fulfill({ contentType: 'text/html', body: '<!doctype html><script>localStorage.clear()</script>' });
+      }
+      return route.fulfill(reply(target));
+    });
+    await page.goto(new URL('/leeg.html', url).href);
+    await page.goto(url);
     await page.locator('#cleanplaats-panel').waitFor({ state: 'attached', timeout: 15000 });
+    const result = await look(page);
+    await page.close();
+    return result;
+  };
+
+  const inPort = async (url, stored, reply, look) => {
+    const tab = await env.open(url, {
+      scripts: [script],
+      hosts: { [new URL(url).host]: reply },
+      beforeLoad: (page) => seedGmStore(page, FILE, { 'cleanplaats.firstRun': false, ...(stored && settings(stored)) })
+    });
+    await tab.page.locator('#cleanplaats-panel').waitFor({ state: 'attached', timeout: 15000 });
+    const result = await look(tab.page);
+    await env.release(tab);
+    return result;
+  };
+
+  const visibleCards = async (page) => {
     await page.waitForTimeout(2500);
     return page.$$eval('.hz-Listing', (cards) => cards.map((card) => getComputedStyle(card).display !== 'none'));
   };
 
-  for (const { name, file, settings: stored, skip } of cases) {
+  for (const { name, site = SITE, file, settings: stored, skip } of cases) {
     test(name, { skip }, async () => {
       const body = await readFile(file, 'utf8');
-      const worker = original.context.serviceWorkers()[0] || (await original.context.waitForEvent('serviceworker'));
-      await worker.evaluate(async (value) => {
-        await chrome.storage.local.clear();
-        await chrome.storage.local.set({ firstRun: false, ...(value && { cleanplaatsSettings: JSON.stringify(value) }) });
-      }, stored);
-      const reference = await original.context.newPage();
-      await reference.route(/^https?:/, (route) =>
-        route.request().isNavigationRequest() ? route.fulfill({ contentType: 'text/html; charset=utf-8', body }) : route.abort()
-      );
-      await reference.goto(`${SEARCH}#limit:30`);
-      await reference.evaluate(() => localStorage.clear());
-      await reference.reload();
-      const expected = await describeCards(reference);
-      await reference.close();
-
-      const tab = await env.open(`${SEARCH}#limit:30`, {
-        scripts: [script],
-        hosts: { 'www.marktplaats.nl': (url) => (url.pathname.startsWith('/q/') ? { contentType: 'text/html; charset=utf-8', body } : { status: 404, body: '' }) },
-        beforeLoad: (page) => seedGmStore(page, FILE, { 'cleanplaats.firstRun': false, ...(stored && settings(stored)) })
-      });
-      const actual = await describeCards(tab.page);
-      await env.release(tab);
-
+      const reply = (url) => (url.pathname.startsWith('/q/') ? { contentType: 'text/html; charset=utf-8', body } : { status: 404, body: '' });
+      const url = `${site}/q/kast/#limit:30`;
+      const expected = await inOriginal(url, stored, reply, visibleCards);
       assert.ok(expected.includes(false), 'the original hides something');
       if (stored) assert.ok(expected.includes(true), 'and leaves something');
-      assert.deepEqual(actual, expected);
+      assert.deepEqual(await inPort(url, stored, reply, visibleCards), expected);
+    });
+  }
+
+  for (const { name, url, settings: stored, look, expected } of FEATURES) {
+    test(name, async () => {
+      const asked = { original: [], port: [] };
+      const reference = await inOriginal(url, stored, (target) => siteReply(target, asked.original), look);
+      if (expected !== undefined) assert.deepEqual(reference, expected);
+      assert.deepEqual(await inPort(url, stored, (target) => siteReply(target, asked.port), look), reference);
+      assert.deepEqual([...new Set(asked.port)].sort(), [...new Set(asked.original)].sort(), 'the same requests');
     });
   }
 });
