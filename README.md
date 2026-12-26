@@ -16,8 +16,9 @@ Ports of Firefox extensions to [Userscripts for Safari](https://github.com/quoid
 ## Install
 
 1. `npm install && npm run build` (or `npm run build -- glazenbol` for one script). Output: `dist/<slug>.user.js`.
-2. Copy the file into the Userscripts folder, or point the app's save location at `dist/`:
+2. Copy the file into the Userscripts folder:
    `cp dist/glazenbol.user.js ~/Library/Containers/com.userscripts.macos.Userscripts-Extension/Data/Documents/scripts/`
+   Pointing the app's save location at `dist/` also works, but scripts that are only in the current folder then disappear.
 3. **Open the Userscripts popup once.** Safari keeps using the old code until you do.
 4. Toggle the script on, allow Userscripts on the site, reload the page.
 
@@ -31,8 +32,10 @@ Settings are stored under the script's **file name**. Renaming `glazenbol.user.j
 - `src/<slug>/original/` is the unpacked XPI. Read-only reference.
 - `src/<slug>/src/` is the port, `src/<slug>/meta.txt` its metadata block, `src/<slug>/NOTES.md` what changed and why.
 - `shared/` holds the modules the four bundled ports use. `build.mjs` only ever writes those four files in `dist/`.
-- `tests/` runs the built scripts in WebKit: `npm test` (`BROWSERS=webkit,chromium npm test` for both).
-  `tests/manual-checklists.md` lists what still needs a real Safari.
+- `tests/` runs the built scripts in WebKit and compares them with the original extensions in Chromium: `npm test`
+  (`BROWSERS=webkit,chromium npm test` runs everything in both, `SKIP_DIFFERENTIAL=1` leaves the comparison out).
+  `npm run test:tier1` runs the Tier 1 checks.
+- What still needs a real Safari: `tests/manual-checklists.md`, and `ACCEPTANCE-TIER1.md` for Tier 1.
 
 ## Facts about Userscripts 4.8.6 that shaped the ports
 
@@ -48,6 +51,54 @@ Read from the extension's own content script and background page:
 - Patching `history.pushState` in the content world never sees the page's calls. `onUrlChange` uses the Navigation API.
 - GM storage has no change events. `shared/storage-area.js` imitates `chrome.storage`: it notifies this tab, tells other tabs of
   the same origin through a `BroadcastChannel`, and re-reads when a tab becomes visible.
+
+## uitval
+
+Makes every appointment in Zermelo (`*.zportal.nl/app`) look cancelled. Option+Shift+U switches it off and on.
+
+| | |
+|---|---|
+| Kept | The look, copied class for class |
+| Lost | Nothing |
+| Changed | Runs by itself instead of after a click on the toolbar button; reacts to page changes instead of checking twice a second |
+
+Switching it off shows the real schedule at the next week or day change, or after a reload. Details: `src/uitval/NOTES.md`.
+
+## Live List Total
+
+Shows the running total of a wishlist on `verlanglijst.online/mijnlijstjes`. The gear next to it opens the settings.
+
+| | |
+|---|---|
+| Kept | Total, currency, position, theme, own colour, font size, border, Reset |
+| Lost | Syncing settings between devices; the drawn colour wheel is now the system colour picker |
+
+Known issue: in the position "Bottom Left" the gear covers the start of the total. Fixed on the branch `fix/tier1-acceptance`.
+Details: `src/live-list-total/NOTES.md`.
+
+## Claude Counter
+
+Token count, cache timer and usage bars on claude.ai. This is the project's own userscript, unchanged.
+
+| | |
+|---|---|
+| Kept | Everything |
+| Changed | Userscripts downloads the tokenizer from unpkg.com once; without it the count stays at 0 |
+
+Source: <https://github.com/she-llac/claude-counter>. Details: `src/claude-counter/NOTES.md`.
+
+## Convert Case
+
+Select text on any page and press Option+Shift+1 to 0: lower, UPPER, Title, Sentence, camel, snake, kebab, CONSTANT, slug,
+inverse. In a text field the text is replaced (undo works), elsewhere the result is copied.
+
+| | |
+|---|---|
+| Kept | The conversion code, unchanged |
+| Lost | Context menu, toolbar popup, options page, own shortcuts, switching off per site, frames inside a page |
+| Added | An optional small toolbar on the selection |
+
+Password fields are left alone. Details: `src/convert-case/NOTES.md`.
 
 ## GlazenBol
 
@@ -80,7 +131,7 @@ The share upload needs Userscripts to allow requests to `ai.ssoggy.com`. Source:
 
 ## Cleanplaats
 
-Filters Marktplaats, 2dehands and 2ememain: paid ads, sellers, words, price, categories, bids, reserved items, dark mode.
+Filters Marktplaats, 2dehands and 2ememain: paid ads, sellers, words, categories, bids, reserved items, dark mode.
 
 | | |
 |---|---|
@@ -98,12 +149,12 @@ Settings open from "Study Tools" in Magister's left bar (on the login page: the 
 
 | | |
 |---|---|
-| Kept | Themes, Start page, grades, study guides, books, shortcuts, hotkeys, login autofill |
-| Lost | Toolbar popup and its previews, theme store and `.sttheme` files, settings sync |
-| Changed | The sign-in token is read in the page and kept in memory only |
+| Kept | Themes and `.sttheme` files, Start page, grades, study guides, books, shortcuts, hotkeys, login autofill |
+| Lost | Toolbar popup and its theme previews, settings sync, the study-tools.nl theme store (that site is gone) |
+| Changed | The sign-in token is read in the page and kept in memory only; each part can be switched off under "Onderdelen" |
 
 This is school software: try it read-only first, in a separate Safari profile, and keep the Firefox extension until the
-checklist passes. No licence file upstream, so personal use only. Source: <https://github.com/QkeleQ10/Study-Tools>.
+checklist passes. Source: <https://github.com/QkeleQ10/Study-Tools> (AGPL-3.0).
 Details: `src/studytools/NOTES.md`.
 
 ## Licences
