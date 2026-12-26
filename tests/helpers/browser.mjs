@@ -44,9 +44,11 @@ export async function bundleForTest(source) {
   return result.outputFiles[0].text;
 }
 
-export async function loadDist(slug) {
-  const code = await readFile(distPath(slug), 'utf8');
-  return { file: `${slug}.user.js`, code, meta: parseMeta(code) };
+// `requires` stands in for the files Userscripts downloads for @require and puts in front of the script.
+export async function loadDist(slug, { requires = [] } = {}) {
+  const script = await readFile(distPath(slug), 'utf8');
+  const libraries = await Promise.all(requires.map((file) => readFile(path.join(ROOT, file), 'utf8')));
+  return { file: `${slug}.user.js`, code: [...libraries, script].join('\n'), meta: parseMeta(script) };
 }
 
 async function startServer({ routes, gmXhr, requests }) {
@@ -114,17 +116,19 @@ async function createTab(context, origin) {
     }
   );
 
+  // Userscripts decides once per document what to run. This event also fires for pushState and hash changes.
   page.on('framenavigated', async (frame) => {
     const url = frame.url();
-    if (!/^https?:/.test(url)) return;
-    for (const { file, code, meta, matchAll } of tab.scripts) {
-      if (meta.noframes && frame !== page.mainFrame()) continue;
-      if (!matchAll && !meta.match.some((pattern) => matchesPattern(pattern, url))) continue;
-      try {
+    if (!/^https?:/.test(url) || !tab.scripts.length) return;
+    try {
+      if (!(await evalInContent(frame, '!globalThis.__documentSeen && (globalThis.__documentSeen = true)'))) return;
+      for (const { file, code, meta, matchAll } of tab.scripts) {
+        if (meta.noframes && frame !== page.mainFrame()) continue;
+        if (!matchAll && !meta.match.some((pattern) => matchesPattern(pattern, url))) continue;
         await evalInContent(frame, `(${RUNTIME})(${JSON.stringify({ file, code, meta })})`);
-      } catch (error) {
-        if (!/navigat|closed|detached|destroyed/i.test(String(error))) tab.errors.push(`inject: ${error}`);
       }
+    } catch (error) {
+      if (!/navigat|closed|detached|destroyed/i.test(String(error))) tab.errors.push(`inject: ${error}`);
     }
   });
   return tab;

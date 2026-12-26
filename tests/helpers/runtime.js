@@ -51,7 +51,8 @@
   };
 
   const GM = { info: { script: { name: meta.name?.[0], version: meta.version?.[0], filename: file } } };
-  for (const grant of meta.grant || []) {
+  const grants = (meta.grant || []).includes('none') ? [] : meta.grant || [];
+  for (const grant of grants) {
     const api = grant.replace(/^GM\./, '');
     if (available[api]) GM[api] = available[api];
   }
@@ -63,7 +64,22 @@
     }
   });
 
-  const run = () => Function('{GM,GM_info}', `${code} //# sourceURL=${file}`)({ GM, GM_info: GM.info });
+  const source = `${code} //# sourceURL=${file}`;
+  const runInContent = () => Function('{GM,GM_info}', source)({ GM, GM_info: GM.info });
+  // A script without grants goes into the page itself, and into the content world only when the CSP refuses that.
+  const runInPage = () => {
+    const onViolation = (event) => {
+      if (/^script-src(-elem)?$/.test(event.effectiveDirective)) runInContent();
+    };
+    document.addEventListener('securitypolicyviolation', onViolation, { once: true });
+    const host = document.createElement('div');
+    host.style.display = 'none';
+    const script = document.createElement('script');
+    script.textContent = source;
+    host.attachShadow({ mode: 'closed' }).append(script);
+    (document.body ?? document.head ?? document.documentElement).append(host);
+  };
+  const run = grants.length || meta['inject-into']?.[0] === 'content' ? runInContent : runInPage;
   const runAt = meta['run-at']?.[0];
   if (runAt === 'document-start') {
     run();
