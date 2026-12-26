@@ -3099,6 +3099,7 @@ ${code}`;
       const items = await area.get(keys);
       for (const key of keys ?? Object.keys({ ...defaults, ...virtual })) {
         const value = virtual[key] ? virtual[key]() : items[key] ?? structuredClone(defaults[key]);
+        if (virtual[key]) delete items[key];
         if (value !== void 0 && value !== null) items[key] = value;
       }
       return items;
@@ -3236,7 +3237,7 @@ ${code}`;
         update: (values) => {
           const [head, ...rest] = String(values[setting.id] || "none,").split(",");
           kind.value = head;
-          if (rest.join(",")) url.value = rest.join(",");
+          url.value = rest.join(",");
           url.hidden = head !== "custom";
         }
       };

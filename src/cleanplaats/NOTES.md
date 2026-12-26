@@ -36,6 +36,8 @@ Lost:
 
 - **Network blocking.** The extension cancelled ad and tracker requests (Google Tag Manager, DoubleClick, Datadog, ...). A
   userscript cannot; the ads are only hidden. uBlock Origin Lite covers most of it.
+- The cached ads of blocked sellers are in the site's own IndexedDB, so the site's scripts could read which sellers you
+  blocked. The extension kept them in its own storage.
 - Alerts consent is stored by the script instead of Firefox's data-collection permission.
 - Settings sync between tabs of the same site at once, between sites (marktplaats ↔ 2dehands) when a tab becomes visible.
 - With 50 or 100 results per page, the first server-rendered page can still show 30 if the site's scripts ran before the

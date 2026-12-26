@@ -13,7 +13,9 @@ function layered(area, { defaults = {}, virtual = {} } = {}) {
     const keys = keysOf(query);
     const items = await area.get(keys);
     for (const key of keys ?? Object.keys({ ...defaults, ...virtual })) {
+      // Sign-in values only ever come from the page, never from something left in storage.
       const value = virtual[key] ? virtual[key]() : (items[key] ?? structuredClone(defaults[key]));
+      if (virtual[key]) delete items[key];
       if (value !== undefined && value !== null) items[key] = value;
     }
     return items;

@@ -102,7 +102,7 @@ function imageChoice(setting) {
       update: (values) => {
         const [head, ...rest] = String(values[setting.id] || 'none,').split(',');
         kind.value = head;
-        if (rest.join(',')) url.value = rest.join(',');
+        url.value = rest.join(',');
         url.hidden = head !== 'custom';
       }
     };
