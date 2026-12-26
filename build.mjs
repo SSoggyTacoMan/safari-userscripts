@@ -6,6 +6,8 @@ import { build } from 'esbuild';
 
 export const ROOT = path.dirname(fileURLToPath(import.meta.url));
 export const SLUGS = ['glazenbol', 'ai-chat-export', 'cleanplaats', 'studytools'];
+// Tier 1: one hand-written file each, dist/ holds a copy.
+export const SINGLE_FILES = ['uitval', 'live-list-total', 'claude-counter', 'convert-case'];
 export const ALIAS = { '@shared': path.join(ROOT, 'shared') };
 
 const META_KEYS = new Set([
@@ -93,7 +95,8 @@ async function assemble(slug, banner, options) {
 }
 
 export async function bundle(slug) {
-  if (!SLUGS.includes(slug)) throw new Error(`unknown script "${slug}", expected one of: ${SLUGS.join(', ')}`);
+  if (SINGLE_FILES.includes(slug)) return readFile(entryPath(slug), 'utf8');
+  if (!SLUGS.includes(slug)) throw new Error(`unknown script "${slug}", expected one of: ${[...SINGLE_FILES, ...SLUGS].join(', ')}`);
   const banner = (await readFile(metaPath(slug), 'utf8')).trim();
   const meta = parseMeta(banner);
   const problems = validateMeta(meta, { takenNames: await namesTakenByOthers(slug) });
@@ -128,7 +131,7 @@ export async function bundle(slug) {
 async function main(args) {
   const check = args.includes('--check');
   const requested = args.filter((arg) => !arg.startsWith('--'));
-  const slugs = requested.length ? requested : SLUGS.filter((slug) => existsSync(entryPath(slug)) || existsSync(partsPath(slug)));
+  const slugs = requested.length ? requested : [...SINGLE_FILES, ...SLUGS];
 
   await mkdir(path.join(ROOT, 'dist'), { recursive: true });
   for (const slug of slugs) {

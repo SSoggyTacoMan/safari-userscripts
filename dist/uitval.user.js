@@ -79,6 +79,8 @@
     }, DEBOUNCE_MS);
   }
 
+  console.info(`[uitval] v${GM.info?.script?.version} loaded`);
+
   // Initial pass + debounced observer (replaces the original 500 ms polling loop).
   apply();
   const obs = new MutationObserver(schedule);

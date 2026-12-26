@@ -26,7 +26,6 @@
 	CC._ccInternal.onMessageLimit = CC._ccInternal.onMessageLimit || (() => {});
 	CC._ccInternal.onUrlChange = CC._ccInternal.onUrlChange || (() => {});
 	CC._ccInternal.onBranchChange = CC._ccInternal.onBranchChange || (() => {});
-	CC._ccInternal.onOrgId = CC._ccInternal.onOrgId || (() => {});
 
 	const originalFetch = window.fetch ? window.fetch.bind(window) : null;
 	CC._ccInternal.originalFetch = originalFetch;
@@ -65,8 +64,6 @@
 			const url = toAbsoluteUrl(args[0]);
 			const opts = args[1] || {};
 			const method = (opts.method || args[0]?.method || 'GET').toUpperCase();
-			const orgId = url.match(/^https:\/\/claude\.ai\/api\/organizations\/([0-9a-f-]{36})\//)?.[1];
-			if (orgId) CC._ccInternal.onOrgId(orgId);
 
 			const isReply = method === 'POST' && (url.includes('/completion') || url.includes('/retry_completion'));
 			if (isReply) {
@@ -1110,6 +1107,7 @@
 
 	let currentConversationId = null;
 	let currentOrgId = null;
+	let waitingForOrgId = false;
 
 	let usageState = null;
 	let usageResetMs = { five_hour: null, seven_day: null };
@@ -1148,6 +1146,20 @@
 		}
 	}
 
+	// Some accounts get the cookie as HttpOnly. The page's own requests have the same id in their address.
+	function getOrgIdFromRequests() {
+		for (const { name } of performance.getEntriesByType('resource')) {
+			const id = name.match(/\/api\/organizations\/([0-9a-f-]{36})\//)?.[1];
+			if (id) return id;
+		}
+		return null;
+	}
+
+	function getOrgId() {
+		updateOrgIdIfNeeded(getOrgIdFromCookie() || currentOrgId || getOrgIdFromRequests());
+		return currentOrgId;
+	}
+
 	async function requestUsage(orgId) {
 		if (!originalFetch) return null;
 		const res = await originalFetch(`https://claude.ai/api/organizations/${orgId}/usage`, {
@@ -1171,9 +1183,8 @@
 	}
 
 	async function refreshUsage() {
-		const orgId = currentOrgId || getOrgIdFromCookie();
+		const orgId = getOrgId();
 		if (!orgId) return;
-		updateOrgIdIfNeeded(orgId);
 
 		if (usageFetchInFlight) return;
 		usageFetchInFlight = true;
@@ -1199,9 +1210,9 @@
 			return;
 		}
 
-		const orgId = currentOrgId || getOrgIdFromCookie();
+		const orgId = getOrgId();
+		waitingForOrgId = !orgId;
 		if (!orgId) return;
-		updateOrgIdIfNeeded(orgId);
 
 		try {
 			const data = await requestConversation(orgId, currentConversationId);
@@ -1274,8 +1285,6 @@
 
 		if (!currentConversationId) return;
 
-		updateOrgIdIfNeeded(getOrgIdFromCookie());
-
 		await refreshConversation();
 
 		if (!usageState) await refreshUsage();
@@ -1295,6 +1304,7 @@
 		}
 
 		if (!document.hidden && now >= nextUsageFetchMs) refreshUsage();
+		if (waitingForOrgId && getOrgId()) refreshConversation();
 
 		if (document.querySelector(CC.DOM.REPLYING)) {
 			replyExpectedUntil = 0;
@@ -1314,9 +1324,6 @@
 		CC._ccInternal.onMessageLimit = handleMessageLimit;
 		CC._ccInternal.onUrlChange = handleUrlChange;
 		CC._ccInternal.onBranchChange = refreshConversation;
-		CC._ccInternal.onOrgId = (orgId) => {
-			if (!currentOrgId) updateOrgIdIfNeeded(getOrgIdFromCookie() || orgId);
-		};
 
 		handleUrlChange();
 		setInterval(tick, 1000);

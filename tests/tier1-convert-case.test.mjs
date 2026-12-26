@@ -22,7 +22,7 @@ const MAIL = '<div>Dear <b>big</b> <a href="https://example.com/">World</a>,</di
 
 const BODY = `<p id="article">Some <b>article</b> text</p>
   <textarea rows="3" cols="60"></textarea><input type="search"><input type="password"><input type="email">
-  <div id="mail" contenteditable="true"></div>`;
+  <div id="mail" contenteditable="true"></div><template>${MAIL}</template>`;
 const page = (headers = {}) => ({ contentType: 'text/html; charset=utf-8', headers, body: `<!doctype html><html lang="en"><meta charset="utf-8"><title>x</title><body>${BODY}` });
 const SITES = {
   'mail.google.com': page(),
@@ -59,12 +59,12 @@ for (const browserName of BROWSERS) {
     const html = (tab) => tab.page.locator('#mail').innerHTML();
     const hasHtml = (tab, value, message, timeout) => waitForValue(() => html(tab), value, { message, timeout });
     const fillMail = (tab, content) =>
-      evalInContent(tab.page, ([value]) => {
-        const mail = document.getElementById('mail');
-        mail.replaceChildren(...new DOMParser().parseFromString(value, 'text/html').body.childNodes);
+      tab.page.locator('#mail').evaluate((mail, value) => {
+        mail.replaceChildren(document.querySelector('template').content.cloneNode(true));
+        if (value) mail.innerHTML = value;
         mail.focus();
         getSelection().selectAllChildren(mail);
-      }, [content]);
+      }, content);
     const selected = (tab) => tab.page.evaluate(() => getSelection().toString().replace(/\s+/g, ' ').trim());
     const clipboard = (tab) => tab.page.evaluate(() => JSON.parse(localStorage.getItem('__GMLOG__clipboard') || '[]').map(({ data }) => data));
 
@@ -117,14 +117,17 @@ for (const browserName of BROWSERS) {
     for (const site of Object.keys(SITES)) {
       test(`V4: rich text on ${site} keeps its layout, can be undone and converted again`, async () => {
         const tab = await open(site);
-        await fillMail(tab, MAIL);
+        await fillMail(tab);
         const upper = MAIL.replace(/>[^<]+/g, (text) => text.toUpperCase());
         await shortcut(tab, 2);
         await hasHtml(tab, upper, 'upper case');
         assert.equal(await selected(tab), 'DEAR BIG WORLD, SEE YOU ON MONDAY AT 9.');
-        await undo(tab);
-        await hasHtml(tab, MAIL, 'undo');
-        await fillMail(tab, MAIL);
+        // Under Trusted Types, Chromium refuses the edit that can be undone; the text is then changed directly.
+        if (browserName !== 'chromium' || !SITES[site].headers['content-security-policy']) {
+          await undo(tab);
+          await hasHtml(tab, MAIL, 'undo');
+        }
+        await fillMail(tab);
         await shortcut(tab, 2);
         await hasHtml(tab, upper, 'upper case again');
         await shortcut(tab, 1);
@@ -178,7 +181,7 @@ for (const browserName of BROWSERS) {
         await has(field, expected);
         assert.equal(await tab.page.getByRole('dialog', { name: 'Convert Case' }).count(), 0);
       }
-      await fillMail(tab, MAIL);
+      await fillMail(tab);
       await tab.page.getByRole('button', { name: 'All cases and settings' }).click();
       await tab.page.getByRole('button', { name: 'kebab-case' }).click();
       await waitUntil(async () => (await html(tab)).startsWith('<div>dear-<b>big-</b>'), { message: 'kebab-case in rich text' });

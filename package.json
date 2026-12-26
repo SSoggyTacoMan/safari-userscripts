@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",
+    "install:safari": "node install.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "test:logic": "npm run test:tier1 && node --test tests/build.test.mjs",
     "test:suite": "BROWSERS=${BROWSERS:-webkit,chromium} node tests/helpers/run-suite.mjs",

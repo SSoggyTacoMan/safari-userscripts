@@ -582,6 +582,7 @@
 
   const observer = new MutationObserver(scheduleUpdate);
 
+  console.info(`[Live List Total] v${GM.info?.script?.version} loaded`);
   const controls = createSettingsUI();
 
   // Wait for saved settings before the banner is ever shown (no flash of the wrong theme)

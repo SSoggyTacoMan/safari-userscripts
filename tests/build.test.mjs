@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { describe, test } from 'node:test';
-import { bundle, checkGrants, distPath, parseMeta, SLUGS, validateMeta } from '../build.mjs';
+import { bundle, checkGrants, distPath, parseMeta, SINGLE_FILES, SLUGS, validateMeta } from '../build.mjs';
 
 const HEADER = `// ==UserScript==
 // @name         Demo
@@ -65,8 +65,12 @@ describe('build metadata checks', () => {
     assert.deepEqual(checkGrants(meta, 'GM.setValue("a", 1)'), ['GM.setValue is used without @grant', '@grant GM.getValue is never used']);
   });
 
-  test('only the frontier scripts can be built', async () => {
-    await assert.rejects(bundle('uitval'), /unknown script "uitval"/);
+  test('an unknown script is refused', async () => {
+    await assert.rejects(bundle('uitvl'), /unknown script "uitvl"/);
+  });
+
+  test('the hand-written scripts are copied to dist unchanged', async () => {
+    for (const slug of SINGLE_FILES) assert.ok((await bundle(slug)) === (await readFile(distPath(slug), 'utf8')), `run: npm run build -- ${slug}`);
   });
 });
 
