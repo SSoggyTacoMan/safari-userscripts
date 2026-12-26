@@ -10,6 +10,7 @@ import { launchWithExtension } from './helpers/extension.mjs';
 const FILE = 'glazenbol.user.js';
 const SEARCH = 'https://www.bol.com/nl/nl/s/?searchtext=usb+c+kabel';
 const PRODUCT = 'https://www.bol.com/nl/nl/p/kabel-van-adriapoint/9300000000004/';
+const HOME = 'https://www.bol.com/nl/nl/';
 const SNAPSHOT = path.join(ROOT, 'tests', '.artifacts', 'bol-search.html');
 
 const bol = {
@@ -233,6 +234,29 @@ for (const browserName of BROWSERS) {
       assert.deepEqual(visible, ['block', 'block', 'block', 'list-item']);
     });
 
+    test('in-page navigation from the homepage to a search and a product', async () => {
+      const { page, errors } = await open(HOME, { store: { 'glazenbol.glazenBolBlockedSellers': ['AdriaPoint'] } });
+      const visit = (url) =>
+        page.evaluate(async (target) => {
+          const next = new DOMParser().parseFromString(await (await fetch(target)).text(), 'text/html');
+          history.pushState({}, '', target);
+          document.querySelector('main').replaceWith(next.querySelector('main'));
+        }, url);
+      await waitUntil(async () => (await hiddenCards(page)).length === 3, { message: 'homepage filtered' });
+      await page.waitForTimeout(500);
+      assert.deepEqual(await hiddenCards(page), ['9300000000002', '9300000000003', 'ad-block']);
+      assert.equal(await page.locator('.bf-block-btn').count(), 0, 'like the extension, no blocking by seller or brand on the homepage');
+
+      await visit(SEARCH);
+      await waitUntil(async () => (await page.locator('.bf-block-btn').count()) > 0, { message: 'block buttons on the search page' });
+      await waitUntil(async () => (await hiddenCards(page)).includes('9300000000004'), { message: 'blocked seller hidden' });
+
+      await visit(PRODUCT);
+      await waitUntil(() => page.evaluate(() => document.getElementById('related-1').style.display === 'none'), { message: 'related merkloos hidden' });
+      assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('pdp')).display), 'block');
+      assert.deepEqual(errors, []);
+    });
+
     test('empty page toast explains why nothing is left', async () => {
       const { page } = await open(SEARCH, { store: { 'glazenbol.glazenBolBlockedSellers': ['AdriaPoint', 'gsmpunt'], 'glazenbol.glazenBolBlockedBrands': ['Samsung', 'Apple', 'Philips'] } });
       const toast = page.locator('#bol-filter-bubble-notification');
@@ -243,9 +267,14 @@ for (const browserName of BROWSERS) {
 }
 
 describe('GlazenBol compared with the original extension (chromium)', { skip: process.env.SKIP_DIFFERENTIAL === '1' }, () => {
+  const fixture = (name) => () => readFile(path.join(ROOT, 'tests', 'fixtures', 'glazenbol', name), 'utf8');
+  const blocked = { glazenBolBlockedSellers: ['AdriaPoint'], glazenBolBlockedBrands: ['Samsung'] };
   const pages = [
-    { name: 'search fixture', url: SEARCH, html: () => readFile(path.join(ROOT, 'tests', 'fixtures', 'glazenbol', 'search.html'), 'utf8') },
-    { name: 'product fixture', url: PRODUCT, html: () => readFile(path.join(ROOT, 'tests', 'fixtures', 'glazenbol', 'product.html'), 'utf8') },
+    { name: 'search fixture', url: SEARCH, html: fixture('search.html') },
+    { name: 'product fixture', url: PRODUCT, html: fixture('product.html') },
+    { name: 'search page, blocked seller and brand', url: SEARCH, html: fixture('search.html'), settings: blocked },
+    { name: 'category page, blocked seller and brand', url: 'https://www.bol.com/nl/nl/l/kabels/18200/', html: fixture('search.html'), settings: blocked },
+    { name: 'homepage, blocked seller and brand', url: HOME, html: fixture('search.html'), settings: blocked },
     { name: 'live search page snapshot', url: SEARCH, html: () => readFile(SNAPSHOT, 'utf8'), skip: !existsSync(SNAPSHOT) }
   ];
   let original;
@@ -268,9 +297,14 @@ describe('GlazenBol compared with the original extension (chromium)', { skip: pr
     return describeFilters(page);
   };
 
-  for (const { name, url, html, skip } of pages) {
+  for (const { name, url, html, settings = {}, skip } of pages) {
     test(name, { skip }, async () => {
       const body = await html();
+      const worker = original.context.serviceWorkers()[0] || (await original.context.waitForEvent('serviceworker'));
+      await worker.evaluate(async (values) => {
+        await chrome.storage.sync.clear();
+        await chrome.storage.sync.set(values);
+      }, settings);
       const reference = await original.context.newPage();
       await reference.route(/^https?:/, (route) =>
         route.request().isNavigationRequest() ? route.fulfill({ contentType: 'text/html', body }) : route.abort()
@@ -279,7 +313,11 @@ describe('GlazenBol compared with the original extension (chromium)', { skip: pr
       const expected = await settle(reference);
       await reference.close();
 
-      const tab = await env.open(url, { scripts: [script], hosts: { 'www.bol.com': () => ({ contentType: 'text/html', body }) } });
+      const tab = await env.open(url, {
+        scripts: [script],
+        hosts: { 'www.bol.com': () => ({ contentType: 'text/html', body }) },
+        beforeLoad: (page) => seedGmStore(page, FILE, Object.fromEntries(Object.entries(settings).map(([key, value]) => [`glazenbol.${key}`, value])))
+      });
       const actual = await settle(tab.page);
       await env.release(tab);
 
