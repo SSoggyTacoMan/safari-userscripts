@@ -41,6 +41,9 @@ Lost:
 - With 50 or 100 results per page, the first server-rendered page can still show 30 if the site's scripts ran before the
   script did. Userscripts injects asynchronously.
 
+The search alerts call `api.cleanplaats.com` with plain `fetch`; its preflight accepted `https://www.marktplaats.nl` on
+2026-12-26.
+
 ## Checked
 
 `tests/cleanplaats.test.mjs`:

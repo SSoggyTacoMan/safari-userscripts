@@ -3270,8 +3270,8 @@ ${artContent}
       async (messages) => {
         setStatus("Uploading...");
         const url = await uploadChat(messages);
-        await copyText(url);
-        setStatus("Link copied. Opening it in a new tab...");
+        const copied = await copyText(url).then(() => true, () => false);
+        setStatus(copied ? "Link copied. Opening it in a new tab..." : `Could not copy. Your link: ${url}`);
         await GM.openInTab(url);
       },
       { primary: true }

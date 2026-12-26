@@ -28,6 +28,7 @@
         .map((key) => key.slice(STORE.length));
     },
     setClipboard: async (data, type) => {
+      if (localStorage.getItem('__GM_CLIPBOARD_FAILS__')) throw new Error('clipboard unavailable');
       log('clipboard', { data, type });
       return true;
     },

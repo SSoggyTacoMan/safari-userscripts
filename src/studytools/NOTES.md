@@ -52,6 +52,9 @@ The same requests as the extension: Magister and `calendar.magister.net`; announ
 the author's `raw.githubusercontent.com` repository; images of a theme preset if you pick one; a few easter-egg images and a
 sound from other hosts. Nothing is sent to anyone else and there is no telemetry.
 
+`calendar.magister.net` (electives) is another origin. Its preflight accepted a school origin with the `Authorization` and
+`X-Request-Source` headers on 2026-12-26 (tried without signing in), so plain `fetch` should work there.
+
 ## Parity
 
 Works: themes, colours, wallpapers, decorations, custom CSS, Start page with schedule and widgets, grade overview, calculator,

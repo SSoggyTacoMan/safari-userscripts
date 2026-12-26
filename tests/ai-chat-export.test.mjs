@@ -188,6 +188,11 @@ for (const browserName of BROWSERS) {
       assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('__GMLOG__openInTab'))), [{ url: 'https://ai.ssoggy.com/c/abc123', background: false }]);
 
       const dialog = page.getByRole('dialog', { name: 'AI-Chat-Export' });
+      await page.evaluate(() => localStorage.setItem('__GM_CLIPBOARD_FAILS__', '1'));
+      await dialog.getByRole('button', { name: 'Share Online' }).click();
+      await dialog.getByText('Could not copy. Your link: https://ai.ssoggy.com/c/abc123').waitFor();
+      await waitUntil(() => page.evaluate(() => JSON.parse(localStorage.getItem('__GMLOG__openInTab')).length === 2), { message: 'link still opened' });
+      await page.evaluate(() => localStorage.removeItem('__GM_CLIPBOARD_FAILS__'));
       for (const [reply, expected] of [
         [{ status: 0 }, /Could not reach ai\.ssoggy\.com/],
         [{ status: 500, responseText: 'something went wrong!' }, /Server error: 500 - something went wrong!/],
