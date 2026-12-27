@@ -11,13 +11,13 @@ Ports of Firefox extensions to [Userscripts for Safari](https://github.com/quoid
 | `GlazenBol` | GlazenBol 0.1.4 | built, waiting for a live Safari check |
 | `AI-Chat-Export` | AI-Chat-Export 1.0.0 | built, waiting for a live Safari check |
 | `Cleanplaats` | Cleanplaats 3.0.4 | built, waiting for a live Safari check |
-| `StudyTools` | Study Tools 3.16.3 | built on a mock Magister, **not yet tried on the real one** |
+| `StudyTools` | Study Tools 3.16.3 | works on Magister's real pages with a made-up pupil, **not yet tried with a real account** |
 
 ## Install
 
 1. `npm install && npm run build` (or `npm run build -- glazenbol` for one script). Output: `dist/<slug>.user.js`.
-2. Copy the file into the Userscripts folder:
-   `cp dist/glazenbol.user.js ~/Library/Containers/com.userscripts.macos.Userscripts-Extension/Data/Documents/scripts/`
+2. `npm run install:safari -- glazenbol` copies it into the Userscripts folder. Without a name it updates the scripts that are
+   already there, with `-- --dry-run` it only says what would change.
    Pointing the app's save location at `dist/` also works, but scripts that are only in the current folder then disappear.
 3. **Open the Userscripts popup once.** Safari keeps using the old code until you do.
 4. Toggle the script on, allow Userscripts on the site, reload the page.
@@ -31,11 +31,13 @@ Settings are stored under the script's **file name**. Renaming `glazenbol.user.j
 
 - `src/<slug>/original/` is the unpacked XPI. Read-only reference.
 - `src/<slug>/src/` is the port, `src/<slug>/meta.txt` its metadata block, `src/<slug>/NOTES.md` what changed and why.
-- `shared/` holds the modules the four bundled ports use. `build.mjs` only ever writes those four files in `dist/`.
+- `shared/` holds the modules the four bundled ports use. The other four are one file each, which the build copies to `dist/`.
 - `tests/` runs the built scripts in WebKit and compares them with the original extensions in Chromium: `npm test`
   (`BROWSERS=webkit,chromium npm test` runs everything in both, `SKIP_DIFFERENTIAL=1` leaves the comparison out).
   `npm run test:suite -- tier1 glazenbol` runs a part of it, `npm run test:tier1` only the quick Tier 1 logic.
 - GitHub Actions (`.github/workflows/tests.yml`) runs everything in both browsers for each pull request.
+- `npm run test:live` runs Live List Total and uitval on the pages the sites serve today, with made-up answers from their servers.
+  `MAGISTER_HOST=<school>.magister.net npm run test:live` adds StudyTools. A failure usually means that a site has changed.
 - What still needs a real Safari: `tests/manual-checklists.md`, and `ACCEPTANCE-TIER1.md` for Tier 1.
 
 ## Facts about Userscripts 4.8.6 that shaped the ports
@@ -44,12 +46,16 @@ Read from the extension's own content script and background page:
 
 - Injection is asynchronous, also for `@run-at document-start`. Page scripts can run first.
 - Any `@grant` moves an `auto` script to the content world. It shares the DOM with the page, not its JavaScript objects.
+  Without grants it runs in the page itself, or in the content world when the page's security policy forbids that.
+- Scripts are chosen once, when a page loads. If a site then changes its own address, a script that only matches the new address
+  never starts. So match the whole site and look at the address in the script.
 - `GM.addStyle` inserts CSS with `cssOrigin: "user"`. Every rule without `!important` then loses to the page's own CSS, and
   the CSS cannot be removed. The ports use `shared/styles.js` (constructed stylesheets), which also works under a strict CSP
   and does not touch the DOM that React hydrates.
 - `GM.xmlHttpRequest` stringifies missing options, so an omitted `method` is sent as `undefined`. `gmFetch` in `shared/gm.js`
   passes all of them.
 - Patching `history.pushState` in the content world never sees the page's calls. `onUrlChange` uses the Navigation API.
+- `GM.setClipboard` answers `false` when copying failed, it does not throw.
 - GM storage has no change events. `shared/storage-area.js` imitates `chrome.storage`: it notifies this tab, tells other tabs of
   the same origin through a `BroadcastChannel`, and re-reads when a tab becomes visible.
 
@@ -115,8 +121,8 @@ brands, set a default sort order and turn on dark mode.
 | Kept | All filters, block lists, "Alles behalve…", counts, panel and bubble, welcome overlay, empty-page toast, dark mode |
 | Lost | Syncing settings between devices |
 | Added | Filters pause in hidden tabs |
+| Fixed | Open tabs share their switches and block lists; in the extension the last tab to save wiped what you blocked in another |
 
-Known issue, same as the extension: each open tab saves its own copy of the block lists, so the last tab to save wins.
 Source: <https://github.com/Aron220/GlazenBol>. Details: `src/glazenbol/NOTES.md`.
 
 
@@ -130,6 +136,7 @@ Export button to Markdown, text, JSON, HTML or DOCX, copies Markdown, or uploads
 | Kept | All nine parsers, same message/JSON shape, thinking blocks, all five download formats plus copy, share upload and link |
 | Lost | Toolbar popup (replaced by the floating Export button and dialog) |
 | Added | Drag-to-move button position, `qwenlm.ai` host, escaping fixes for HTML/DOCX/math, quoted-excerpt detection |
+| Fixed | Artifacts on claude.ai since its redesign of August 2026 |
 
 The share upload needs Userscripts to allow requests to `ai.ssoggy.com`. Source: <https://github.com/SSoggyTacoMan/AI-Chat-Export>
 (GPL-3.0, Turndown MIT). Details: `src/ai-chat-export/NOTES.md`.
@@ -157,6 +164,7 @@ Settings open from "Study Tools" in Magister's left bar (on the login page: the 
 | Kept | Themes and `.sttheme` files, Start page, grades, study guides, books, shortcuts, hotkeys, login autofill |
 | Lost | Toolbar popup and its theme previews, settings sync, the study-tools.nl theme store (that site is gone) |
 | Changed | The sign-in token is read in the page and kept in memory only; every part can be switched off in the settings |
+| Broken | Renaming books, also in the extension: Magister replaced its "Leermiddelen" page |
 
 To bring your settings from Firefox: in the extension's popup, Over → "Voorkeuren kopiëren/plakken", copy the text, save it as a
 `.json` file and open that with "Importeren" in the settings.

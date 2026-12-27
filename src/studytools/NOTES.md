@@ -44,6 +44,7 @@ absence and learning material pages, so `style.js` applies it together with the 
 | `grades/grades.js` | The introduction no longer throws when you leave the page within 200 ms. |
 | `login.js` | The footer link no longer reloads the page before its dialog can be read. |
 | `books.js`, `main.js`, `studyguide.js`, `style.js` | `popstate()` renamed per file, since they now share one scope. |
+| `books.js` | Stops when the page has no list of books, instead of failing. |
 | `theme-store.js` | Dropped. |
 
 ### Parts and their switches
@@ -83,7 +84,10 @@ elements of `style.js` and the page hook are not blocked.
 ## Parity
 
 Works: themes, colours, wallpapers, decorations, custom CSS, Start page with schedule and widgets, grade overview, calculator,
-statistics and backup, study guides, book renaming, menu shortcuts and hotkeys, login autofill and Microsoft account picking.
+statistics and backup, study guides, menu shortcuts and hotkeys, login autofill and Microsoft account picking.
+
+Does nothing any more, in the extension either: renaming books. Magister's "Leermiddelen" page is a new web component
+(`lm-learning-materials-root`), and the script looks for the table that was there before.
 
 Lost: the toolbar popup (now "Study Tools" in Magister's left bar) with its theme preview pictures and list of saved themes,
 settings sync through the browser account, and Polish and Russian (the popup never offered them).
@@ -109,5 +113,10 @@ The study-tools.nl theme store is not ported because it is gone: the domain no l
 Idle measurement on the mock (Chromium): 0.0 % script time on the Start page, grades and other pages. The Start page left alone for
 10 minutes on 2026-12-26: memory flat at 6 MB (0.6 MB without the script), 0.08 % script time. The script compiles in 8 ms (WebKit).
 
-**Not checked: the real Magister.** The mock follows the API shapes the code reads, not real responses. Try it read-only in a
-separate Safari profile first and keep the Firefox extension until then; see `tests/manual-checklists.md`.
+On 2026-12-26 also on Magister's real front end 6.4.51: the public files of one school, with a made-up pupil. The test answered every
+call to the server, so nothing reached the school. Twelve pages were opened in WebKit, and in Chromium next to the original
+extension: same menu, texts and elements on all twelve, except for the "Study Tools" button the port adds. Logbooks and messages
+open in their frames. `MAGISTER_HOST=<school>.magister.net npm run test:live` repeats the main part of this.
+
+**Not checked: a real account.** The answers follow the shapes the code reads, not real responses. Try it read-only in a separate
+Safari profile first and keep the Firefox extension until then; see `tests/manual-checklists.md`.

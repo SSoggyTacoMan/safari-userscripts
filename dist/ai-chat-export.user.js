@@ -2799,7 +2799,7 @@ ${artContent}
         let content = "";
         let attachments = [];
         if (isUser) {
-          const fileItems = message.querySelectorAll('[class*="file-message-document"]');
+          const fileItems = message.querySelectorAll('[class*="__file-message-document___"]');
           fileItems.forEach((item) => {
             const fileNameEl = item.querySelector(".fileitem-file-name-text");
             const fileExtEl = item.querySelector(".fileitem-file-name-ext");
