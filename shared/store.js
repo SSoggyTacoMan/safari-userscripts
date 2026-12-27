@@ -7,6 +7,7 @@ export function createStore(prefix, defaults) {
   const area = createStorageArea(prefix, 'settings');
   const subscribers = new Set();
   let overrides = {};
+  let lastSave = Promise.resolve();
 
   const get = (key) => (key === undefined ? { ...defaults, ...overrides } : (overrides[key] ?? defaults[key]));
 
@@ -18,6 +19,9 @@ export function createStore(prefix, defaults) {
         Object.entries(next).filter(([key, value]) => value !== undefined && value !== null && !equal(defaults[key], value))
       )
     });
+
+  // Saving reads the stored settings first. Two at once would both start from the old ones, and the last would undo the first.
+  const afterLastSave = (job) => (lastSave = lastSave.then(job, job));
 
   area.onChanged.addListener((changes) => {
     if (!changes[KEY]) return;
@@ -32,8 +36,8 @@ export function createStore(prefix, defaults) {
       overrides = await readOverrides();
       return get();
     },
-    set: async (patch) => save({ ...(await readOverrides()), ...patch }),
-    reset: () => save({}),
+    set: (patch) => afterLastSave(async () => save({ ...(await readOverrides()), ...patch })),
+    reset: () => afterLastSave(() => save({})),
     subscribe: (subscriber) => {
       subscribers.add(subscriber);
       return () => subscribers.delete(subscriber);

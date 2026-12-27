@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { after, afterEach, before, describe, test } from 'node:test';
 import { ROOT } from '../build.mjs';
-import { BROWSERS, createEnvironment, evalInContent, gmStore, loadDist, waitForValue, waitUntil } from './helpers/browser.mjs';
+import { BROWSERS, createEnvironment, evalInContent, gmStore, loadDist, seedGmStore, waitForValue, waitUntil } from './helpers/browser.mjs';
 
 const FILE = 'convert-case.user.js';
 const SHORTCUTS = {
@@ -185,6 +185,20 @@ for (const browserName of BROWSERS) {
       await tab.page.getByRole('button', { name: 'All cases and settings' }).click();
       await tab.page.getByRole('button', { name: 'kebab-case' }).click();
       await waitUntil(async () => (await html(tab)).startsWith('<div>dear-<b>big-</b>'), { message: 'kebab-case in rich text' });
+    });
+
+    test('changing a setting keeps what another tab saved after this page was loaded', async () => {
+      const { page } = await open();
+      await waitUntil(async () => (await gmStore(page, FILE))['cc.settings'], { message: 'defaults saved' });
+      const saved = (await gmStore(page, FILE))['cc.settings'];
+      await seedGmStore(page, FILE, { 'cc.settings': { ...saved, offSites: ['example.org'] } });
+      await page.keyboard.press('Alt+Shift+Comma');
+      const menu = page.getByRole('dialog', { name: 'Convert Case' });
+      await menu.getByLabel('Keep names').uncheck();
+      await menu.getByLabel('Off on en.wikipedia.org').check();
+      await waitUntil(async () => (await gmStore(page, FILE))['cc.settings'].offSites.length === 2, { message: 'both sites' });
+      const { offSites, properNouns } = (await gmStore(page, FILE))['cc.settings'];
+      assert.deepEqual([offSites, properNouns], [['example.org', 'en.wikipedia.org'], false]);
     });
 
     test('settings can be changed from the menu, are kept, and apply per site', async () => {

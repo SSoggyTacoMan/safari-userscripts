@@ -1010,7 +1010,7 @@
 	CC.__ccUserscriptStarted = true;
 
 	const STYLE_ID = 'cc-userscript-styles';
-	const STYLES = '/* Header: tokens + cache timer */\n.cc-header {\n\tmargin-top: 2px;\n\tcolor: var(--cds-text-muted, inherit);\n\tuser-select: none;\n}\n\n.cc-header--titleRow {\n\tflex: 0 1 auto;\n\tmin-width: 0;\n\tmargin: 0 4px;\n\toverflow: hidden;\n}\n\n[data-testid="chat-title-split"]:has(+ .cc-header--titleRow) {\n\tflex-shrink: 1000;\n}\n\n@media (max-width: 640px) {\n\t.cc-header--titleRow .cc-bar--mini {\n\t\tdisplay: none;\n\t}\n}\n\n.cc-headerItem {\n\twhite-space: nowrap;\n}\n\n/* Usage row: session + weekly */\n.cc-usageRow {\n\tposition: relative;\n\tz-index: 50;\n\tcolor: var(--cds-text-muted, inherit);\n\tcursor: pointer;\n\tuser-select: none;\n\ttransition: opacity 150ms ease;\n}\n\n.cc-usageRow--composer {\n\tbox-sizing: border-box;\n\tflex-wrap: wrap;\n\trow-gap: 2px;\n\tpadding: 6px 12px 2px;\n}\n\n.cc-usageRow--composer .cc-usageGroup {\n\tflex: 1 1 210px;\n}\n\n.cc-usageRow--dim {\n\topacity: 0.6;\n}\n\n.cc-usageGroup {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n\tflex: 1;\n\tmin-width: 0;\n}\n\n.cc-usageGroup--single {\n\twidth: 100%;\n}\n\n.cc-usageGroup--weekly {\n\tjustify-content: flex-end;\n}\n\n.cc-usageText {\n\twhite-space: nowrap;\n}\n\n/* Bars (mini + usage) */\n.cc-bar {\n\t--cc-radius: 3px;\n\t--cc-stroke: transparent;\n\t--cc-fill: transparent;\n\t--cc-fill-warn: var(--cc-fill);\n\t--cc-marker: transparent;\n\n\tposition: relative;\n\tbox-sizing: border-box;\n\twidth: 100%;\n\theight: 6px;\n\tborder-radius: var(--cc-radius);\n\tborder: 1px solid var(--cc-stroke);\n\toverflow: visible;\n\tuser-select: none;\n}\n\n.cc-bar__fill {\n\twidth: 0%;\n\theight: 100%;\n\tbackground: var(--cc-fill);\n\ttransition: width 300ms ease, background-color 300ms ease;\n\tborder-top-left-radius: max(0px, calc(var(--cc-radius) - 1px));\n\tborder-bottom-left-radius: max(0px, calc(var(--cc-radius) - 1px));\n\tborder-top-right-radius: 0;\n\tborder-bottom-right-radius: 0;\n}\n\n.cc-bar__fill.cc-full {\n\tborder-top-right-radius: max(0px, calc(var(--cc-radius) - 1px));\n\tborder-bottom-right-radius: max(0px, calc(var(--cc-radius) - 1px));\n}\n\n.cc-bar__fill.cc-warn {\n\tbackground: var(--cc-fill-warn);\n}\n\n.cc-bar__marker {\n\tposition: absolute;\n\ttop: 0;\n\tbottom: 0;\n\tleft: 0%;\n\twidth: 2px;\n\tbackground: var(--cc-marker);\n\tpointer-events: none;\n}\n\n.cc-bar--mini {\n\twidth: 60px;\n\theight: 7px;\n\t--cc-radius: 2px;\n}\n\n.cc-bar--usage {\n\theight: 10px;\n\tflex: 1;\n}\n\n/* Tooltips */\n.cc-tooltip {\n\tposition: fixed;\n\tz-index: 9999;\n\tpadding: 4px 8px;\n\tborder: 1px solid rgb(255 255 255 / 0.15);\n\tborder-radius: 4px;\n\tbackground: #262624;\n\tcolor: #faf9f5;\n\tfont-size: 12px;\n\twhite-space: pre-line;\n\tuser-select: none;\n\tpointer-events: none;\n\topacity: 0;\n\ttransition: opacity 200ms ease;\n}\n\n.cc-tooltipTrigger {\n\t-webkit-touch-callout: none;\n\t-webkit-user-select: none;\n\tuser-select: none;\n\tcursor: help;\n}\n\n/* Hide optional elements completely (no layout space) */\n.cc-hidden {\n\tdisplay: none !important;\n}\n';
+	const STYLES = '/* Header: tokens + cache timer */\n.cc-header {\n\tmargin-top: 2px;\n\tcolor: var(--cds-text-muted, inherit);\n\tuser-select: none;\n}\n\n.cc-header--titleRow {\n\tflex: 0 1 auto;\n\tmin-width: 0;\n\tmargin: 0 4px;\n\toverflow: hidden;\n}\n\n[data-testid="chat-title-split"]:has(+ .cc-header--titleRow) {\n\tflex-shrink: 1000;\n\tmin-width: 72px;\n}\n\n.cc-headerItem {\n\twhite-space: nowrap;\n}\n\n@media (max-width: 640px) {\n\t.cc-header--titleRow .cc-bar--mini {\n\t\tdisplay: none;\n\t}\n\n\t.cc-header--titleRow .cc-headerItem {\n\t\twhite-space: normal;\n\t}\n}\n\n/* Usage row: session + weekly */\n.cc-usageRow {\n\tposition: relative;\n\tz-index: 50;\n\tcolor: var(--cds-text-muted, inherit);\n\tcursor: pointer;\n\tuser-select: none;\n\ttransition: opacity 150ms ease;\n}\n\n.cc-usageRow--composer {\n\tbox-sizing: border-box;\n\tflex-wrap: wrap;\n\trow-gap: 2px;\n\tpadding: 6px 12px 2px;\n}\n\n.cc-usageRow--composer .cc-usageGroup {\n\tflex: 1 1 210px;\n}\n\n.cc-usageRow--dim {\n\topacity: 0.6;\n}\n\n.cc-usageGroup {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n\tflex: 1;\n\tmin-width: 0;\n}\n\n.cc-usageGroup--single {\n\twidth: 100%;\n}\n\n.cc-usageGroup--weekly {\n\tjustify-content: flex-end;\n}\n\n.cc-usageText {\n\twhite-space: nowrap;\n}\n\n/* Bars (mini + usage) */\n.cc-bar {\n\t--cc-radius: 3px;\n\t--cc-stroke: transparent;\n\t--cc-fill: transparent;\n\t--cc-fill-warn: var(--cc-fill);\n\t--cc-marker: transparent;\n\n\tposition: relative;\n\tbox-sizing: border-box;\n\twidth: 100%;\n\theight: 6px;\n\tborder-radius: var(--cc-radius);\n\tborder: 1px solid var(--cc-stroke);\n\toverflow: visible;\n\tuser-select: none;\n}\n\n.cc-bar__fill {\n\twidth: 0%;\n\theight: 100%;\n\tbackground: var(--cc-fill);\n\ttransition: width 300ms ease, background-color 300ms ease;\n\tborder-top-left-radius: max(0px, calc(var(--cc-radius) - 1px));\n\tborder-bottom-left-radius: max(0px, calc(var(--cc-radius) - 1px));\n\tborder-top-right-radius: 0;\n\tborder-bottom-right-radius: 0;\n}\n\n.cc-bar__fill.cc-full {\n\tborder-top-right-radius: max(0px, calc(var(--cc-radius) - 1px));\n\tborder-bottom-right-radius: max(0px, calc(var(--cc-radius) - 1px));\n}\n\n.cc-bar__fill.cc-warn {\n\tbackground: var(--cc-fill-warn);\n}\n\n.cc-bar__marker {\n\tposition: absolute;\n\ttop: 0;\n\tbottom: 0;\n\tleft: 0%;\n\twidth: 2px;\n\tbackground: var(--cc-marker);\n\tpointer-events: none;\n}\n\n.cc-bar--mini {\n\twidth: 60px;\n\theight: 7px;\n\t--cc-radius: 2px;\n}\n\n.cc-bar--usage {\n\theight: 10px;\n\tflex: 1;\n}\n\n/* Tooltips */\n.cc-tooltip {\n\tposition: fixed;\n\tz-index: 9999;\n\tpadding: 4px 8px;\n\tborder: 1px solid rgb(255 255 255 / 0.15);\n\tborder-radius: 4px;\n\tbackground: #262624;\n\tcolor: #faf9f5;\n\tfont-size: 12px;\n\twhite-space: pre-line;\n\tuser-select: none;\n\tpointer-events: none;\n\topacity: 0;\n\ttransition: opacity 200ms ease;\n}\n\n.cc-tooltipTrigger {\n\t-webkit-touch-callout: none;\n\t-webkit-user-select: none;\n\tuser-select: none;\n\tcursor: help;\n}\n\n/* Hide optional elements completely (no layout space) */\n.cc-hidden {\n\tdisplay: none !important;\n}\n';
 
 	function injectStyles() {
 		if (document.getElementById(STYLE_ID)) return;
@@ -1106,6 +1106,7 @@
 	}
 
 	let currentConversationId = null;
+	let latestRefresh = 0;
 	let currentOrgId = null;
 	let waitingForOrgId = false;
 
@@ -1205,7 +1206,9 @@
 	}
 
 	async function refreshConversation() {
-		if (!currentConversationId) {
+		const conversationId = currentConversationId;
+		const refresh = ++latestRefresh;
+		if (!conversationId) {
 			ui.setConversationMetrics();
 			return;
 		}
@@ -1215,8 +1218,8 @@
 		if (!orgId) return;
 
 		try {
-			const data = await requestConversation(orgId, currentConversationId);
-			await handleConversationPayload({ orgId, conversationId: currentConversationId, data });
+			const data = await requestConversation(orgId, conversationId);
+			await handleConversationPayload({ orgId, conversationId, data, refresh });
 		} catch {
 			// ignore
 		}
@@ -1252,13 +1255,15 @@
 		if (!usageFromReply) await refreshUsage();
 	}
 
-	async function handleConversationPayload({ orgId, conversationId, data }) {
-		if (!conversationId || conversationId !== currentConversationId) return;
+	// `refresh` is only there for the script's own requests: an answer that a newer request has overtaken is dropped.
+	async function handleConversationPayload({ orgId, conversationId, data, refresh }) {
+		const overtaken = () => conversationId !== currentConversationId || (refresh && refresh !== latestRefresh);
+		if (!conversationId || overtaken()) return;
 		updateOrgIdIfNeeded(orgId);
 		if (!data) return;
 
 		const metrics = await CC.tokens.computeConversationMetrics(data);
-		if (conversationId !== currentConversationId) return;
+		if (overtaken()) return;
 		conversationLeafId = metrics.leafId;
 		ui.setConversationMetrics({ totalTokens: metrics.totalTokens, cachedUntil: metrics.cachedUntil });
 	}

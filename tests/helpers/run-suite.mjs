@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 const TESTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const suites = process.argv.slice(2);
-const files = readdirSync(TESTS).filter((file) => suites.some((suite) => file === `${suite}.test.mjs` || (file.startsWith(`${suite}-`) && file.endsWith('.test.mjs'))));
-if (!files.length) throw new Error(`no test files for: ${suites.join(', ') || '(no suite given)'}`);
+const belongsTo = (suite) => (file) => file === `${suite}.test.mjs` || (file.startsWith(`${suite}-`) && file.endsWith('.test.mjs'));
+const all = readdirSync(TESTS);
+const unknown = suites.filter((suite) => !all.some(belongsTo(suite)));
+if (!suites.length || unknown.length) throw new Error(`no test files for: ${unknown.join(', ') || '(no suite given)'}`);
+const files = all.filter((file) => suites.some((suite) => belongsTo(suite)(file)));
 const { status } = spawnSync(process.execPath, ['--test', '--test-concurrency=1', ...files.map((file) => path.join(TESTS, file))], { stdio: 'inherit' });
 process.exitCode = status ?? 1;

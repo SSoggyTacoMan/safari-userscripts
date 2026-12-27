@@ -27,6 +27,12 @@ for (const browserName of BROWSERS) {
     };
     const colors = (page) => page.$$eval('.appointmentBlock', (blocks) => blocks.map((block) => getComputedStyle(block).backgroundColor));
     const looks = (page, expected, message) => waitUntil(async () => (await colors(page)).join() === expected.join(), { message });
+    // The page draws the timetable again a moment after the click.
+    const show = async (page, button) => {
+      const old = await page.$('.appointmentBlock');
+      await page.getByRole('button', { name: button, exact: true }).click();
+      await waitUntil(() => old.evaluate((block) => !block.isConnected), { message: `new timetable after ${button}` });
+    };
     const allCancelled = [PINK, PINK, PINK];
     const real = [WHITE, WHITE, PINK];
 
@@ -34,8 +40,7 @@ for (const browserName of BROWSERS) {
       const { page } = await open();
       await looks(page, allCancelled, 'day view');
       for (const button of ['Volgende week', 'Week', 'Volgende week', 'Dag']) {
-        await page.getByRole('button', { name: button, exact: true }).click();
-        await page.waitForTimeout(60);
+        await show(page, button);
         await looks(page, allCancelled, button);
       }
       assert.equal(await page.locator('.appointmentList').getAttribute('class'), 'appointmentList');
@@ -55,7 +60,7 @@ for (const browserName of BROWSERS) {
         'appointmentItem enrolledMandatory lesson scheduleInfoAvailable',
         'appointmentItem enrolledMandatory cancelled free lesson studentConflict'
       ]);
-      await page.getByRole('button', { name: 'Volgende week' }).click();
+      await show(page, 'Volgende week');
       await page.waitForTimeout(500);
       assert.deepEqual(await colors(page), real);
       assert.deepEqual(await gmStore(page, 'uitval.user.js'), { 'uitval.enabled': false });

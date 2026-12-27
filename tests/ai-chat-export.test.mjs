@@ -108,6 +108,16 @@ for (const browserName of BROWSERS) {
       });
     }
 
+    test('works on pages that forbid turning text into HTML', async () => {
+      // Whether a browser holds scripts to that rule differs per version, so here the parser itself refuses.
+      const refuses = { file: 'refuses.user.js', meta: { ...script.meta, 'run-at': ['document-start'] }, code: "DOMParser.prototype.parseFromString = Document.prototype.write = () => { throw new TypeError('This document requires TrustedHTML assignment.'); };" };
+      for (const site of ['gemini', 'claude']) {
+        const { page, errors } = await open(site, { scripts: [refuses, script] });
+        assert.equal((await sharedMessages(page)).content.length, SITES[site].messages);
+        assert.deepEqual(errors, []);
+      }
+    });
+
     test('claude: Markdown, JSON, text and DOCX files have the content and a sane name', async () => {
       const { page } = await open('claude');
       const dialog = await openDialog(page);
@@ -155,6 +165,19 @@ for (const browserName of BROWSERS) {
       assert.equal(text.match(/sort\.py/g).length, 1);
       assert.match(text, /> \*\*Artifact: sort\.py\*\*\n```python\ndef sort\(x\):\n    return sorted\(x\)\n```/);
       assert.match(text, /\[Artifact: Unreadable - content extraction failed\]/);
+    });
+
+    test('claude: the text around an artifact is kept when only the fallback finds the reply', async () => {
+      const { page } = await open('claude');
+      await page.evaluate(() => {
+        const reply = document.querySelectorAll('.font-claude-response')[1];
+        reply.className = 'font-serif';
+        reply.innerHTML = '<p>Text before the card.</p><div class="group/artifact-block"><div>sort.py</div></div><p>Text after the card.</p>';
+      });
+      const dialog = await openDialog(page);
+      const { text } = await download(page, dialog, '.MD');
+      assert.match(text, /Text before the card\.\s+Text after the card\./);
+      assert.match(text, /Artifact: sort\.py/);
     });
 
     test('claude: the HTML file shows markup from the chat as text and drops script links', async () => {

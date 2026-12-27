@@ -118,7 +118,7 @@ async function createTab(context, origin) {
   );
 
   // Userscripts decides once per document what to run. This event also fires for pushState and hash changes.
-  page.on('framenavigated', async (frame) => {
+  const inject = async (frame) => {
     const url = frame.url();
     if (!/^https?:/.test(url) || !tab.scripts.length) return;
     const runs = tab.scripts
@@ -130,6 +130,10 @@ async function createTab(context, origin) {
     } catch (error) {
       if (!/navigat|closed|detached|destroyed/i.test(String(error))) tab.errors.push(`inject: ${error}`);
     }
+  };
+  page.on('framenavigated', (frame) => {
+    const injected = inject(frame);
+    if (frame === page.mainFrame()) tab.injected = injected;
   });
   return tab;
 }
@@ -164,6 +168,8 @@ export async function createEnvironment(browserName, { routes = {}, gmXhr } = {}
       tab.external.length = 0;
       await beforeLoad?.(tab.page);
       await tab.page.goto(target, { waitUntil: 'load' });
+      // The page can finish loading before the script has been put in.
+      await tab.injected;
       return tab;
     },
     async release(...tabs) {

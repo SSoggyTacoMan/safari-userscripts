@@ -92,9 +92,11 @@ export class ClaudeParser extends ChatParser {
     // Filter fallbacks: Only keep them if they DO NOT overlap with any strict candidate
     // If a fallback contains a strict candidate, we prefer the strict (child) for better formatting.
     // If a fallback is inside a strict candidate, we prefer the strict (parent).
+    // An artifact is only a part of the reply around it: the text of that reply is still needed.
     const validFallbacks = fallbackCandidates.filter((fallback) => {
       const overlapsWithError = strictCandidates.some(
-        (strict) => strict.contains(fallback) || fallback.contains(strict),
+        (strict) =>
+          strict.contains(fallback) || (fallback.contains(strict) && !strict.matches(ARTIFACT)),
       );
       return !overlapsWithError;
     });

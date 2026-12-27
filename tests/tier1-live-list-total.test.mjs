@@ -140,6 +140,24 @@ for (const browserName of BROWSERS) {
       await isDefault();
     });
 
+    test('L4: a setting changed while the saved ones are being read is not undone, and leaving the lists closes the panel', async () => {
+      const { page } = await open('/');
+      await page.getByText('Mijn Lijstjes').click();
+      await total(page, '€ 1248.05');
+      await gear(page).click();
+      await page.evaluate(() => localStorage.setItem('__GM_DELAY__', '300'));
+      await setHidden(page, true);
+      await setHidden(page, false);
+      await field(page, 'currency').fill('EUR');
+      await page.waitForTimeout(1000);
+      await total(page, 'EUR1248.05');
+      await page.goBack();
+      await waitUntil(async () => !(await gear(page).isVisible()), { message: 'hidden on the homepage' });
+      await page.goForward();
+      await total(page, 'EUR1248.05');
+      assert.equal(await field(page, 'position').isVisible(), false);
+    });
+
     test('L5: shows after clicking through from the homepage, and only on the lists', async () => {
       const { page } = await open('/');
       await page.waitForTimeout(500);

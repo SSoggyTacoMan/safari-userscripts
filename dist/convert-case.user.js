@@ -1188,13 +1188,20 @@ function At(e) {
     }
   }
 
-  async function saveSettings(patch) {
-    Object.assign(settings, patch);
-    try {
-      await GM.setValue(SETTINGS_KEY, { ...settings });
-    } catch (err) {
-      console.warn('[convert-case] could not save settings:', err);
-    }
+  // `change` returns the new values. It runs at once, and again on what is stored by then: another tab may have saved
+  // something since this page was loaded, and that must not be undone.
+  let lastSave = Promise.resolve();
+  function saveSettings(change) {
+    Object.assign(settings, change());
+    lastSave = lastSave.then(async () => {
+      await loadSettings();
+      Object.assign(settings, change());
+      try {
+        await GM.setValue(SETTINGS_KEY, { ...settings });
+      } catch (err) {
+        console.warn('[convert-case] could not save settings:', err);
+      }
+    });
   }
 
   // Shortcut map from the Tier 1 plan: Alt+Shift+1..9 and 0. The rest is in the menu.
@@ -1722,19 +1729,24 @@ function At(e) {
     const known = settings.language in LANGUAGES ? LANGUAGES : { ...LANGUAGES, [settings.language]: settings.language };
     language.append(...Object.entries(known).map(([value, name]) => new Option(name, value)));
     language.value = settings.language;
-    language.addEventListener('change', () => saveSettings({ language: language.value }));
+    language.addEventListener('change', () => {
+      const chosen = language.value;
+      saveSettings(() => ({ language: chosen }));
+    });
     const languageRow = document.createElement('label');
     languageRow.style.cssText = 'display: flex; align-items: center; gap: 8px; padding: 5px 8px;';
     languageRow.append('Language of the text', language);
 
     const site = location.hostname;
     element.append(
-      makeCheckbox('Show this toolbar when I select text', settings.toolbar, (toolbar) => saveSettings({ toolbar })),
-      makeCheckbox('Keep names like iPhone as they are', settings.properNouns, (properNouns) => saveSettings({ properNouns })),
+      makeCheckbox('Show this toolbar when I select text', settings.toolbar, (toolbar) => saveSettings(() => ({ toolbar }))),
+      makeCheckbox('Keep names like iPhone as they are', settings.properNouns, (properNouns) => saveSettings(() => ({ properNouns }))),
       languageRow,
       makeCheckbox(`Off on ${site}`, settings.offSites.includes(site), (off) => {
-        const others = settings.offSites.filter((other) => other !== site);
-        saveSettings({ offSites: off ? [...others, site] : others });
+        saveSettings(() => {
+          const others = settings.offSites.filter((other) => other !== site);
+          return { offSites: off ? [...others, site] : others };
+        });
       })
     );
     return element;

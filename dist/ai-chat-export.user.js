@@ -1207,7 +1207,6 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
       }
       return useActiveX;
     }
-    var HTMLParser = canParseHTMLNatively() ? root.DOMParser : createHTMLParser();
     function RootNode(input, options) {
       var root2;
       if (typeof input === "string") {
@@ -1232,7 +1231,7 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
     }
     var _htmlParser;
     function htmlParser() {
-      _htmlParser = _htmlParser || new HTMLParser();
+      _htmlParser = _htmlParser || new (canParseHTMLNatively() ? root.DOMParser : createHTMLParser())();
       return _htmlParser;
     }
     function isPreOrCode(node) {
@@ -1469,6 +1468,11 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
   var turndown_default = TurndownService;
 
   // src/ai-chat-export/src/content/utils/html-to-markdown.js
+  function contentsOf(element) {
+    const contents = document.createElement("div");
+    contents.append(...element.cloneNode(true).childNodes);
+    return contents;
+  }
   function convertToMarkdown(htmlContent, options = {}) {
     const turndownService = new turndown_default({
       headingStyle: "atx",
@@ -1541,7 +1545,7 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
         rows.forEach((row, rowIndex) => {
           const cells = Array.from(row.querySelectorAll("th, td"));
           const cellContents = cells.map((cell) => {
-            let cellMarkdown = cellTurndown.turndown(cell.innerHTML);
+            let cellMarkdown = cellTurndown.turndown(contentsOf(cell));
             return cellMarkdown.trim().replace(/\n/g, "<br>");
           });
           markdown += "| " + cellContents.join(" | ") + " |\n";
@@ -1552,9 +1556,9 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
         return markdown + "\n";
       }
     });
-    let html;
+    let source;
     if (typeof htmlContent === "string") {
-      html = htmlContent;
+      source = htmlContent;
     } else if (htmlContent instanceof HTMLElement) {
       const clone = htmlContent.cloneNode(true);
       clone.querySelectorAll(".katex-display").forEach((el) => {
@@ -1651,19 +1655,18 @@ $$${latex}$$
       noiseSelectors.forEach((selector) => {
         clone.querySelectorAll(selector).forEach((el) => el.remove());
       });
-      html = clone.innerHTML;
+      source = contentsOf(clone);
     } else {
       console.warn("Invalid input to convertToMarkdown:", htmlContent);
       return "";
     }
     try {
-      const markdown = turndownService.turndown(html);
+      const markdown = turndownService.turndown(source);
       return markdown.trim();
     } catch (error) {
       console.error("Error converting HTML to markdown:", error);
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, "text/html");
-      return doc.body.innerText || doc.body.textContent || "";
+      const contents = typeof source === "string" ? new DOMParser().parseFromString(source, "text/html").body : source;
+      return contents.textContent || "";
     }
   }
 
@@ -2691,7 +2694,7 @@ ${code}`;
       const fallbackCandidates = Array.from(document.querySelectorAll(fallbackSelectors));
       const validFallbacks = fallbackCandidates.filter((fallback) => {
         const overlapsWithError = strictCandidates.some(
-          (strict) => strict.contains(fallback) || fallback.contains(strict)
+          (strict) => strict.contains(fallback) || fallback.contains(strict) && !strict.matches(ARTIFACT)
         );
         return !overlapsWithError;
       });

@@ -14,11 +14,13 @@ const CSP = `script-src 'nonce-${NONCE}' 'strict-dynamic' 'wasm-unsafe-eval'; ob
 
 const json = (value) => ({ contentType: 'application/json', body: JSON.stringify(value) });
 
-function chat(uuid, name, texts, minutesAgo) {
-  let parent = ROOT_MESSAGE;
-  const messages = texts.map((text, index) => {
+// Adds a question and an answer, and so on, below the newest message of the chat.
+function addMessages(conversation, texts, minutesAgo = 0) {
+  const { uuid, chat_messages: messages } = conversation;
+  let parent = messages.at(-1)?.uuid ?? ROOT_MESSAGE;
+  for (const [index, text] of texts.entries()) {
     const message = {
-      uuid: `${uuid.slice(0, 23)}-${String(index + 1).padStart(12, '0')}`,
+      uuid: `${uuid.slice(0, 23)}-${String(messages.length + 1).padStart(12, '0')}`,
       parent_message_uuid: parent,
       sender: index % 2 ? 'assistant' : 'human',
       created_at: new Date(Date.now() - minutesAgo * 60000).toISOString(),
@@ -26,10 +28,13 @@ function chat(uuid, name, texts, minutesAgo) {
       attachments: []
     };
     parent = message.uuid;
-    return message;
-  });
-  return { uuid, name, current_leaf_message_uuid: parent, chat_messages: messages };
+    messages.push(message);
+  }
+  conversation.current_leaf_message_uuid = parent;
+  return conversation;
 }
+
+const chat = (uuid, name, texts, minutesAgo) => addMessages({ uuid, name, chat_messages: [] }, texts, minutesAgo);
 
 // The layout and marks follow claude.ai's own front end, build 9abbb1f586 of 2026-12-01.
 function app({ org, transport }) {
@@ -113,7 +118,8 @@ function app({ org, transport }) {
 }
 
 const STYLES = `
-  body { margin: 0; font: 14px/1.4 sans-serif; --cds-text-muted: #73726c }
+  body { margin: 0; font: 14px/1.4 Verdana, "DejaVu Sans", sans-serif; --cds-text-muted: #73726c }
+  button { font: inherit }
   main { display: flex; flex-direction: column; height: 560px }
   article { flex: 1; overflow: auto; padding: 12px }
   header { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px }
@@ -128,12 +134,7 @@ const STYLES = `
   [data-cds="ChatComposerActions"] { position: absolute; inset: auto 12px 8px; display: flex; justify-content: space-between }
   [data-cds="ChatComposerChin"] { display: flex; justify-content: space-between; padding: 4px 12px }`;
 
-function answer(conversation) {
-  const { chat_messages: next } = chat(conversation.uuid, '', ['', '', 'And another question', 'Here is another answer. '.repeat(20)], 0);
-  next[2].parent_message_uuid = conversation.chat_messages.at(-1).uuid;
-  conversation.chat_messages.push(...next.slice(2));
-  conversation.current_leaf_message_uuid = next[3].uuid;
-}
+const answer = (conversation) => addMessages(conversation, ['And another question', 'Here is another answer. '.repeat(20)]);
 
 export function createClaude({ csp = CSP, usage, transport = 'completion', cookie = true, mode = 'light' } = {}) {
   const chats = {

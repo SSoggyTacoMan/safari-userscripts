@@ -225,6 +225,19 @@ for (const browserName of BROWSERS) {
       assert.deepEqual(await gmStore(tab, 'test.user.js'), { 's.settings': {} });
     });
 
+    test('store keeps every change when several are saved at once', async () => {
+      const { page: tab } = await open('/plain');
+      await tab.evaluate(() => localStorage.setItem('__GM_DELAY__', '30'));
+      const saved = await evalInContent(tab, async () => {
+        const store = lib.createStore('q.', { on: false, size: 14, theme: 'dark' });
+        await Promise.all([store.set({ on: true }), store.set({ size: 50 }), store.set({ theme: 'light' })]);
+        const all = await lib.createStore('q.', { on: false, size: 14, theme: 'dark' }).load();
+        await Promise.all([store.set({ size: 20 }), store.reset()]);
+        return [all, store.get()];
+      });
+      assert.deepEqual(saved, [{ on: true, size: 50, theme: 'light' }, { on: false, size: 14, theme: 'dark' }]);
+    });
+
     test('gmFetch never sends "undefined" options and rejects on network failure', async () => {
       const { page: tab } = await open('/plain');
       const result = await evalInContent(tab, async () => {

@@ -1,9 +1,9 @@
 // Copies built scripts into the folder Userscripts reads from.
 //   npm run install:safari                    updates the scripts that are already there
-//   npm run install:safari -- studytools      also installs this one
+//   npm run install:safari -- studytools      installs or updates only this one
 //   npm run install:safari -- --dry-run       only says what would change
 import { existsSync } from 'node:fs';
-import { copyFile, readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { bundle, distPath, SINGLE_FILES, SLUGS } from './build.mjs';
@@ -22,10 +22,10 @@ if (unknown.length) throw new Error(`unknown script: ${unknown.join(', ')}. Choo
 if (!existsSync(TARGET)) throw new Error(`Userscripts keeps its scripts somewhere else: ${TARGET} does not exist. Set USERSCRIPTS_FOLDER.`);
 
 let copied = 0;
-for (const slug of all) {
+for (const slug of wanted.length ? wanted : all) {
   const target = path.join(TARGET, path.basename(distPath(slug)));
   const installed = existsSync(target);
-  if (!installed && !wanted.includes(slug)) {
+  if (!installed && !wanted.length) {
     console.log(`not installed  ${slug}`);
     continue;
   }
@@ -35,7 +35,7 @@ for (const slug of all) {
     console.log(`up to date     ${slug}`);
     continue;
   }
-  if (!dryRun) await copyFile(distPath(slug), target);
+  if (!dryRun) await writeFile(target, code);
   copied += 1;
   console.log(`${dryRun ? 'would copy' : installed ? 'updated' : 'installed'}`.padEnd(15) + slug);
 }

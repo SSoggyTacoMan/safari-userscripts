@@ -232,6 +232,7 @@
     controls.host.style.display = visible ? '' : 'none';
     banner.style.display = visible ? 'block' : 'none';
     if (visible) calculateSum();
+    else controls.close();
   }
 
   function scheduleUpdate() {
@@ -243,13 +244,14 @@
   // --- Storage (replaces the extension's sync storage + storage.onChanged listener) ---
 
   async function loadSettings() {
-    let stored = {};
+    const before = settings;
     try {
-      stored = await GM.getValue(STORAGE_KEY, {});
+      const stored = await GM.getValue(STORAGE_KEY, {});
+      // A setting changed while this was being read is newer than what was read.
+      if (settings === before) settings = sanitizeSettings(stored);
     } catch (err) {
-      console.warn('[Live List Total] Could not load settings, using defaults:', err);
+      console.warn('[Live List Total] Could not load settings:', err);
     }
-    settings = sanitizeSettings(stored);
   }
 
   // Merge a patch, apply + recompute immediately, then persist the whole object (writes serialized)
@@ -575,7 +577,7 @@
 
     host.style.display = 'none';
     document.body.appendChild(host);
-    return { host, refresh: () => panel.hidden || syncPanel() };
+    return { host, refresh: () => panel.hidden || syncPanel(), close: () => setOpen(false) };
   }
 
   // --- Observer + SPA navigation (ported from content.js, paused while the tab is hidden) ---

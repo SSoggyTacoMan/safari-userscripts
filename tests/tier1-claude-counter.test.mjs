@@ -57,6 +57,9 @@ for (const browserName of BROWSERS) {
       await waitUntil(async () => (await widget(page)).tokens > before.tokens, { message: 'higher count' });
       await settled(page);
       await counts(page, CHATS.long);
+      const { tokens } = await widget(page);
+      await page.locator('#send').click();
+      await waitUntil(async () => (await widget(page)).tokens > tokens, { message: 'higher count after a second reply' });
     });
 
     test('C2: the cache timer counts down from five minutes, and both usage bars show when they reset', async () => {
@@ -112,7 +115,7 @@ for (const browserName of BROWSERS) {
     });
 
     test('the widget covers nothing and nothing covers it, also in a narrow window', async () => {
-      for (const width of [1280, 390]) {
+      for (const width of [1280, 390, 320]) {
         for (const address of [`/chat/${CHATS.short}`, '/new']) {
           const { page } = await open(address);
           await page.setViewportSize({ width, height: 860 });
