@@ -17,7 +17,8 @@ For every script, after installing it as described in the README:
 - [ ] Sign in (normal or Microsoft): you land in Magister as usual, also with auto-fill off.
 - [ ] Start page: today's lessons, homework and widgets match Magister's own agenda. No endless loading.
 - [ ] Grades: every number matches Magister's own overview; calculator and statistics open.
-- [ ] Study guides and books render. Messages, absence and agenda still work as before.
+- [ ] Study guides render. Messages, absence, agenda and the book list still work as before. (Renaming books no longer works, in the
+      extension either.)
 - [ ] "Study Tools" in the left bar opens the settings; a theme change applies and survives a Safari restart.
 - [ ] Console: no errors from StudyTools; CPU near 0 % while idle.
 - [ ] Only then try anything that writes: elective enrolment (KWT), marking homework done.
@@ -41,6 +42,7 @@ If a page breaks, switch parts off in the settings to find out which one does it
 - [ ] Homepage "Voor jou" feed, a category page and a product page: junk hidden, the product itself stays.
 - [ ] Click from search to a product, back, and to page 2: filters keep working without a reload.
 - [ ] Hover a product, click "Blokkeer" next to the seller. Reload: still hidden. Unblock it in the panel.
+- [ ] Two search pages in two tabs: block a seller in one, then a brand in the other. Both stay blocked.
 - [ ] Collapse the panel, reload: still collapsed.
 - [ ] Settings → "Donkere modus voor bol.com": the page turns dark and stays dark after a reload. A short white flash on load is
       expected, Userscripts injects later than an extension does.

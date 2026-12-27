@@ -29,13 +29,14 @@ panel and bubble, welcome overlay, empty-page toast, dark mode (also live in oth
 Lost: settings do not sync between devices.
 
 Fixed on 2026-12-26: in the extension every tab keeps its own copy of the switches and block lists and saves all of it. Block
-something in tab A, then in tab B that was already open, and A's entry is gone. Here the tabs follow each other.
+something in tab A, then in tab B that was already open, and A's entry is gone. Here the tabs follow each other, and opening a
+page no longer writes the lists back.
 
 Unchanged limitation of the original: blocking by seller or brand does nothing on the homepage.
 
 ## Checked
 
-- `tests/glazenbol.test.mjs`: 15 behaviour tests in WebKit 27.2 (isolated world, stand-in GM API), including going from the
+- `tests/glazenbol.test.mjs`: 16 behaviour tests in WebKit 27.2 (isolated world, stand-in GM API), including going from the
   homepage to a search and a product without a reload.
 - The same file loads the original extension in Chromium and compares it with the port: hidden elements, block buttons, "Alles
   behalve…" rows, panel figures and sort value are equal on both fixtures, with a blocked seller and brand on a search,

@@ -218,6 +218,24 @@ for (const browserName of BROWSERS) {
       await hides(second, '9300000000004', false);
     });
 
+    test('a tab that is still loading does not undo what you block meanwhile', async () => {
+      const first = await open(SEARCH);
+      assert.deepEqual(Object.keys(await gmStore(first.page, FILE)).sort(), ['glazenbol.glazenBolUpdateSeenVersion', 'glazenbol.glazenBolWelcomeSeen'], 'opening a page saves nothing');
+      const seller = first.page.locator('.bf-block-btn[data-bf-seller-name="AdriaPoint"]').first();
+      await seller.waitFor({ state: 'attached' });
+
+      await first.page.evaluate(() => localStorage.setItem('__GM_DELAY__', '150'));
+      const second = await env.open(SEARCH, { scripts: [script], hosts: bol, keepStorage: true });
+      opened.push(second);
+      await second.page.locator('#bol-filter-root').waitFor({ state: 'attached' });
+      await second.page.waitForTimeout(800); // It has read the block lists by now and is still reading other settings.
+      await seller.evaluate((button) => button.click());
+      await second.page.locator('#bol-filter-root[data-bf-ready="true"]').waitFor({ state: 'attached' });
+      await waitUntil(async () => (await hiddenCards(second.page)).includes('9300000000004'), { message: 'hidden in the tab that was loading' });
+      await second.page.waitForTimeout(400);
+      assert.deepEqual((await gmStore(first.page, FILE))['glazenbol.glazenBolBlockedSellers'], ['AdriaPoint']);
+    });
+
     test('a page that comes back with the Back button does not wipe what was blocked in between', async () => {
       const { page } = await open(SEARCH);
       const block = (kind, name) => page.locator(`.bf-block-btn[data-bf-${kind}-name="${name}"]`).first();

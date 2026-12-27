@@ -228,6 +228,14 @@ async function init() {
     note: "Toont bol op een pagina geen Goede Keuze-labels? Dan laat dat filter alles staan."
   });
 
+  // Only what changes in this tab is saved. What was just loaded, or comes from another tab, is stored already, and saving
+  // it again could undo a newer change.
+  let saving = false;
+  // Another tab can save something while this one is still reading its settings. That waits here until the panel exists.
+  const early = [];
+  let takeOver = (changes) => early.push(changes);
+  onStorageChanged((changes, area, { remote }) => remote && takeOver(changes));
+
   const persistedToggles = (await loadStorageValue(TOGGLE_STATE_KEY)) || {};
   const persistedSortPreference = normalizeSortPreference((await loadStorageValue(SORT_PREFERENCE_KEY)) || "");
 
@@ -298,7 +306,7 @@ async function init() {
     },
     currentView: persistedPanelView,
     onViewChange: (view) => {
-      persistKey(PANEL_VIEW_KEY, view);
+      if (saving) persistKey(PANEL_VIEW_KEY, view);
     }
   });
 
@@ -327,9 +335,6 @@ async function init() {
   emptyPageMonitor.observe();
   emptyPageMonitor.scheduleCheck();
 
-  // What another tab changed is saved already. Saving it again could undo that tab's next change.
-  let fromOtherTab = false;
-
   store.subscribe((list) => {
     const activeState = {};
     list.forEach((toggle) => {
@@ -339,33 +344,34 @@ async function init() {
       }
       activeState[toggle.id] = toggle.enabled;
     });
-    if (!fromOtherTab) persistToggleState(list);
+    if (saving) persistToggleState(list);
     emptyPageMonitor.scheduleCheck();
   });
 
   blockedSellerStore.subscribe(({ sellers }) => {
-    if (!fromOtherTab) persistKey(BLOCKED_SELLERS_KEY, sellers);
+    if (saving) persistKey(BLOCKED_SELLERS_KEY, sellers);
     emptyPageMonitor.scheduleCheck();
   });
 
   blockedBrandStore.subscribe(({ brands }) => {
-    if (!fromOtherTab) persistKey(BLOCKED_BRANDS_KEY, brands);
+    if (saving) persistKey(BLOCKED_BRANDS_KEY, brands);
     emptyPageMonitor.scheduleCheck();
   });
 
-  onStorageChanged((changes, area, { remote }) => {
-    if (!remote) return;
+  takeOver = (changes) => {
     const apply = (key, use) => changes[key] && use(changes[key].newValue);
-    fromOtherTab = true;
+    saving = false;
     apply(TOGGLE_STATE_KEY, (state) => store.replace(mergeToggles(DEFAULT_TOGGLES, state)));
     apply(BLOCKED_SELLERS_KEY, blockedSellerStore.replace);
     apply(BLOCKED_BRANDS_KEY, blockedBrandStore.replace);
-    fromOtherTab = false;
     apply(DARK_MODE_KEY, (enabled) => {
       setTheme(enabled);
       panel.setDarkMode(Boolean(enabled));
     });
-  });
+    saving = true;
+  };
+  early.forEach(takeOver);
+  saving = true;
 
   scheduleSortPreference(persistedSortPreference);
 

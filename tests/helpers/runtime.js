@@ -1,6 +1,7 @@
 (function injectUserscript({ file, code, meta }) {
   const STORE = `__GM__${file}---`;
-  const tick = () => new Promise((resolve) => setTimeout(resolve, 1));
+  // Every call goes through the extension's background page, which can take a while when Safari has put it to sleep.
+  const tick = () => new Promise((resolve) => setTimeout(resolve, Number(localStorage.getItem('__GM_DELAY__')) || 1));
   const log = (name, entry) => {
     const key = `__GMLOG__${name}`;
     localStorage.setItem(key, JSON.stringify([...JSON.parse(localStorage.getItem(key) || '[]'), entry]));

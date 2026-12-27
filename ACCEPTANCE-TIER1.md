@@ -35,7 +35,8 @@ from its server. That shows the script fits the site as it is today. It is not p
 | **V4** Works on 3 sites, typing is left alone | `tier1-convert-case` V4, on simple test pages under the names of Gmail, Wikipedia and GitHub (GitHub with a strict security policy) | no |
 | **V5** No errors, quiet when idle | `tier1-convert-case` V5 | no |
 
-"Quiet when idle" means: not one change to the page in a few seconds. The tests do not measure CPU.
+"Quiet when idle" means two things: not one change to the page in a few seconds, and busy for less than 1 % of the time
+(`tier1-idle`, measured in Chromium, because WebKit does not report it).
 
 ## Left for you in Safari
 
