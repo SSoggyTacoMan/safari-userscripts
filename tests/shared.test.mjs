@@ -162,7 +162,11 @@ for (const browserName of BROWSERS) {
       const listen = () => {
         window.area = lib.createStorageArea('sync.', 'local');
         window.events = [];
-        window.area.onChanged.addListener((changes) => window.events.push(changes));
+        window.origins = [];
+        window.area.onChanged.addListener((changes, areaName, { remote }) => {
+          window.events.push(changes);
+          window.origins.push([areaName, remote]);
+        });
       };
       await evalInContent(first.page, listen);
       await evalInContent(second.page, listen);
@@ -170,6 +174,8 @@ for (const browserName of BROWSERS) {
       await evalInContent(first.page, () => window.area.set({ theme: 'dark' }));
       await waitUntil(() => evalInContent(second.page, () => window.events.length === 1), { message: 'broadcast change' });
       assert.deepEqual(await evalInContent(second.page, () => window.events), [{ theme: { newValue: 'dark' } }]);
+      assert.deepEqual(await evalInContent(second.page, () => window.origins), [['local', true]]);
+      assert.deepEqual(await evalInContent(first.page, () => window.origins), [['local', false]]);
 
       await second.page.evaluate(() => localStorage.setItem('__GM__test.user.js---sync.theme', '"light"'));
       await setHidden(second.page, true);

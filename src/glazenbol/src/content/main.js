@@ -7,7 +7,7 @@ import { createWelcomeOverlay, createUpdateOverlay } from "./ui/welcomeOverlay.j
 import { createToggleStore } from "./state/toggleState.js";
 import { createBlockedSellerStore } from "./state/blockedSellerState.js";
 import { createBlockedBrandStore } from "./state/blockedBrandState.js";
-import { storageSet, loadStorageValue } from "./utils/storage.js";
+import { storageSet, loadStorageValue, onStorageChanged } from "./utils/storage.js";
 import { TIMING } from "./utils/timing.js";
 import {
   BLOCKED_SELLERS_KEY,
@@ -327,6 +327,9 @@ async function init() {
   emptyPageMonitor.observe();
   emptyPageMonitor.scheduleCheck();
 
+  // What another tab changed is saved already. Saving it again could undo that tab's next change.
+  let fromOtherTab = false;
+
   store.subscribe((list) => {
     const activeState = {};
     list.forEach((toggle) => {
@@ -336,18 +339,32 @@ async function init() {
       }
       activeState[toggle.id] = toggle.enabled;
     });
-    persistToggleState(list);
+    if (!fromOtherTab) persistToggleState(list);
     emptyPageMonitor.scheduleCheck();
   });
 
   blockedSellerStore.subscribe(({ sellers }) => {
-    persistKey(BLOCKED_SELLERS_KEY, sellers);
+    if (!fromOtherTab) persistKey(BLOCKED_SELLERS_KEY, sellers);
     emptyPageMonitor.scheduleCheck();
   });
 
   blockedBrandStore.subscribe(({ brands }) => {
-    persistKey(BLOCKED_BRANDS_KEY, brands);
+    if (!fromOtherTab) persistKey(BLOCKED_BRANDS_KEY, brands);
     emptyPageMonitor.scheduleCheck();
+  });
+
+  onStorageChanged((changes, area, { remote }) => {
+    if (!remote) return;
+    const apply = (key, use) => changes[key] && use(changes[key].newValue);
+    fromOtherTab = true;
+    apply(TOGGLE_STATE_KEY, (state) => store.replace(mergeToggles(DEFAULT_TOGGLES, state)));
+    apply(BLOCKED_SELLERS_KEY, blockedSellerStore.replace);
+    apply(BLOCKED_BRANDS_KEY, blockedBrandStore.replace);
+    fromOtherTab = false;
+    apply(DARK_MODE_KEY, (enabled) => {
+      setTheme(enabled);
+      panel.setDarkMode(Boolean(enabled));
+    });
   });
 
   scheduleSortPreference(persistedSortPreference);

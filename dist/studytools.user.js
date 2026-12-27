@@ -2513,11 +2513,11 @@ ${code}`;
     const listeners = /* @__PURE__ */ new Set();
     const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel(`userscript:${prefix}${areaName}`) : null;
     const fullKey = (key) => `${prefix}${key}`;
-    const emit = (changes) => {
+    const emit = (changes, { remote }) => {
       if (Object.keys(changes).length === 0) return;
       for (const listener of [...listeners]) {
         try {
-          listener(changes, areaName);
+          listener(changes, areaName, { remote });
         } catch (error) {
           console.error(`[${prefix}storage] change listener failed`, error);
         }
@@ -2535,7 +2535,7 @@ ${code}`;
           values[key] = value;
         })
       );
-      emit(changes);
+      emit(changes, { remote: true });
       return values;
     };
     const getItems = async (query) => {
@@ -2569,7 +2569,7 @@ ${code}`;
         })
       );
       channel?.postMessage(entries.map(([key]) => key));
-      emit(changes);
+      emit(changes, { remote: false });
     };
     const removeItems = (keys) => write(keys.map((key) => [key, void 0]));
     const withCallback = (promise, callback) => {
