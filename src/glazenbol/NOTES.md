@@ -1,7 +1,7 @@
 # GlazenBol port notes
 
 Port of the Firefox extension GlazenBol 0.1.4 (`glazenbol@glazenbol.dev.xpi`) to one userscript, `dist/glazenbol.user.js`.
-Upstream: <https://github.com/Aron220/GlazenBol>. Neither the XPI nor the repository has a licence, so this is for personal use.
+Upstream: <https://github.com/Aron220/GlazenBol>. Neither the XPI nor the repository has a licence; the port is published with the author's permission.
 
 ## What changed
 

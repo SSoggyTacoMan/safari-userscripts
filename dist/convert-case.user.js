@@ -12,7 +12,7 @@
 // @noframes
 // ==/UserScript==
 
-// Convert Case v1 — Safari Userscripts port (personal use) of the Firefox
+// Convert Case v1 — Safari Userscripts port of the Firefox
 // extension "Convert Case: Text Case Converter" v2.6.0 (XPI id
 // {356d3987-45f1-4dd6-8fc2-4f03189e8812}).
 //

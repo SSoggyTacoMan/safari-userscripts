@@ -1,28 +1,40 @@
 # Safari userscripts
 
-Ports of Firefox extensions to [Userscripts for Safari](https://github.com/quoid/userscripts) (tested against 4.8.6, Safari 27.4).
+Eight Firefox extensions, rebuilt as userscripts for Safari on the Mac. They run in the free app
+[Userscripts](https://github.com/quoid/userscripts) (tested against 4.8.6, Safari 27.4).
 
-| Script | Port of | Status |
+These are unofficial ports. The ideas and most of the code come from the original authors, see [Credits](#credits-and-licences).
+If something breaks in a port, please report it here and not to them.
+
+| Script | What it does | Port of |
 |---|---|---|
-| `uitval` | uitval 1.1 | Tier 1, see `src/uitval/NOTES.md` |
-| `Live List Total` | Live List Total 2.3.0 | Tier 1, see `src/live-list-total/NOTES.md` |
-| `Claude Counter` | Claude Counter 0.4.2 (official userscript, repaired) | Tier 1, see `src/claude-counter/NOTES.md` |
-| `Convert Case` | Convert Case 2.6.0 | Tier 1, see `src/convert-case/NOTES.md` |
-| `GlazenBol` | GlazenBol 0.1.4 | built, waiting for a live Safari check |
-| `AI-Chat-Export` | AI-Chat-Export 1.0.0 | built, waiting for a live Safari check |
-| `Cleanplaats` | Cleanplaats 3.0.4 | built, waiting for a live Safari check |
-| `StudyTools` | Study Tools 3.16.3 | works on Magister's real pages with a made-up pupil, **not yet tried with a real account** |
+| [uitval](#uitval) | Makes your whole Zermelo timetable look cancelled | uitval 1.1 |
+| [Live List Total](#live-list-total) | Running total of a wishlist on verlanglijst.online | Live List Total 2.3.0 |
+| [Claude Counter](#claude-counter) | Token count, cache timer and usage bars on claude.ai | Claude Counter 0.4.2, the official userscript, repaired |
+| [Convert Case](#convert-case) | Changes selected text to UPPER, Title, camelCase and more | Convert Case 2.6.0 |
+| [GlazenBol](#glazenbol) | Hides ads and junk listings on bol.com | GlazenBol 0.1.4 |
+| [AI-Chat-Export](#ai-chat-export) | Saves AI chats as Markdown, JSON, HTML, DOCX or text | AI-Chat-Export 1.0.0 |
+| [Cleanplaats](#cleanplaats) | Filters ads, sellers and words on Marktplaats | Cleanplaats 3.0.4 |
+| [StudyTools](#studytools) | Themes, start page and grade tools for Magister | Study Tools 3.16.3 |
+
+**Status:** every script is tested automatically in WebKit, Safari's engine, with made-up data. The last checks in Safari itself
+are still open, and StudyTools has **not been tried with a real Magister account yet**.
 
 ## Install
 
-1. `npm install && npm run build` (or `npm run build -- glazenbol` for one script). Output: `dist/<slug>.user.js`.
-2. `npm run install:safari -- glazenbol` copies it into the Userscripts folder. Without a name it updates the scripts that are
-   already there, with `-- --dry-run` it only says what would change.
-   Pointing the app's save location at `dist/` also works, but scripts that are only in the current folder then disappear.
+1. Install [Userscripts](https://github.com/quoid/userscripts) from the App Store and turn it on in Safari → Settings → Extensions.
+2. Download the script you want from [`dist/`](dist) and put it in the Userscripts folder (its popup can open that folder).
 3. **Open the Userscripts popup once.** Safari keeps using the old code until you do.
 4. Toggle the script on, allow Userscripts on the site, reload the page.
 
-Repeat 2 to 4 after every build. Safari profiles share the script files, but Userscripts has to be enabled per profile
+To build it yourself (Node 26):
+
+- `npm install && npm run build` (or `npm run build -- glazenbol` for one script). Output: `dist/<slug>.user.js`.
+- `npm run install:safari -- glazenbol` copies it into the Userscripts folder. Without a name it updates the scripts that are
+  already there, with `-- --dry-run` it only says what would change.
+  Pointing the app's save location at `dist/` also works, but scripts that are only in the current folder then disappear.
+
+Repeat steps 2 to 4 after every update. Safari profiles share the script files, but Userscripts has to be enabled per profile
 (Settings → Profiles → *profile* → Extensions). Private windows need "Allow in Private Browsing".
 
 Settings are stored under the script's **file name**. Renaming `glazenbol.user.js` starts it with empty settings.
@@ -38,7 +50,7 @@ Settings are stored under the script's **file name**. Renaming `glazenbol.user.j
 - GitHub Actions (`.github/workflows/tests.yml`) runs everything in both browsers for each pull request.
 - `npm run test:live` runs Live List Total and uitval on the pages the sites serve today, with made-up answers from their servers.
   `MAGISTER_HOST=<school>.magister.net npm run test:live` adds StudyTools. A failure usually means that a site has changed.
-- What still needs a real Safari: `tests/manual-checklists.md`, and `ACCEPTANCE-TIER1.md` for Tier 1.
+- What still needs a real Safari: `tests/manual-checklists.md`, and `ACCEPTANCE-TIER1.md` for the first four scripts ("Tier 1").
 
 ## Facts about Userscripts 4.8.6 that shaped the ports
 
@@ -173,13 +185,27 @@ This is school software: try it read-only first, in a separate Safari profile, a
 checklist passes. Source: <https://github.com/QkeleQ10/Study-Tools> (AGPL-3.0).
 Details: `src/studytools/NOTES.md`.
 
-## Licences
+## Credits and licences
 
-| Port | Upstream licence (GitHub, 2026-12-25) |
-|---|---|
-| Claude Counter | MIT |
-| Cleanplaats | MPL-2.0, the licence text is in the XPI |
-| StudyTools | AGPL-3.0, not mentioned in the XPI |
-| AI-Chat-Export | GPL-3.0, not mentioned in the XPI |
-| GlazenBol | none found: personal use only, ask upstream before publishing |
-| uitval, Live List Total, Convert Case | no licence in the XPI: personal use only |
+Thank you to the people who made the originals. Every port keeps the licence of its original, including its built file in `dist/`.
+
+| Port | Original by | Licence |
+|---|---|---|
+| uitval | [SSoggyTacoMan](https://github.com/SSoggyTacoMan) | none |
+| Live List Total | [SSoggyTacoMan](https://github.com/SSoggyTacoMan/Verlanglijst.online-Rekenmachine) | [MIT](src/live-list-total/LICENSE) |
+| Claude Counter | [she-llac and contributors](https://github.com/she-llac/claude-counter) | [MIT](src/claude-counter/LICENSE) |
+| Convert Case | [convertcase.net](https://convertcase.net/) | none, published with the owner's permission |
+| GlazenBol | [Aron220](https://github.com/Aron220/GlazenBol) | none, published with the owner's permission |
+| AI-Chat-Export | [SSoggyTacoMan](https://github.com/SSoggyTacoMan/AI-Chat-Export) | [GPL-3.0](src/ai-chat-export/LICENSE) |
+| Cleanplaats | [Aron220](https://github.com/Aron220/Cleanplaats) | [MPL-2.0](src/cleanplaats/LICENSE) |
+| StudyTools | [Quinten Althues (QkeleQ10)](https://github.com/QkeleQ10/Study-Tools) | [AGPL-3.0](src/studytools/LICENSE) |
+
+"None" means there is no open-source licence: ask the owner before you reuse that code.
+
+Also included: [Turndown](https://github.com/mixmark-io/turndown) (MIT) in AI-Chat-Export,
+[DOMPurify](https://github.com/cure53/DOMPurify) (Apache-2.0 or MPL-2.0) in Cleanplaats,
+[gpt-tokenizer](https://github.com/niieani/gpt-tokenizer) (MIT) with Claude Counter, and the fonts
+[Gabarito](https://github.com/naipefoundry/gabarito) and [Nunito Sans](https://github.com/Fonthausen/NunitoSans) (OFL) in the
+original Convert Case.
+
+Not affiliated with bol.com, Marktplaats, Magister, Zermelo, Anthropic or any other site these scripts run on.

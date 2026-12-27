@@ -2,7 +2,7 @@
   "name": "safari-userscripts",
   "version": "0.1.0",
   "private": true,
-  "description": "Personal ports of Firefox extensions to Userscripts for Safari",
+  "description": "Ports of Firefox extensions to Userscripts for Safari",
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",
