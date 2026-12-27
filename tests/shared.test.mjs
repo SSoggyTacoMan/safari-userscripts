@@ -184,6 +184,22 @@ for (const browserName of BROWSERS) {
       assert.deepEqual(await evalInContent(second.page, () => window.events[1]), { theme: { oldValue: 'dark', newValue: 'light' } });
     });
 
+    test('storage area notices a save that arrives later than the message about it', async () => {
+      const { page } = await open('/plain');
+      await evalInContent(page, async () => {
+        const area = lib.createStorageArea('late.', 'local');
+        window.seen = [];
+        area.onChanged.addListener((changes) => window.seen.push(changes));
+        await area.get('list');
+        new BroadcastChannel('userscript:late.local').postMessage(['list']);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        localStorage.setItem('__GM__test.user.js---late.list', '["a"]');
+      });
+      await waitUntil(() => evalInContent(page, () => window.seen.length > 0), { message: 'late save' });
+      await page.waitForTimeout(1200);
+      assert.deepEqual(await evalInContent(page, () => window.seen), [{ list: { newValue: ['a'] } }]);
+    });
+
     test('store merges defaults, saves only overrides, notifies and resets', async () => {
       const { page: tab } = await open('/plain');
       const result = await evalInContent(tab, async () => {

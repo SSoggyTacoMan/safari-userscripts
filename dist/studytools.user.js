@@ -2503,6 +2503,7 @@ ${code}`;
   var propertyKeys = ["ptheme", "pagecolor", "wallpaper", "wallpaper-opacity", "sidecolor", "decoration", "decoration-size", "appbarcolor", "shape", "custom-css", "custom-css2"];
 
   // shared/storage-area.js
+  var LOOK_AGAIN_MS = [100, 1e3];
   var same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   var changeOf = (oldValue, newValue) => ({
     ...oldValue !== void 0 && { oldValue },
@@ -2582,7 +2583,10 @@ ${code}`;
     };
     const refresh = () => pull([...known.keys()]);
     channel?.addEventListener("message", ({ data }) => {
-      if (Array.isArray(data)) pull(data.filter((key) => typeof key === "string"), { announceNew: true });
+      if (!Array.isArray(data)) return;
+      const look = () => pull(data.filter((key) => typeof key === "string"), { announceNew: true });
+      look();
+      for (const delay of LOOK_AGAIN_MS) setTimeout(look, delay);
     });
     onVisible(refresh);
     return {

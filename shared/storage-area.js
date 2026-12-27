@@ -1,6 +1,9 @@
 import { gmDel, gmGet, gmList, gmSet } from './gm.js';
 import { onVisible } from './dom.js';
 
+// A save is not always readable in this tab yet when the message about it arrives, so it looks again a little later.
+const LOOK_AGAIN_MS = [100, 1000];
+
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const changeOf = (oldValue, newValue) => ({
@@ -93,7 +96,10 @@ export function createStorageArea(prefix, areaName = 'local') {
   const refresh = () => pull([...known.keys()]);
 
   channel?.addEventListener('message', ({ data }) => {
-    if (Array.isArray(data)) pull(data.filter((key) => typeof key === 'string'), { announceNew: true });
+    if (!Array.isArray(data)) return;
+    const look = () => pull(data.filter((key) => typeof key === 'string'), { announceNew: true });
+    look();
+    for (const delay of LOOK_AGAIN_MS) setTimeout(look, delay);
   });
   onVisible(refresh);
 
