@@ -20,6 +20,13 @@ import TurndownService from '../lib/turndown.js';
  * @param {Object} options - Optional configuration for the conversion
  * @returns {string} Markdown formatted text
  */
+// Pages such as Gemini can forbid turning text into HTML, so Turndown gets elements instead of their HTML.
+function contentsOf(element) {
+  const contents = document.createElement('div');
+  contents.append(...element.cloneNode(true).childNodes);
+  return contents;
+}
+
 export function convertToMarkdown(htmlContent, options = {}) {
   // Configure Turndown service
   const turndownService = new TurndownService({
@@ -119,7 +126,7 @@ export function convertToMarkdown(htmlContent, options = {}) {
 
         // Convert each cell's HTML to markdown using the isolated service
         const cellContents = cells.map((cell) => {
-          let cellMarkdown = cellTurndown.turndown(cell.innerHTML);
+          let cellMarkdown = cellTurndown.turndown(contentsOf(cell));
           // Replace any actual newlines that Turndown generated (e.g. from P tags) with <br>
           // as tables cannot have literal newlines in GFM.
           return cellMarkdown.trim().replace(/\n/g, '<br>');
@@ -139,9 +146,9 @@ export function convertToMarkdown(htmlContent, options = {}) {
   });
 
   // Convert the HTML
-  let html;
+  let source;
   if (typeof htmlContent === 'string') {
-    html = htmlContent;
+    source = htmlContent;
   } else if (htmlContent instanceof HTMLElement) {
     // Clone the element to avoid modifying the original
     const clone = htmlContent.cloneNode(true);
@@ -246,21 +253,23 @@ export function convertToMarkdown(htmlContent, options = {}) {
       clone.querySelectorAll(selector).forEach((el) => el.remove());
     });
 
-    html = clone.innerHTML;
+    source = contentsOf(clone);
   } else {
     console.warn('Invalid input to convertToMarkdown:', htmlContent);
     return '';
   }
 
   try {
-    const markdown = turndownService.turndown(html);
+    const markdown = turndownService.turndown(source);
     return markdown.trim();
   } catch (error) {
     console.error('Error converting HTML to markdown:', error);
     // Fallback to plain text
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(html, 'text/html');
-    return doc.body.innerText || doc.body.textContent || '';
+    const contents =
+      typeof source === 'string'
+        ? new DOMParser().parseFromString(source, 'text/html').body
+        : source;
+    return contents.textContent || '';
   }
 }
 

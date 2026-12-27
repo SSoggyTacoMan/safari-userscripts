@@ -543,7 +543,7 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
     localStorage.setItem(FALLBACK_PREFIX + key, JSON.stringify(value));
   }
   async function copyText(text) {
-    if (hasGM("setClipboard")) return GM.setClipboard(text, "text/plain");
+    if (hasGM("setClipboard") && await GM.setClipboard(text, "text/plain") !== false) return;
     await navigator.clipboard.writeText(text);
   }
   async function gmFetch(url, { method = "GET", headers = {}, body, timeout = 3e4 } = {}) {
@@ -1207,7 +1207,6 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
       }
       return useActiveX;
     }
-    var HTMLParser = canParseHTMLNatively() ? root.DOMParser : createHTMLParser();
     function RootNode(input, options) {
       var root2;
       if (typeof input === "string") {
@@ -1232,7 +1231,7 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
     }
     var _htmlParser;
     function htmlParser() {
-      _htmlParser = _htmlParser || new HTMLParser();
+      _htmlParser = _htmlParser || new (canParseHTMLNatively() ? root.DOMParser : createHTMLParser())();
       return _htmlParser;
     }
     function isPreOrCode(node) {
@@ -1469,6 +1468,11 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
   var turndown_default = TurndownService;
 
   // src/ai-chat-export/src/content/utils/html-to-markdown.js
+  function contentsOf(element) {
+    const contents = document.createElement("div");
+    contents.append(...element.cloneNode(true).childNodes);
+    return contents;
+  }
   function convertToMarkdown(htmlContent, options = {}) {
     const turndownService = new turndown_default({
       headingStyle: "atx",
@@ -1541,7 +1545,7 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
         rows.forEach((row, rowIndex) => {
           const cells = Array.from(row.querySelectorAll("th, td"));
           const cellContents = cells.map((cell) => {
-            let cellMarkdown = cellTurndown.turndown(cell.innerHTML);
+            let cellMarkdown = cellTurndown.turndown(contentsOf(cell));
             return cellMarkdown.trim().replace(/\n/g, "<br>");
           });
           markdown += "| " + cellContents.join(" | ") + " |\n";
@@ -1552,9 +1556,9 @@ ${thinkingHtml}<div class="content">${markdownToHTML(message)}</div>
         return markdown + "\n";
       }
     });
-    let html;
+    let source;
     if (typeof htmlContent === "string") {
-      html = htmlContent;
+      source = htmlContent;
     } else if (htmlContent instanceof HTMLElement) {
       const clone = htmlContent.cloneNode(true);
       clone.querySelectorAll(".katex-display").forEach((el) => {
@@ -1651,19 +1655,18 @@ $$${latex}$$
       noiseSelectors.forEach((selector) => {
         clone.querySelectorAll(selector).forEach((el) => el.remove());
       });
-      html = clone.innerHTML;
+      source = contentsOf(clone);
     } else {
       console.warn("Invalid input to convertToMarkdown:", htmlContent);
       return "";
     }
     try {
-      const markdown = turndownService.turndown(html);
+      const markdown = turndownService.turndown(source);
       return markdown.trim();
     } catch (error) {
       console.error("Error converting HTML to markdown:", error);
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, "text/html");
-      return doc.body.innerText || doc.body.textContent || "";
+      const contents = typeof source === "string" ? new DOMParser().parseFromString(source, "text/html").body : source;
+      return contents.textContent || "";
     }
   }
 
@@ -2648,10 +2651,11 @@ ${code}`;
   }
 
   // src/ai-chat-export/src/content/claude_react_reader.page.js
-  var claude_react_reader_page_default = "(() => {\n  // Listen for messages from the content script\n  window.addEventListener('message', (event) => {\n    // Security check: ensure message is from same origin\n    if (event.origin !== window.location.origin) return;\n\n    if (event.data?.type === 'ReqAtftInfo') {\n      const index = event.data.idx;\n      const artifacts = document.querySelectorAll('div.artifact-block-cell');\n      const artifactElement = artifacts[index];\n\n      let artifactInfo = null;\n\n      if (artifactElement) {\n        try {\n          // Try to find the React Fiber key\n          const key = Object.keys(artifactElement).find((k) => k.startsWith('__reactFiber'));\n          if (key) {\n            const fiber = artifactElement[key];\n            // Navigate React props structure to find the artifact data\n            // Path based on reference extension research:\n            // memoizedProps -> children -> flatMap(props.properties) -> find(id)\n\n            const children = fiber.memoizedProps?.children;\n            if (Array.isArray(children)) {\n              // Try to find the component with properties\n              const candidate = children\n                .flatMap((c) => {\n                  // Sometimes structure varies, try to find props.properties\n                  return c?.props?.properties ? [c.props] : [];\n                })\n                .find((p) => p.properties && p.properties.id);\n\n              if (candidate) {\n                artifactInfo = candidate.properties;\n              }\n            }\n\n            // Fallback: Dump text content if React lookup fails, but mark as raw\n            if (!artifactInfo) {\n              // artifactInfo = { fallback: true, text: artifactElement.innerText };\n            }\n          }\n        } catch (e) {\n          console.error('[AI Export] Error reading React internals:', e);\n        }\n      }\n\n      window.postMessage(\n        {\n          type: 'RspAtftInfo',\n          idx: index,\n          atftInfo: artifactInfo,\n        },\n        window.location.origin,\n      );\n    }\n  });\n})();\n";
+  var claude_react_reader_page_default = "(() => {\n  // Listen for messages from the content script\n  window.addEventListener('message', (event) => {\n    // Security check: ensure message is from same origin\n    if (event.origin !== window.location.origin) return;\n\n    if (event.data?.type === 'ReqAtftInfo') {\n      const index = event.data.idx;\n      const artifacts = document.querySelectorAll('.artifact-block-cell, [class~=\"group/artifact-block\"]');\n      const artifactElement = artifacts[index];\n\n      let artifactInfo = null;\n\n      if (artifactElement) {\n        try {\n          // Try to find the React Fiber key\n          const key = Object.keys(artifactElement).find((k) => k.startsWith('__reactFiber'));\n          if (key) {\n            const fiber = artifactElement[key];\n            // Navigate React props structure to find the artifact data\n            // Path based on reference extension research:\n            // memoizedProps -> children -> flatMap(props.properties) -> find(id)\n\n            const children = fiber.memoizedProps?.children;\n            if (Array.isArray(children)) {\n              // Try to find the component with properties\n              const candidate = children\n                .flatMap((c) => {\n                  // Sometimes structure varies, try to find props.properties\n                  return c?.props?.properties ? [c.props] : [];\n                })\n                .find((p) => p.properties && p.properties.id);\n\n              if (candidate) {\n                artifactInfo = candidate.properties;\n              }\n            }\n\n            // Since the redesign of 2026 the component around the card gets the artifact as `properties`.\n            for (let parent = fiber.return, depth = 0; !artifactInfo && parent && depth < 6; parent = parent.return, depth++) {\n              if (parent.memoizedProps?.properties?.id) artifactInfo = parent.memoizedProps.properties;\n            }\n            if (artifactInfo) {\n              const { title, content, language } = artifactInfo;\n              artifactInfo = { title, content, language };\n            }\n          }\n        } catch (e) {\n          console.error('[AI Export] Error reading React internals:', e);\n        }\n      }\n\n      window.postMessage(\n        {\n          type: 'RspAtftInfo',\n          idx: index,\n          atftInfo: artifactInfo,\n        },\n        window.location.origin,\n      );\n    }\n  });\n})();\n";
 
   // src/ai-chat-export/src/content/parsers/claude.js
   var readerInjected = false;
+  var ARTIFACT = '.artifact-block-cell, [class~="group/artifact-block"]';
   var ClaudeParser = class extends ChatParser {
     isAvailable(url) {
       return url.includes("claude.ai");
@@ -2659,7 +2663,7 @@ ${code}`;
     async parse() {
       const title = document.title || "Claude Chat";
       const messages = [];
-      if (!readerInjected && document.querySelector(".artifact-block-cell")) {
+      if (!readerInjected && document.querySelector(ARTIFACT)) {
         readerInjected = injectPage(claude_react_reader_page_default);
       }
       const getArtifactInfo = (index) => {
@@ -2683,14 +2687,14 @@ ${code}`;
         '[data-testid="user-message"]',
         ".font-claude-message",
         ".font-claude-response",
-        ".artifact-block-cell"
+        ARTIFACT
       ].join(", ");
       const fallbackSelectors = ["div.font-serif"].join(", ");
       const strictCandidates = Array.from(document.querySelectorAll(strictSelectors));
       const fallbackCandidates = Array.from(document.querySelectorAll(fallbackSelectors));
       const validFallbacks = fallbackCandidates.filter((fallback) => {
         const overlapsWithError = strictCandidates.some(
-          (strict) => strict.contains(fallback) || fallback.contains(strict)
+          (strict) => strict.contains(fallback) || fallback.contains(strict) && !strict.matches(ARTIFACT)
         );
         return !overlapsWithError;
       });
@@ -2698,7 +2702,7 @@ ${code}`;
       const allElements = combined.sort((a, b) => {
         return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
       });
-      const artifactElements = document.querySelectorAll(".artifact-block-cell");
+      const artifactElements = document.querySelectorAll(ARTIFACT);
       const artifactMap = /* @__PURE__ */ new Map();
       artifactElements.forEach((el, index) => artifactMap.set(el, index));
       for (const el of allElements) {
@@ -2712,14 +2716,14 @@ ${code}`;
         } else if (el.matches(".font-claude-message") || el.matches(".font-claude-response") || el.matches("div.font-serif")) {
           role = "Claude";
           const clone = el.cloneNode(true);
-          clone.querySelectorAll("button").forEach((btn) => btn.remove());
+          clone.querySelectorAll(`button, ${ARTIFACT}`).forEach((extra) => extra.remove());
           content = convertToMarkdown(clone);
-        } else if (el.matches(".artifact-block-cell")) {
+        } else if (el.matches(ARTIFACT)) {
           role = "Claude Artifact";
           const index = artifactMap.get(el);
           if (index !== void 0) {
             const info = await getArtifactInfo(index);
-            if (info) {
+            if (info?.content) {
               const artTitle = info.title || "Artifact";
               const artContent = info.content || "";
               const artLang = info.language || "text";
@@ -2744,7 +2748,7 @@ ${artContent}
               }
             } else {
               const header = el.querySelector(".flex.items-center.gap-2") || el.querySelector(".font-bold");
-              const fallbackTitle = header ? header.innerText.split("\n")[0] : "Unknown Artifact";
+              const fallbackTitle = info?.title || (header || el).innerText.trim().split("\n")[0] || "Unknown Artifact";
               content = `
 > [Artifact: ${fallbackTitle} - content extraction failed]
 `;
@@ -2798,7 +2802,7 @@ ${artContent}
         let content = "";
         let attachments = [];
         if (isUser) {
-          const fileItems = message.querySelectorAll(".index-module__file-message-document___OjWnc");
+          const fileItems = message.querySelectorAll('[class*="__file-message-document___"]');
           fileItems.forEach((item) => {
             const fileNameEl = item.querySelector(".fileitem-file-name-text");
             const fileExtEl = item.querySelector(".fileitem-file-name-ext");

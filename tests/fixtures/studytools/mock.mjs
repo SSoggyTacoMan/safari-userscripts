@@ -15,9 +15,12 @@ const day = (offset = 0) => {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 };
 
+// On Sundays Study Tools opens on the coming week, so the school days start a day later then.
+const schoolDay = (offset) => day(offset + (now().getDay() === 0 ? 1 : 0));
+
 const lesson = (id, offset, hour, vak, extra = {}) => ({
-  Id: id, Start: new Date(`${day(offset)}T${String(hour).padStart(2, '0')}:00`).toISOString(),
-  Einde: new Date(`${day(offset)}T${String(hour).padStart(2, '0')}:50`).toISOString(), LesuurVan: hour - 7, LesuurTotMet: hour - 7,
+  Id: id, Start: new Date(`${schoolDay(offset)}T${String(hour).padStart(2, '0')}:00`).toISOString(),
+  Einde: new Date(`${schoolDay(offset)}T${String(hour).padStart(2, '0')}:50`).toISOString(), LesuurVan: hour - 7, LesuurTotMet: hour - 7,
   Lokatie: `B${hour}`, Lokalen: [{ Naam: `B${hour}` }], Omschrijving: `${vak} - abc`, Vakken: [{ Naam: vak }], Docenten: [{ Naam: 'A. Docent', Docentcode: 'ADO' }],
   Status: 1, Type: 13, InfoType: 0, Inhoud: null, Opmerking: null, Afgerond: false, ...extra
 });

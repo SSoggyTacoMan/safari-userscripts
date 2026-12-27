@@ -132,6 +132,7 @@ ${code}`;
   }
 
   // shared/storage-area.js
+  var LOOK_AGAIN_MS = [100, 1e3];
   var same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   var changeOf = (oldValue, newValue) => ({
     ...oldValue !== void 0 && { oldValue },
@@ -142,11 +143,11 @@ ${code}`;
     const listeners = /* @__PURE__ */ new Set();
     const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel(`userscript:${prefix}${areaName}`) : null;
     const fullKey = (key) => `${prefix}${key}`;
-    const emit = (changes) => {
+    const emit = (changes, { remote }) => {
       if (Object.keys(changes).length === 0) return;
       for (const listener of [...listeners]) {
         try {
-          listener(changes, areaName);
+          listener(changes, areaName, { remote });
         } catch (error) {
           console.error(`[${prefix}storage] change listener failed`, error);
         }
@@ -164,7 +165,7 @@ ${code}`;
           values[key] = value;
         })
       );
-      emit(changes);
+      emit(changes, { remote: true });
       return values;
     };
     const getItems = async (query) => {
@@ -198,7 +199,7 @@ ${code}`;
         })
       );
       channel?.postMessage(entries.map(([key]) => key));
-      emit(changes);
+      emit(changes, { remote: false });
     };
     const removeItems = (keys) => write(keys.map((key) => [key, void 0]));
     const withCallback2 = (promise, callback) => {
@@ -211,7 +212,10 @@ ${code}`;
     };
     const refresh = () => pull([...known.keys()]);
     channel?.addEventListener("message", ({ data }) => {
-      if (Array.isArray(data)) pull(data.filter((key) => typeof key === "string"), { announceNew: true });
+      if (!Array.isArray(data)) return;
+      const look = () => pull(data.filter((key) => typeof key === "string"), { announceNew: true });
+      look();
+      for (const delay of LOOK_AGAIN_MS) setTimeout(look, delay);
     });
     onVisible(refresh);
     return {

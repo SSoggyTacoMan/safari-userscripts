@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         Live List Total
 // @namespace    local.maaren.userscripts
-// @version      0.1.0
+// @version      0.2.0
 // @description  Live total of all product prices on verlanglijst.online wishlists (port of Live List Total 2.3.0)
-// @match        *://verlanglijst.online/mijnlijstjes*
+// @match        *://verlanglijst.online/*
 // @run-at       document-idle
 // @inject-into  auto
 // @grant        GM.getValue
@@ -37,10 +37,17 @@
   const THEMES = ['dark', 'light', 'custom'];
   const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
-  // Verbatim from original/js/content.js
+  // From original/js/content.js, except that a dot or comma in front of exactly three digits separates thousands.
+  // The site prints "€ 1.234,56", which the original read as 1.234.
   function parsePrice(text) {
-    let num = text.replace(/[^\d,.-]/g, '').replace(',', '.');
+    const num = text.replace(/[^\d,.-]/g, '').replace(/[.,](?=\d{3}(?!\d))/g, '').replace(',', '.');
     return parseFloat(num) || 0;
+  }
+
+  // The script runs on the whole site: the lists are usually opened by clicking through from another page, and
+  // Userscripts only looks at the address when a page really loads.
+  function isListPage(path) {
+    return path === '/mijnlijstjes' || path.startsWith('/mijnlijstjes/');
   }
 
   // Same expression as content.js: `settings.currency + sum.toFixed(2)`
@@ -88,6 +95,7 @@
       POSITIONS,
       THEMES,
       parsePrice,
+      isListPage,
       formatTotal,
       clampInterval,
       sanitizeSettings
@@ -220,12 +228,11 @@
   }
 
   function updateBanner() {
-    if (window.location.href.includes('/mijnlijstjes')) {
-      banner.style.display = 'block';
-      calculateSum();
-    } else {
-      banner.style.display = 'none';
-    }
+    const visible = isListPage(window.location.pathname);
+    controls.host.style.display = visible ? '' : 'none';
+    banner.style.display = visible ? 'block' : 'none';
+    if (visible) calculateSum();
+    else controls.close();
   }
 
   function scheduleUpdate() {
@@ -237,13 +244,14 @@
   // --- Storage (replaces the extension's sync storage + storage.onChanged listener) ---
 
   async function loadSettings() {
-    let stored = {};
+    const before = settings;
     try {
-      stored = await GM.getValue(STORAGE_KEY, {});
+      const stored = await GM.getValue(STORAGE_KEY, {});
+      // A setting changed while this was being read is newer than what was read.
+      if (settings === before) settings = sanitizeSettings(stored);
     } catch (err) {
-      console.warn('[Live List Total] Could not load settings, using defaults:', err);
+      console.warn('[Live List Total] Could not load settings:', err);
     }
-    settings = sanitizeSettings(stored);
   }
 
   // Merge a patch, apply + recompute immediately, then persist the whole object (writes serialized)
@@ -496,12 +504,20 @@
     gear.addEventListener('keydown', e => e.stopPropagation());
     panel.addEventListener('keydown', e => {
       e.stopPropagation();
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setOpen(false);
-        gear.focus();
-      }
+      if (e.key === 'Escape') close(e);
     });
+    // Safari does not give a clicked button the focus, so Escape often arrives at the page instead of the panel.
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !panel.hidden) close(e);
+    });
+    document.addEventListener('pointerdown', e => {
+      if (!panel.hidden && !e.composedPath().includes(host)) setOpen(false);
+    });
+    function close(e) {
+      e.preventDefault();
+      setOpen(false);
+      gear.focus();
+    }
 
     // Position
     positionEl.addEventListener('change', () => {
@@ -559,14 +575,17 @@
       syncPanel();
     });
 
+    host.style.display = 'none';
     document.body.appendChild(host);
+    return { host, refresh: () => panel.hidden || syncPanel(), close: () => setOpen(false) };
   }
 
   // --- Observer + SPA navigation (ported from content.js, paused while the tab is hidden) ---
 
   const observer = new MutationObserver(scheduleUpdate);
 
-  createSettingsUI();
+  console.info(`[Live List Total] v${GM.info?.script?.version} loaded`);
+  const controls = createSettingsUI();
 
   // Wait for saved settings before the banner is ever shown (no flash of the wrong theme)
   await loadSettings();
@@ -577,13 +596,9 @@
     observer.observe(document.body, OBSERVER_OPTIONS);
   }
 
+  // content.js patched history.pushState, but calls made by the page never reach this script's own copy of it.
   window.addEventListener('popstate', updateBanner);
-  const origPush = history.pushState;
-  history.pushState = function () {
-    const result = origPush.apply(this, arguments);
-    updateBanner();
-    return result;
-  };
+  window.navigation?.addEventListener('currententrychange', updateBanner);
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -593,6 +608,12 @@
     } else {
       observer.observe(document.body, OBSERVER_OPTIONS);
       updateBanner();
+      // Settings may have changed in another tab; the extension heard about that through storage.onChanged.
+      persistChain.then(loadSettings).then(() => {
+        applySettings();
+        updateBanner();
+        controls.refresh();
+      });
     }
   });
 })();

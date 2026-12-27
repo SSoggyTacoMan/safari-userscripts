@@ -20,6 +20,7 @@ const {
   POSITIONS,
   THEMES,
   parsePrice,
+  isListPage,
   formatTotal,
   clampInterval,
   sanitizeSettings
@@ -30,7 +31,7 @@ test('metadata header matches the plan and only uses allowed GM APIs', () => {
   assert.ok(src.startsWith('// ==UserScript==\n'), 'metadata block must be first');
   for (const line of [
     '// @name         Live List Total',
-    '// @match        *://verlanglijst.online/mijnlijstjes*',
+    '// @match        *://verlanglijst.online/*',
     '// @run-at       document-idle',
     '// @inject-into  auto',
     '// @grant        GM.getValue',
@@ -70,7 +71,7 @@ test('defaults match content.js (not the popup display defaults)', () => {
   assert.deepEqual(THEMES, ['dark', 'light', 'custom']);
 });
 
-test('parsePrice is the verbatim content.js parser', () => {
+test('parsePrice reads prices the way the site prints them', () => {
   assert.equal(parsePrice('€ 1,50'), 1.5);
   assert.equal(parsePrice('€ 2,25'), 2.25);
   assert.equal(parsePrice('€ 10,00'), 10);
@@ -83,9 +84,18 @@ test('parsePrice is the verbatim content.js parser', () => {
   assert.equal(parsePrice('gratis'), 0);
   assert.equal(parsePrice(''), 0);
   assert.equal(parsePrice('-'), 0);
-  // upstream quirks kept on purpose (first comma becomes the decimal point, other dots stay)
-  assert.equal(parsePrice('€ 1.234,56'), 1.234);
-  assert.equal(parsePrice('€ 1,234.56'), 1.234);
+  // thousands: the original read these as 1.234
+  assert.equal(parsePrice('€\u00a01.234,56'), 1234.56);
+  assert.equal(parsePrice('€ 1,234.56'), 1234.56);
+  assert.equal(parsePrice('€ 12.345.678,90'), 12345678.9);
+  assert.equal(parsePrice('€ 1.000'), 1000);
+  assert.equal(parsePrice('€ 1.250,-'), 1250);
+  assert.equal(parsePrice('€ -5,00'), -5);
+});
+
+test('isListPage only accepts the list pages', () => {
+  for (const path of ['/mijnlijstjes', '/mijnlijstjes/', '/mijnlijstjes/x']) assert.equal(isListPage(path), true, path);
+  for (const path of ['/', '/catalogus', '/mijnlijstjesoverzicht', '/auth/inloggen']) assert.equal(isListPage(path), false, path);
 });
 
 test('formatTotal + sum: acceptance fixture 1,50 + 2,25 + 10,00 = 13.75 with default currency', () => {

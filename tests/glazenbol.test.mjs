@@ -179,10 +179,74 @@ for (const browserName of BROWSERS) {
       await page.locator('.bf-row', { hasText: 'Donkere modus' }).click();
       await waitUntil(async () => (await background(page)) === 'rgb(18, 18, 18)', { message: 'dark background' });
       await waitUntil(async () => (await background(other.page)) === 'rgb(18, 18, 18)', { message: 'dark background in the other tab' });
+      assert.equal(await other.page.locator('.bf-row', { hasText: 'Donkere modus' }).locator('input').isChecked(), true);
       await page.evaluate(() => (document.documentElement.className = 'from-react'));
       await waitUntil(() => page.evaluate(() => document.documentElement.className === 'from-react bf-dark-mode'), { message: 'class restored' });
       await page.reload();
       await waitUntil(async () => (await background(page)) === 'rgb(18, 18, 18)', { message: 'dark after reload' });
+    });
+
+    test('two open tabs share switches and block lists instead of overwriting each other', async () => {
+      const first = await open(SEARCH);
+      const second = await open(SEARCH, { keepStorage: true });
+      const block = (tab, kind, name) => tab.page.locator(`.bf-block-btn[data-bf-${kind}-name="${name}"]`).first().evaluate((button) => button.click());
+      const hides = (tab, card, hidden = true) => waitUntil(async () => (await hiddenCards(tab.page)).includes(card) === hidden, { message: `${card} ${hidden ? 'hidden' : 'shown'}` });
+      await first.page.locator('.bf-block-btn[data-bf-seller-name="AdriaPoint"]').first().waitFor({ state: 'attached' });
+      await second.page.locator('.bf-block-btn[data-bf-brand-name="Samsung"]').first().waitFor({ state: 'attached' });
+
+      await block(first, 'seller', 'AdriaPoint');
+      await hides(second, '9300000000004');
+      await block(second, 'brand', 'Samsung');
+      await hides(first, '9300000000007');
+      await toggle(first.page, 'Merkloos');
+      await hides(second, '9300000000003', false);
+      await toggle(second.page, 'Gesponsorde producten');
+      await hides(first, '9300000000002', false);
+
+      const store = await gmStore(first.page, FILE);
+      assert.deepEqual(store['glazenbol.glazenBolBlockedSellers'], ['AdriaPoint']);
+      assert.deepEqual(store['glazenbol.glazenBolBlockedBrands'], ['Samsung']);
+      assert.equal(store['glazenbol.glazenBolToggleState']['filter-merkloos'], false);
+      assert.equal(store['glazenbol.glazenBolToggleState']['filter-gesponsord'], false);
+      for (const { page } of [first, second]) {
+        assert.match(await row(page, 'Merkloos').textContent(), /Merkloos/);
+        assert.equal(await page.getByRole('button', { name: /^Verkopers \(1\)/ }).count(), 1);
+      }
+
+      await first.page.getByRole('button', { name: /^Verkopers \(1\)/ }).click();
+      await first.page.getByRole('button', { name: 'Deblokkeer AdriaPoint' }).click();
+      await hides(second, '9300000000004', false);
+    });
+
+    test('a tab that is still loading does not undo what you block meanwhile', async () => {
+      const first = await open(SEARCH);
+      assert.deepEqual(Object.keys(await gmStore(first.page, FILE)).sort(), ['glazenbol.glazenBolUpdateSeenVersion', 'glazenbol.glazenBolWelcomeSeen'], 'opening a page saves nothing');
+      const seller = first.page.locator('.bf-block-btn[data-bf-seller-name="AdriaPoint"]').first();
+      await seller.waitFor({ state: 'attached' });
+
+      await first.page.evaluate(() => localStorage.setItem('__GM_DELAY__', '150'));
+      const second = await env.open(SEARCH, { scripts: [script], hosts: bol, keepStorage: true });
+      opened.push(second);
+      await second.page.locator('#bol-filter-root').waitFor({ state: 'attached' });
+      await second.page.waitForTimeout(800); // It has read the block lists by now and is still reading other settings.
+      await seller.evaluate((button) => button.click());
+      await second.page.locator('#bol-filter-root[data-bf-ready="true"]').waitFor({ state: 'attached' });
+      await waitUntil(async () => (await hiddenCards(second.page)).includes('9300000000004'), { message: 'hidden in the tab that was loading' });
+      await second.page.waitForTimeout(400);
+      assert.deepEqual((await gmStore(first.page, FILE))['glazenbol.glazenBolBlockedSellers'], ['AdriaPoint']);
+    });
+
+    test('a page that comes back with the Back button does not wipe what was blocked in between', async () => {
+      const { page } = await open(SEARCH);
+      const block = (kind, name) => page.locator(`.bf-block-btn[data-bf-${kind}-name="${name}"]`).first();
+      await block('seller', 'AdriaPoint').waitFor({ state: 'attached' });
+      // Safari keeps the page asleep while you are on the next one, so it hears nothing about this save.
+      await seedGmStore(page, FILE, { 'glazenbol.glazenBolBlockedSellers': ['Ergens Anders BV'] });
+      await evalInContent(page, () => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+      await page.getByRole('button', { name: /^Verkopers \(1\)/ }).waitFor({ state: 'attached' });
+      await block('seller', 'AdriaPoint').evaluate((button) => button.click());
+      await waitUntil(async () => (await hiddenCards(page)).includes('9300000000004'), { message: 'AdriaPoint hidden' });
+      assert.deepEqual((await gmStore(page, FILE))['glazenbol.glazenBolBlockedSellers'], ['Ergens Anders BV', 'AdriaPoint']);
     });
 
     test('panel styles win from the page, collapse to the bubble and stay collapsed', async () => {

@@ -1,13 +1,16 @@
 // ==UserScript==
 // @name         Claude Counter
 // @namespace    https://github.com/she-llac/claude-counter
-// @version      0.4.2-userscript
+// @version      0.4.2-userscript.1
 // @description  Shows token count, cache timer, and usage bars on claude.ai.
 // @match        https://claude.ai/*
 // @run-at       document-start
 // @grant        none
 // @require      https://unpkg.com/gpt-tokenizer@2.9.0/dist/o200k_base.js
 // ==/UserScript==
+
+// The official Claude Counter userscript (MIT, https://github.com/she-llac/claude-counter) with local fixes for the
+// claude.ai redesign of August 2026. What changed and why: src/claude-counter/NOTES.md.
 
 (() => {
 	'use strict';
@@ -18,9 +21,11 @@
 
 	CC._ccInternal = CC._ccInternal || {};
 	CC._ccInternal.onGenerationStart = CC._ccInternal.onGenerationStart || (() => {});
+	CC._ccInternal.onReplyStreamEnd = CC._ccInternal.onReplyStreamEnd || (() => {});
 	CC._ccInternal.onConversationData = CC._ccInternal.onConversationData || (() => {});
 	CC._ccInternal.onMessageLimit = CC._ccInternal.onMessageLimit || (() => {});
 	CC._ccInternal.onUrlChange = CC._ccInternal.onUrlChange || (() => {});
+	CC._ccInternal.onBranchChange = CC._ccInternal.onBranchChange || (() => {});
 
 	const originalFetch = window.fetch ? window.fetch.bind(window) : null;
 	CC._ccInternal.originalFetch = originalFetch;
@@ -28,7 +33,10 @@
 	const originalPushState = history.pushState.bind(history);
 	const originalReplaceState = history.replaceState.bind(history);
 
+	let lastPath = location.pathname;
 	const dispatchUrlChange = () => {
+		if (location.pathname === lastPath) return;
+		lastPath = location.pathname;
 		try {
 			CC._ccInternal.onUrlChange();
 		} catch {
@@ -49,14 +57,16 @@
 	};
 
 	window.addEventListener('popstate', dispatchUrlChange);
+	window.navigation?.addEventListener('currententrychange', dispatchUrlChange);
 
 	if (originalFetch) {
 		window.fetch = async (...args) => {
 			const url = toAbsoluteUrl(args[0]);
 			const opts = args[1] || {};
-			const method = (opts.method || 'GET').toUpperCase();
+			const method = (opts.method || args[0]?.method || 'GET').toUpperCase();
 
-			if (url && method === 'POST' && (url.includes('/completion') || url.includes('/retry_completion'))) {
+			const isReply = method === 'POST' && (url.includes('/completion') || url.includes('/retry_completion'));
+			if (isReply) {
 				try {
 					CC._ccInternal.onGenerationStart();
 				} catch {
@@ -67,15 +77,17 @@
 			const response = await originalFetch(...args);
 			const contentType = response.headers.get('content-type') || '';
 			if (contentType.includes('event-stream')) {
-				handleEventStream(response);
+				const read = handleEventStream(response);
+				if (isReply) read.then(() => CC._ccInternal.onReplyStreamEnd());
 			}
 
-			if (url && url.includes('/chat_conversations/') && url.includes('tree=')) {
+			if (isWholeConversation(url)) {
 				const meta = getConversationMeta(url);
 				if (meta) {
 					handleConversationResponse(meta, response);
 				}
 			}
+			if (method === 'PUT' && url.endsWith('/current_leaf_message_uuid')) CC._ccInternal.onBranchChange();
 
 			return response;
 		};
@@ -89,6 +101,11 @@
 		if (input instanceof URL) return input.href;
 		if (input instanceof Request) return input.url;
 		return '';
+	}
+
+	// After a reply the page reads back only the last few messages (bodies=window), which would make the count drop.
+	function isWholeConversation(url) {
+		return url.includes('/chat_conversations/') && url.includes('tree=') && url.includes('rendering_mode=messages') && !url.includes('bodies=');
 	}
 
 	function getConversationMeta(url) {
@@ -147,8 +164,11 @@
 	const CC = (globalThis.ClaudeCounter = globalThis.ClaudeCounter || {});
 
 	CC.DOM = Object.freeze({
-		CHAT_MENU_TRIGGER: '[data-testid="chat-menu-trigger"]',
+		CHAT_MENU_TRIGGER: '[data-testid="chat-title-split"], [data-testid="chat-menu-trigger"]',
 		MODEL_SELECTOR_DROPDOWN: '[data-testid="model-selector-dropdown"]',
+		COMPOSER: '[data-cds="ChatComposer"]',
+		USAGE_ANCHOR: '[data-cds="ChatComposer"], [data-testid="model-selector-dropdown"]',
+		REPLYING: '[data-is-streaming="true"], [data-cds="AssistantMessage"][data-busy], [data-cds="ChatComposer"][data-busy]',
 		CHAT_PROJECT_WRAPPER: '.chat-project-wrapper',
 		BRIDGE_SCRIPT_ID: 'cc-bridge-script'
 	});
@@ -234,6 +254,7 @@
 		while (currentId && currentId !== ROOT_MESSAGE_ID) {
 			const msg = byId.get(currentId);
 			if (!msg) break;
+			byId.delete(currentId);
 			trunk.push(msg);
 			currentId = msg.parent_message_uuid;
 		}
@@ -377,6 +398,7 @@
 
 		return {
 			trunkMessageCount: trunk.length,
+			leafId: trunk.at(-1)?.uuid ?? null,
 			totalTokens,
 			lastAssistantMs,
 			cachedUntil
@@ -479,7 +501,7 @@
 
 	function makeTooltip(text) {
 		const tip = document.createElement('div');
-		tip.className = 'bg-bg-500 text-text-000 cc-tooltip';
+		tip.className = 'cc-tooltip';
 		tip.textContent = text;
 		document.body.appendChild(tip);
 		return tip;
@@ -518,10 +540,9 @@
 		}
 
 		getProgressChrome() {
-			const root = document.documentElement;
-			const modeDark = root.dataset?.mode === 'dark';
-			const modeLight = root.dataset?.mode === 'light';
-			const isDark = modeDark && !modeLight;
+			// data-mode stays "system" when the theme follows macOS.
+			const mode = document.documentElement.dataset?.mode;
+			const isDark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
 			return {
 				strokeColor: isDark ? CC.COLORS.PROGRESS_OUTLINE_DARK : CC.COLORS.PROGRESS_OUTLINE_LIGHT,
@@ -532,7 +553,7 @@
 		}
 
 		refreshProgressChrome() {
-			const { strokeColor, fillColor, markerColor } = this.getProgressChrome();
+			const { strokeColor, fillColor, markerColor, boldColor } = this.getProgressChrome();
 
 			const applyBarChrome = (bar, { fillWarn } = {}) => {
 				if (!bar) return;
@@ -545,6 +566,7 @@
 			applyBarChrome(this.lengthBar, { fillWarn: fillColor });
 			applyBarChrome(this.sessionBar, { fillWarn: CC.COLORS.RED_WARNING });
 			applyBarChrome(this.weeklyBar, { fillWarn: CC.COLORS.RED_WARNING });
+			if (this.cacheTimeSpan && !this.pendingCache) this.cacheTimeSpan.style.color = boldColor;
 		}
 
 		initialize() {
@@ -575,6 +597,7 @@
 			// Watch for theme changes (data-mode attribute on <html>)
 			const observer = new MutationObserver(() => this.refreshProgressChrome());
 			observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+			window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.refreshProgressChrome());
 		}
 
 		_observeDom() {
@@ -588,7 +611,7 @@
 
 				if (usageMissing && !usageReattachPending) {
 					usageReattachPending = true;
-					CC.waitForElement(CC.DOM.MODEL_SELECTOR_DROPDOWN, 60000).then((el) => {
+					CC.waitForElement(CC.DOM.USAGE_ANCHOR, 60000).then((el) => {
 						usageReattachPending = false;
 						if (el) this.attachUsageLine();
 					});
@@ -702,8 +725,10 @@
 		attachHeader() {
 			const chatMenu = document.querySelector(CC.DOM.CHAT_MENU_TRIGGER);
 			if (!chatMenu) return;
-			const anchor = chatMenu.closest(CC.DOM.CHAT_PROJECT_WRAPPER) || chatMenu.parentElement;
+			const inTitleRow = chatMenu.matches('[data-testid="chat-title-split"]');
+			const anchor = inTitleRow ? chatMenu : chatMenu.closest(CC.DOM.CHAT_PROJECT_WRAPPER) || chatMenu.parentElement;
 			if (!anchor) return;
+			this.headerContainer.classList.toggle('cc-header--titleRow', inTitleRow);
 			if (anchor.nextElementSibling !== this.headerContainer) {
 				anchor.after(this.headerContainer);
 			}
@@ -714,6 +739,15 @@
 		attachUsageLine() {
 			if (!this.usageLine) return;
 			const modelSelector = document.querySelector(CC.DOM.MODEL_SELECTOR_DROPDOWN);
+			// The buttons in the current message box are absolutely positioned, so a row between them ends up underneath.
+			// The composer around the box is a plain column: the row goes at the bottom of that.
+			const composer = modelSelector?.closest(CC.DOM.COMPOSER) || document.querySelector(CC.DOM.COMPOSER);
+			this.usageLine.classList.toggle('cc-usageRow--composer', !!composer);
+			if (composer) {
+				if (composer.lastElementChild !== this.usageLine) composer.append(this.usageLine);
+				this.refreshProgressChrome();
+				return;
+			}
 			if (!modelSelector) return;
 			const gridContainer = modelSelector.closest('[data-testid="chat-input-grid-container"]');
 			const gridArea = modelSelector.closest('[data-testid="chat-input-grid-area"]');
@@ -976,7 +1010,7 @@
 	CC.__ccUserscriptStarted = true;
 
 	const STYLE_ID = 'cc-userscript-styles';
-	const STYLES = '/* Header: tokens + cache timer */\n.cc-header {\n\tmargin-top: 2px;\n\tuser-select: none;\n}\n\n.cc-headerItem {\n\twhite-space: nowrap;\n}\n\n/* Usage row: session + weekly */\n.cc-usageRow {\n\tposition: relative;\n\tz-index: 50;\n\tcursor: pointer;\n\tuser-select: none;\n\ttransition: opacity 150ms ease;\n}\n\n.cc-usageRow--dim {\n\topacity: 0.6;\n}\n\n.cc-usageGroup {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n\tflex: 1;\n\tmin-width: 0;\n}\n\n.cc-usageGroup--single {\n\twidth: 100%;\n}\n\n.cc-usageGroup--weekly {\n\tjustify-content: flex-end;\n}\n\n.cc-usageText {\n\twhite-space: nowrap;\n}\n\n/* Bars (mini + usage) */\n.cc-bar {\n\t--cc-radius: 3px;\n\t--cc-stroke: transparent;\n\t--cc-fill: transparent;\n\t--cc-fill-warn: var(--cc-fill);\n\t--cc-marker: transparent;\n\n\tposition: relative;\n\tbox-sizing: border-box;\n\twidth: 100%;\n\theight: 6px;\n\tborder-radius: var(--cc-radius);\n\tborder: 1px solid var(--cc-stroke);\n\toverflow: visible;\n\tuser-select: none;\n}\n\n.cc-bar__fill {\n\twidth: 0%;\n\theight: 100%;\n\tbackground: var(--cc-fill);\n\ttransition: width 300ms ease, background-color 300ms ease;\n\tborder-top-left-radius: max(0px, calc(var(--cc-radius) - 1px));\n\tborder-bottom-left-radius: max(0px, calc(var(--cc-radius) - 1px));\n\tborder-top-right-radius: 0;\n\tborder-bottom-right-radius: 0;\n}\n\n.cc-bar__fill.cc-full {\n\tborder-top-right-radius: max(0px, calc(var(--cc-radius) - 1px));\n\tborder-bottom-right-radius: max(0px, calc(var(--cc-radius) - 1px));\n}\n\n.cc-bar__fill.cc-warn {\n\tbackground: var(--cc-fill-warn);\n}\n\n.cc-bar__marker {\n\tposition: absolute;\n\ttop: 0;\n\tbottom: 0;\n\tleft: 0%;\n\twidth: 2px;\n\tbackground: var(--cc-marker);\n\tpointer-events: none;\n}\n\n.cc-bar--mini {\n\twidth: 60px;\n\theight: 7px;\n\t--cc-radius: 2px;\n}\n\n.cc-bar--usage {\n\theight: 10px;\n\tflex: 1;\n}\n\n/* Tooltips */\n.cc-tooltip {\n\tposition: fixed;\n\tz-index: 9999;\n\tpadding: 4px 8px;\n\tborder-radius: 4px;\n\tfont-size: 12px;\n\twhite-space: pre-line;\n\tuser-select: none;\n\tpointer-events: none;\n\topacity: 0;\n\ttransition: opacity 200ms ease;\n}\n\n.cc-tooltipTrigger {\n\t-webkit-touch-callout: none;\n\t-webkit-user-select: none;\n\tuser-select: none;\n\tcursor: help;\n}\n\n/* Hide optional elements completely (no layout space) */\n.cc-hidden {\n\tdisplay: none !important;\n}\n';
+	const STYLES = '/* Header: tokens + cache timer */\n.cc-header {\n\tmargin-top: 2px;\n\tcolor: var(--cds-text-muted, inherit);\n\tuser-select: none;\n}\n\n.cc-header--titleRow {\n\tflex: 0 1 auto;\n\tmin-width: 0;\n\tmargin: 0 4px;\n\toverflow: hidden;\n}\n\n[data-testid="chat-title-split"]:has(+ .cc-header--titleRow) {\n\tflex-shrink: 1000;\n\tmin-width: 72px;\n}\n\n.cc-headerItem {\n\twhite-space: nowrap;\n}\n\n@media (max-width: 640px) {\n\t.cc-header--titleRow .cc-bar--mini {\n\t\tdisplay: none;\n\t}\n\n\t.cc-header--titleRow .cc-headerItem {\n\t\twhite-space: normal;\n\t}\n}\n\n/* Usage row: session + weekly */\n.cc-usageRow {\n\tposition: relative;\n\tz-index: 50;\n\tcolor: var(--cds-text-muted, inherit);\n\tcursor: pointer;\n\tuser-select: none;\n\ttransition: opacity 150ms ease;\n}\n\n.cc-usageRow--composer {\n\tbox-sizing: border-box;\n\tflex-wrap: wrap;\n\trow-gap: 2px;\n\tpadding: 6px 12px 2px;\n}\n\n.cc-usageRow--composer .cc-usageGroup {\n\tflex: 1 1 210px;\n}\n\n.cc-usageRow--dim {\n\topacity: 0.6;\n}\n\n.cc-usageGroup {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n\tflex: 1;\n\tmin-width: 0;\n}\n\n.cc-usageGroup--single {\n\twidth: 100%;\n}\n\n.cc-usageGroup--weekly {\n\tjustify-content: flex-end;\n}\n\n.cc-usageText {\n\twhite-space: nowrap;\n}\n\n/* Bars (mini + usage) */\n.cc-bar {\n\t--cc-radius: 3px;\n\t--cc-stroke: transparent;\n\t--cc-fill: transparent;\n\t--cc-fill-warn: var(--cc-fill);\n\t--cc-marker: transparent;\n\n\tposition: relative;\n\tbox-sizing: border-box;\n\twidth: 100%;\n\theight: 6px;\n\tborder-radius: var(--cc-radius);\n\tborder: 1px solid var(--cc-stroke);\n\toverflow: visible;\n\tuser-select: none;\n}\n\n.cc-bar__fill {\n\twidth: 0%;\n\theight: 100%;\n\tbackground: var(--cc-fill);\n\ttransition: width 300ms ease, background-color 300ms ease;\n\tborder-top-left-radius: max(0px, calc(var(--cc-radius) - 1px));\n\tborder-bottom-left-radius: max(0px, calc(var(--cc-radius) - 1px));\n\tborder-top-right-radius: 0;\n\tborder-bottom-right-radius: 0;\n}\n\n.cc-bar__fill.cc-full {\n\tborder-top-right-radius: max(0px, calc(var(--cc-radius) - 1px));\n\tborder-bottom-right-radius: max(0px, calc(var(--cc-radius) - 1px));\n}\n\n.cc-bar__fill.cc-warn {\n\tbackground: var(--cc-fill-warn);\n}\n\n.cc-bar__marker {\n\tposition: absolute;\n\ttop: 0;\n\tbottom: 0;\n\tleft: 0%;\n\twidth: 2px;\n\tbackground: var(--cc-marker);\n\tpointer-events: none;\n}\n\n.cc-bar--mini {\n\twidth: 60px;\n\theight: 7px;\n\t--cc-radius: 2px;\n}\n\n.cc-bar--usage {\n\theight: 10px;\n\tflex: 1;\n}\n\n/* Tooltips */\n.cc-tooltip {\n\tposition: fixed;\n\tz-index: 9999;\n\tpadding: 4px 8px;\n\tborder: 1px solid rgb(255 255 255 / 0.15);\n\tborder-radius: 4px;\n\tbackground: #262624;\n\tcolor: #faf9f5;\n\tfont-size: 12px;\n\twhite-space: pre-line;\n\tuser-select: none;\n\tpointer-events: none;\n\topacity: 0;\n\ttransition: opacity 200ms ease;\n}\n\n.cc-tooltipTrigger {\n\t-webkit-touch-callout: none;\n\t-webkit-user-select: none;\n\tuser-select: none;\n\tcursor: help;\n}\n\n/* Hide optional elements completely (no layout space) */\n.cc-hidden {\n\tdisplay: none !important;\n}\n';
 
 	function injectStyles() {
 		if (document.getElementById(STYLE_ID)) return;
@@ -1072,14 +1106,22 @@
 	}
 
 	let currentConversationId = null;
+	let latestRefresh = 0;
 	let currentOrgId = null;
+	let waitingForOrgId = false;
 
 	let usageState = null;
 	let usageResetMs = { five_hour: null, seven_day: null };
-	let lastUsageSseMs = 0;
 	let usageFetchInFlight = false;
-	let lastUsageUpdateMs = 0;
+	let nextUsageFetchMs = 0;
+	let replying = false;
+	let replyExpectedUntil = 0;
+	let conversationLeafId = null;
+	let usageFromReply = false;
 	const rolloverHandledForResetMs = { five_hour: null, seven_day: null };
+	const HOUR_MS = 60 * 60 * 1000;
+	const RETRY_MS = 5 * 60 * 1000;
+	const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 	const ui = new CC.ui.CounterUI({
 		onUsageRefresh: async () => {
@@ -1091,10 +1133,9 @@
 
 	function applyUsageUpdate(normalized, source) {
 		if (!normalized) return;
-		const now = Date.now();
 		usageState = normalized;
-		lastUsageUpdateMs = now;
-		if (source === 'sse') lastUsageSseMs = now;
+		nextUsageFetchMs = Date.now() + HOUR_MS;
+		if (source === 'sse') usageFromReply = true;
 		usageResetMs.five_hour = normalized.five_hour?.resets_at ? Date.parse(normalized.five_hour.resets_at) : null;
 		usageResetMs.seven_day = normalized.seven_day?.resets_at ? Date.parse(normalized.seven_day.resets_at) : null;
 		ui.setUsage(normalized);
@@ -1106,12 +1147,27 @@
 		}
 	}
 
+	// Some accounts get the cookie as HttpOnly. The page's own requests have the same id in their address.
+	function getOrgIdFromRequests() {
+		for (const { name } of performance.getEntriesByType('resource')) {
+			const id = name.match(/\/api\/organizations\/([0-9a-f-]{36})\//)?.[1];
+			if (id) return id;
+		}
+		return null;
+	}
+
+	function getOrgId() {
+		updateOrgIdIfNeeded(getOrgIdFromCookie() || currentOrgId || getOrgIdFromRequests());
+		return currentOrgId;
+	}
+
 	async function requestUsage(orgId) {
 		if (!originalFetch) return null;
 		const res = await originalFetch(`https://claude.ai/api/organizations/${orgId}/usage`, {
 			method: 'GET',
 			credentials: 'include'
 		});
+		if (!res.ok) throw new Error(`usage: ${res.status}`);
 		return await res.json();
 	}
 
@@ -1122,17 +1178,18 @@
 			method: 'GET',
 			credentials: 'include'
 		});
+		if (!res.ok) throw new Error(`conversation: ${res.status}`);
 		const json = await res.json();
 		return json;
 	}
 
 	async function refreshUsage() {
-		const orgId = currentOrgId || getOrgIdFromCookie();
+		const orgId = getOrgId();
 		if (!orgId) return;
-		updateOrgIdIfNeeded(orgId);
 
 		if (usageFetchInFlight) return;
 		usageFetchInFlight = true;
+		nextUsageFetchMs = Date.now() + RETRY_MS;
 		let raw;
 		try {
 			raw = await requestUsage(orgId);
@@ -1142,39 +1199,72 @@
 			usageFetchInFlight = false;
 		}
 
+		// An account without limits answers with nothing to show. That is an answer too, not a reason to keep asking.
+		nextUsageFetchMs = Date.now() + HOUR_MS;
 		const parsed = parseUsageFromUsageEndpoint(raw);
 		applyUsageUpdate(parsed, 'usage');
 	}
 
 	async function refreshConversation() {
-		if (!currentConversationId) {
+		const conversationId = currentConversationId;
+		const refresh = ++latestRefresh;
+		if (!conversationId) {
 			ui.setConversationMetrics();
 			return;
 		}
 
-		const orgId = currentOrgId || getOrgIdFromCookie();
+		const orgId = getOrgId();
+		waitingForOrgId = !orgId;
 		if (!orgId) return;
-		updateOrgIdIfNeeded(orgId);
 
 		try {
-			const data = await requestConversation(orgId, currentConversationId);
-			await handleConversationPayload({ orgId, conversationId: currentConversationId, data });
+			const data = await requestConversation(orgId, conversationId);
+			await handleConversationPayload({ orgId, conversationId, data, refresh });
 		} catch {
 			// ignore
 		}
 	}
 
-	function handleGenerationStart() {
-		if (!currentConversationId) return;
-		ui.setPendingCache(true);
+	function markReplying() {
+		if (!replying) usageFromReply = false;
+		replying = true;
+		if (currentConversationId) ui.setPendingCache(true);
 	}
 
-	async function handleConversationPayload({ orgId, conversationId, data }) {
-		if (!conversationId || conversationId !== currentConversationId) return;
+	function handleGenerationStart() {
+		markReplying();
+		replyExpectedUntil = Date.now() + 10000;
+	}
+
+	function handleReplyStreamEnd() {
+		replyExpectedUntil = 0;
+	}
+
+	// The newest interface does not send replies over /completion, and no version of the page loads the whole conversation
+	// again after a reply. The page does mark a reply in progress, so everything is read again once that mark is gone.
+	async function handleGenerationEnd() {
+		const conversationId = currentConversationId;
+		const leafBefore = conversationLeafId;
+		for (const wait of [500, 2000, 5000]) {
+			await sleep(wait);
+			if (replying || currentConversationId !== conversationId) return;
+			await refreshConversation();
+			if (conversationLeafId !== leafBefore) break;
+		}
+		ui.setPendingCache(false);
+		if (!usageFromReply) await refreshUsage();
+	}
+
+	// `refresh` is only there for the script's own requests: an answer that a newer request has overtaken is dropped.
+	async function handleConversationPayload({ orgId, conversationId, data, refresh }) {
+		const overtaken = () => conversationId !== currentConversationId || (refresh && refresh !== latestRefresh);
+		if (!conversationId || overtaken()) return;
 		updateOrgIdIfNeeded(orgId);
 		if (!data) return;
 
 		const metrics = await CC.tokens.computeConversationMetrics(data);
+		if (overtaken()) return;
+		conversationLeafId = metrics.leafId;
 		ui.setConversationMetrics({ totalTokens: metrics.totalTokens, cachedUntil: metrics.cachedUntil });
 	}
 
@@ -1184,21 +1274,21 @@
 	}
 
 	async function handleUrlChange() {
+		const previousConversationId = currentConversationId;
 		currentConversationId = getConversationId();
+		if (currentConversationId !== previousConversationId) {
+			conversationLeafId = null;
+			ui.setConversationMetrics();
+		}
 
-		waitForElement(CC.DOM.MODEL_SELECTOR_DROPDOWN, 60000).then((el) => {
+		waitForElement(CC.DOM.USAGE_ANCHOR, 60000).then((el) => {
 			if (el) ui.attachUsageLine();
 		});
 		waitForElement(CC.DOM.CHAT_MENU_TRIGGER, 60000).then((el) => {
 			if (el) ui.attachHeader();
 		});
 
-		if (!currentConversationId) {
-			ui.setConversationMetrics();
-			return;
-		}
-
-		updateOrgIdIfNeeded(getOrgIdFromCookie());
+		if (!currentConversationId) return;
 
 		await refreshConversation();
 
@@ -1218,11 +1308,15 @@
 			refreshUsage();
 		}
 
-		const ONE_HOUR_MS = 60 * 60 * 1000;
-		const sseAge = now - lastUsageSseMs;
-		const anyAge = now - lastUsageUpdateMs;
-		if (!document.hidden && sseAge > ONE_HOUR_MS && anyAge > ONE_HOUR_MS) {
-			refreshUsage();
+		if (!document.hidden && now >= nextUsageFetchMs) refreshUsage();
+		if (waitingForOrgId && getOrgId()) refreshConversation();
+
+		if (document.querySelector(CC.DOM.REPLYING)) {
+			replyExpectedUntil = 0;
+			markReplying();
+		} else if (replying && now >= replyExpectedUntil) {
+			replying = false;
+			handleGenerationEnd();
 		}
 	}
 
@@ -1230,9 +1324,11 @@
 		injectStyles();
 		ui.initialize();
 		CC._ccInternal.onGenerationStart = handleGenerationStart;
+		CC._ccInternal.onReplyStreamEnd = handleReplyStreamEnd;
 		CC._ccInternal.onConversationData = handleConversationPayload;
 		CC._ccInternal.onMessageLimit = handleMessageLimit;
 		CC._ccInternal.onUrlChange = handleUrlChange;
+		CC._ccInternal.onBranchChange = refreshConversation;
 
 		handleUrlChange();
 		setInterval(tick, 1000);

@@ -617,7 +617,6 @@ var TurndownService = (function () {
     return useActiveX
   }
 
-  var HTMLParser = canParseHTMLNatively() ? root.DOMParser : createHTMLParser();
 
   function RootNode (input, options) {
     var root;
@@ -645,7 +644,8 @@ var TurndownService = (function () {
 
   var _htmlParser;
   function htmlParser () {
-    _htmlParser = _htmlParser || new HTMLParser();
+    // Changed for this userscript: only looks for a parser when there is text to parse, see html-to-markdown.js.
+    _htmlParser = _htmlParser || new (canParseHTMLNatively() ? root.DOMParser : createHTMLParser())();
     return _htmlParser
   }
 

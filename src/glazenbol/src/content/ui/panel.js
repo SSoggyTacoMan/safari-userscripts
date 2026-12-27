@@ -226,14 +226,13 @@ export function createPanel({
   // ---------- Settings view ----------
   const settingsView = makeView("settings");
   const settingsRows = createElement("div", { className: "bf-rows" });
-  settingsRows.append(
-    makeSwitchRow({
-      label: "Donkere modus voor bol.com",
-      checked: darkModeEnabled,
-      tooltipText: "Maakt bol.com donker. Experimenteel: niet elk onderdeel van bol werkt even goed mee.",
-      onChange: (checked) => typeof onDarkModeChange === "function" && onDarkModeChange(checked)
-    })
-  );
+  const darkModeRow = makeSwitchRow({
+    label: "Donkere modus voor bol.com",
+    checked: darkModeEnabled,
+    tooltipText: "Maakt bol.com donker. Experimenteel: niet elk onderdeel van bol werkt even goed mee.",
+    onChange: (checked) => typeof onDarkModeChange === "function" && onDarkModeChange(checked)
+  });
+  settingsRows.append(darkModeRow);
 
   const makeAction = ({ iconName, label, href, onClick, meta }) => {
     const el = href
@@ -349,8 +348,10 @@ export function createPanel({
     tooltipElement: tooltip,
     setVisible,
     setStats,
-    // Theme is set on the shadow host by main.js; kept for compatibility.
-    setDarkMode: () => {},
+    // Theme is set on the shadow host by main.js; this only moves the switch.
+    setDarkMode: (enabled) => {
+      darkModeRow.querySelector("input").checked = enabled;
+    },
     destroy: () => {
       unsubscribe();
       if (unsubscribeSellers) unsubscribeSellers();

@@ -1,6 +1,9 @@
 import { gmDel, gmGet, gmList, gmSet } from './gm.js';
 import { onVisible } from './dom.js';
 
+// A save is not always readable in this tab yet when the message about it arrives, so it looks again a little later.
+const LOOK_AGAIN_MS = [100, 1000];
+
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const changeOf = (oldValue, newValue) => ({
@@ -14,11 +17,12 @@ export function createStorageArea(prefix, areaName = 'local') {
   const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(`userscript:${prefix}${areaName}`) : null;
   const fullKey = (key) => `${prefix}${key}`;
 
-  const emit = (changes) => {
+  // Unlike chrome.storage, listeners also hear whether the change came from another tab.
+  const emit = (changes, { remote }) => {
     if (Object.keys(changes).length === 0) return;
     for (const listener of [...listeners]) {
       try {
-        listener(changes, areaName);
+        listener(changes, areaName, { remote });
       } catch (error) {
         console.error(`[${prefix}storage] change listener failed`, error);
       }
@@ -37,7 +41,7 @@ export function createStorageArea(prefix, areaName = 'local') {
         values[key] = value;
       })
     );
-    emit(changes);
+    emit(changes, { remote: true });
     return values;
   };
 
@@ -75,7 +79,7 @@ export function createStorageArea(prefix, areaName = 'local') {
     );
     // Another tab may hold a different value even when this tab sees no change.
     channel?.postMessage(entries.map(([key]) => key));
-    emit(changes);
+    emit(changes, { remote: false });
   };
 
   const removeItems = (keys) => write(keys.map((key) => [key, undefined]));
@@ -92,7 +96,10 @@ export function createStorageArea(prefix, areaName = 'local') {
   const refresh = () => pull([...known.keys()]);
 
   channel?.addEventListener('message', ({ data }) => {
-    if (Array.isArray(data)) pull(data.filter((key) => typeof key === 'string'), { announceNew: true });
+    if (!Array.isArray(data)) return;
+    const look = () => pull(data.filter((key) => typeof key === 'string'), { announceNew: true });
+    look();
+    for (const delay of LOOK_AGAIN_MS) setTimeout(look, delay);
   });
   onVisible(refresh);
 

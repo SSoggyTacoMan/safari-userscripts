@@ -20,6 +20,11 @@ export function createToggleStore(initialToggles = []) {
     notify();
   };
 
+  const replace = (list) => {
+    list.forEach((toggle) => toggles.set(toggle.id, { ...toggle }));
+    notify();
+  };
+
   const subscribe = (listener) => {
     listeners.add(listener);
     listener(getAll());
@@ -29,6 +34,7 @@ export function createToggleStore(initialToggles = []) {
   return {
     getAll,
     setToggle,
+    replace,
     subscribe
   };
 }

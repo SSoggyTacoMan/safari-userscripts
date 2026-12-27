@@ -9,6 +9,7 @@ async function booksList() {
     let bookNames = syncedStorage['books'] || {}
 
     const bookEntries = await awaitElement('#leermiddelen-container tr[data-ng-repeat="leermiddel in items"]', true)
+    if (!bookEntries?.length) return
 
     for (const bookEntry of bookEntries) {
         const ean = bookEntry.querySelector('td[data-ng-bind="leermiddel.EAN"]').innerText;

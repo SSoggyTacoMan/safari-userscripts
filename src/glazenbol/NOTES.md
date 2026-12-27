@@ -1,7 +1,7 @@
 # GlazenBol port notes
 
 Port of the Firefox extension GlazenBol 0.1.4 (`glazenbol@glazenbol.dev.xpi`) to one userscript, `dist/glazenbol.user.js`.
-Upstream: <https://github.com/Aron220/GlazenBol>. Neither the XPI nor the repository has a licence, so this is for personal use.
+Upstream: <https://github.com/Aron220/GlazenBol>. Neither the XPI nor the repository has a licence; the port is published with the author's permission.
 
 ## What changed
 
@@ -14,6 +14,7 @@ Upstream: <https://github.com/Aron220/GlazenBol>. Neither the XPI nor the reposi
 | `content/theme.js`, `content/siteFixes.js` | CSS is bundled instead of loaded from an extension URL. |
 | `content/main.js`, `content/ui/{panel,floatingButton,welcomeOverlay}.js` | Icons and `panel.css` are bundled. The version comes from `shared/constants.js`, there is no manifest. |
 | `content/utils/dom.js` | `injectStylesheet` removed, unused now. |
+| `content/state/*.js`, `content/main.js`, `content/ui/panel.js` | A change in one tab reaches the switches, block lists and dark mode switch in the others. |
 | `content/utils/domWatcher.js`, `content/utils/hiddenStats.js`, `content/emptyPageMonitor.js`, `content/main.js` | Observers stop while the tab is hidden and do one catch-up scan when it becomes visible. |
 
 Dropped: `background/index.js` (only logged "installed") and `content/loader.js`.
@@ -27,12 +28,15 @@ panel and bubble, welcome overlay, empty-page toast, dark mode (also live in oth
 
 Lost: settings do not sync between devices.
 
-Unchanged limitations of the original: blocking by seller or brand does nothing on the homepage; every tab keeps its own copy of the block lists and saves the whole list. Block something
-in tab A, then in tab B that was already open, and A's entry is gone.
+Fixed on 2026-12-26: in the extension every tab keeps its own copy of the switches and block lists and saves all of it. Block
+something in tab A, then in tab B that was already open, and A's entry is gone. Here the tabs follow each other, and opening a
+page no longer writes the lists back.
+
+Unchanged limitation of the original: blocking by seller or brand does nothing on the homepage.
 
 ## Checked
 
-- `tests/glazenbol.test.mjs`: 13 behaviour tests in WebKit 27.2 (isolated world, stand-in GM API), including going from the
+- `tests/glazenbol.test.mjs`: 16 behaviour tests in WebKit 27.2 (isolated world, stand-in GM API), including going from the
   homepage to a search and a product without a reload.
 - The same file loads the original extension in Chromium and compares it with the port: hidden elements, block buttons, "Alles
   behalve…" rows, panel figures and sort value are equal on both fixtures, with a blocked seller and brand on a search,

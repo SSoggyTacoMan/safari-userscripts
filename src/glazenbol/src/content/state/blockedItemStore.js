@@ -9,7 +9,7 @@
  * 
  * @param {string[]} initial - Initial list of blocked items
  * @param {string} itemType - The property name for items in snapshots (e.g., "sellers", "brands")
- * @returns {Object} Store with add, remove, and subscribe methods
+ * @returns {Object} Store with add, remove, replace, and subscribe methods
  */
 export function createBlockedItemStore(initial = [], itemType = "items") {
     const normalize = (name) => (name || "").trim().toLowerCase();
@@ -63,11 +63,16 @@ export function createBlockedItemStore(initial = [], itemType = "items") {
         notify();
     };
 
+    const replace = (list) => {
+        items = buildList(list);
+        notify();
+    };
+
     const subscribe = (listener) => {
         listeners.add(listener);
         listener(getSnapshot());
         return () => listeners.delete(listener);
     };
 
-    return { add, remove, subscribe };
+    return { add, remove, replace, subscribe };
 }

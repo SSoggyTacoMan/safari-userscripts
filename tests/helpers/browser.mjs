@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -44,9 +45,11 @@ export async function bundleForTest(source) {
   return result.outputFiles[0].text;
 }
 
-export async function loadDist(slug) {
-  const code = await readFile(distPath(slug), 'utf8');
-  return { file: `${slug}.user.js`, code, meta: parseMeta(code) };
+// `requires` stands in for the files Userscripts downloads for @require and puts in front of the script.
+export async function loadDist(slug, { requires = [] } = {}) {
+  const script = await readFile(distPath(slug), 'utf8');
+  const libraries = await Promise.all(requires.map((file) => readFile(path.join(ROOT, file), 'utf8')));
+  return { file: `${slug}.user.js`, code: [...libraries, script].join('\n'), meta: parseMeta(script) };
 }
 
 async function startServer({ routes, gmXhr, requests }) {
@@ -103,7 +106,7 @@ async function createTab(context, origin) {
         return route.abort();
       }
       if (url.pathname === '/__blank') return route.fulfill({ contentType: 'text/html', body: '' });
-      const target = url.pathname === '/__gm_xhr' ? '/__gm_xhr' : host(url, request);
+      const target = url.pathname === '/__gm_xhr' ? '/__gm_xhr' : await host(url, request);
       if (!target) {
         tab.external.push(url.href);
         return route.abort();
@@ -114,18 +117,23 @@ async function createTab(context, origin) {
     }
   );
 
-  page.on('framenavigated', async (frame) => {
+  // Userscripts decides once per document what to run. This event also fires for pushState and hash changes.
+  const inject = async (frame) => {
     const url = frame.url();
-    if (!/^https?:/.test(url)) return;
-    for (const { file, code, meta, matchAll } of tab.scripts) {
-      if (meta.noframes && frame !== page.mainFrame()) continue;
-      if (!matchAll && !meta.match.some((pattern) => matchesPattern(pattern, url))) continue;
-      try {
-        await evalInContent(frame, `(${RUNTIME})(${JSON.stringify({ file, code, meta })})`);
-      } catch (error) {
-        if (!/navigat|closed|detached|destroyed/i.test(String(error))) tab.errors.push(`inject: ${error}`);
-      }
+    if (!/^https?:/.test(url) || !tab.scripts.length) return;
+    const runs = tab.scripts
+      .filter(({ meta }) => !meta.noframes || frame === page.mainFrame())
+      .filter(({ meta, matchAll }) => matchAll || meta.match.some((pattern) => matchesPattern(pattern, url)))
+      .map(({ file, code, meta }) => `(${RUNTIME})(${JSON.stringify({ file, code, meta })});`);
+    try {
+      await evalInContent(frame, `if (!globalThis.__documentSeen) { globalThis.__documentSeen = true; ${runs.join('\n')} }`);
+    } catch (error) {
+      if (!/navigat|closed|detached|destroyed/i.test(String(error))) tab.errors.push(`inject: ${error}`);
     }
+  };
+  page.on('framenavigated', (frame) => {
+    const injected = inject(frame);
+    if (frame === page.mainFrame()) tab.injected = injected;
   });
   return tab;
 }
@@ -135,7 +143,7 @@ export async function createEnvironment(browserName, { routes = {}, gmXhr } = {}
   const server = await startServer({ routes, gmXhr, requests });
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await playwright[browserName].launch();
-  const context = await browser.newContext({ locale: 'nl-NL', viewport: { width: 1280, height: 860 }, acceptDownloads: true });
+  const context = await browser.newContext({ locale: 'nl-NL', viewport: { width: 1280, height: 860 }, acceptDownloads: true, serviceWorkers: 'block' });
   const idle = [];
 
   return {
@@ -160,6 +168,8 @@ export async function createEnvironment(browserName, { routes = {}, gmXhr } = {}
       tab.external.length = 0;
       await beforeLoad?.(tab.page);
       await tab.page.goto(target, { waitUntil: 'load' });
+      // The page can finish loading before the script has been put in.
+      await tab.injected;
       return tab;
     },
     async release(...tabs) {
@@ -210,5 +220,15 @@ export async function waitUntil(check, { timeout = 5000, interval = 50, message 
     if (value) return value;
     if (Date.now() > deadline) throw new Error(`timed out waiting for ${message}`);
     await new Promise((resolve) => setTimeout(resolve, interval));
+  }
+}
+
+export async function waitForValue(read, expected, { timeout, message = 'value' } = {}) {
+  let seen;
+  try {
+    await waitUntil(async () => (seen = await read()) === expected, { timeout });
+  } catch (error) {
+    assert.equal(seen, expected, message);
+    throw error;
   }
 }

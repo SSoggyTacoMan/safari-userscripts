@@ -39,7 +39,7 @@ export async function loadStorageValue(key) {
 }
 
 /**
- * Calls `listener(changes)` after a save in this tab or another bol.com tab.
+ * Calls `listener(changes, area, { remote })` after a save in this tab or, with `remote`, another bol.com tab.
  * @param {Function} listener
  */
 export function onStorageChanged(listener) {

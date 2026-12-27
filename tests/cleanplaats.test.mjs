@@ -366,7 +366,7 @@ describe('Cleanplaats seller ad store', () => {
   after(() => env.close());
 
   test('keeps versions and leases like the background script did', async () => {
-    const tab = await env.open('/store', { scripts: [{ file: 't.user.js', code: library, matchAll: true, meta: { 'run-at': ['document-start'] } }] });
+    const tab = await env.open('/store', { scripts: [{ file: 't.user.js', code: library, matchAll: true, meta: { 'run-at': ['document-start'], 'inject-into': ['content'] } }] });
     const results = await evalInContent(tab.page, async () => {
       indexedDB.deleteDatabase('cleanplaats');
       const log = [];

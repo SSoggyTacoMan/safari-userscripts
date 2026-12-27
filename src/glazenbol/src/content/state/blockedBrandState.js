@@ -5,7 +5,7 @@ import { createBlockedItemStore } from "./blockedItemStore.js";
  * Wraps the generic blocked item store with brand-specific method names.
  * 
  * @param {string[]} initial - Initial list of blocked brand names
- * @returns {Object} Store with addBrand, removeBrand, and subscribe methods
+ * @returns {Object} Store with addBrand, removeBrand, replace, and subscribe methods
  */
 export function createBlockedBrandStore(initial = []) {
   const store = createBlockedItemStore(initial, "brands");
@@ -13,6 +13,7 @@ export function createBlockedBrandStore(initial = []) {
   return {
     addBrand: store.add,
     removeBrand: store.remove,
+    replace: store.replace,
     subscribe: store.subscribe
   };
 }

@@ -162,7 +162,11 @@ for (const browserName of BROWSERS) {
       const listen = () => {
         window.area = lib.createStorageArea('sync.', 'local');
         window.events = [];
-        window.area.onChanged.addListener((changes) => window.events.push(changes));
+        window.origins = [];
+        window.area.onChanged.addListener((changes, areaName, { remote }) => {
+          window.events.push(changes);
+          window.origins.push([areaName, remote]);
+        });
       };
       await evalInContent(first.page, listen);
       await evalInContent(second.page, listen);
@@ -170,12 +174,30 @@ for (const browserName of BROWSERS) {
       await evalInContent(first.page, () => window.area.set({ theme: 'dark' }));
       await waitUntil(() => evalInContent(second.page, () => window.events.length === 1), { message: 'broadcast change' });
       assert.deepEqual(await evalInContent(second.page, () => window.events), [{ theme: { newValue: 'dark' } }]);
+      assert.deepEqual(await evalInContent(second.page, () => window.origins), [['local', true]]);
+      assert.deepEqual(await evalInContent(first.page, () => window.origins), [['local', false]]);
 
       await second.page.evaluate(() => localStorage.setItem('__GM__test.user.js---sync.theme', '"light"'));
       await setHidden(second.page, true);
       await setHidden(second.page, false);
       await waitUntil(() => evalInContent(second.page, () => window.events.length === 2), { message: 'refresh on visible' });
       assert.deepEqual(await evalInContent(second.page, () => window.events[1]), { theme: { oldValue: 'dark', newValue: 'light' } });
+    });
+
+    test('storage area notices a save that arrives later than the message about it', async () => {
+      const { page } = await open('/plain');
+      await evalInContent(page, async () => {
+        const area = lib.createStorageArea('late.', 'local');
+        window.seen = [];
+        area.onChanged.addListener((changes) => window.seen.push(changes));
+        await area.get('list');
+        new BroadcastChannel('userscript:late.local').postMessage(['list']);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        localStorage.setItem('__GM__test.user.js---late.list', '["a"]');
+      });
+      await waitUntil(() => evalInContent(page, () => window.seen.length > 0), { message: 'late save' });
+      await page.waitForTimeout(1200);
+      assert.deepEqual(await evalInContent(page, () => window.seen), [{ list: { newValue: ['a'] } }]);
     });
 
     test('store merges defaults, saves only overrides, notifies and resets', async () => {
@@ -201,6 +223,19 @@ for (const browserName of BROWSERS) {
       assert.deepEqual(result.afterReset, { theme: 'dark', size: 14, on: true });
       assert.equal(result.one, 'dark');
       assert.deepEqual(await gmStore(tab, 'test.user.js'), { 's.settings': {} });
+    });
+
+    test('store keeps every change when several are saved at once', async () => {
+      const { page: tab } = await open('/plain');
+      await tab.evaluate(() => localStorage.setItem('__GM_DELAY__', '30'));
+      const saved = await evalInContent(tab, async () => {
+        const store = lib.createStore('q.', { on: false, size: 14, theme: 'dark' });
+        await Promise.all([store.set({ on: true }), store.set({ size: 50 }), store.set({ theme: 'light' })]);
+        const all = await lib.createStore('q.', { on: false, size: 14, theme: 'dark' }).load();
+        await Promise.all([store.set({ size: 20 }), store.reset()]);
+        return [all, store.get()];
+      });
+      assert.deepEqual(saved, [{ on: true, size: 50, theme: 'light' }, { on: false, size: 14, theme: 'dark' }]);
     });
 
     test('gmFetch never sends "undefined" options and rejects on network failure', async () => {

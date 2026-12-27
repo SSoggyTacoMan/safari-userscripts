@@ -14,4 +14,4 @@
 // ==/UserScript==
 
 // Port of the Firefox extension GlazenBol 0.1.4 by Aron220 (https://github.com/Aron220/GlazenBol).
-// Personal-use port: the XPI has no licence file. Differences are listed in src/glazenbol/NOTES.md.
+// No open-source licence: published with the author's permission. Differences are listed in src/glazenbol/NOTES.md.
