@@ -103,6 +103,7 @@
         'position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483647; padding: 8px 14px; ' +
         'border-radius: 8px; background: #111827; color: #fff; font: 500 14px/1.4 -apple-system, sans-serif; pointer-events: none;';
     }
+    if (!document.body) return; // a toggle before <body> exists must still save the mode
     toast.textContent = text;
     document.body.append(toast);
     clearTimeout(toastTimer);

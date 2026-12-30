@@ -31,9 +31,11 @@ for (const browserName of BROWSERS) {
     };
     const filters = (page) =>
       page.evaluate(() => ['html', '#picture', 'body'].map((selector) => getComputedStyle(document.querySelector(selector)).filter));
+    // invert(0) would keep the page light; check the amount, not just the name.
+    const flipped = (filter) => /invert\(1(?:\.0+)?(?:00%)?\)/.test(filter) && filter.includes('hue-rotate(180deg)');
     const isDark = async (page) => {
       const [html, picture, body] = await filters(page);
-      return html.includes('invert') && picture.includes('invert') && body === 'none';
+      return flipped(html) && flipped(picture) && body === 'none';
     };
     const isLight = async (page) => (await filters(page)).every((filter) => filter === 'none');
     const waitDark = (page, message) => waitUntil(() => isDark(page), { message });
