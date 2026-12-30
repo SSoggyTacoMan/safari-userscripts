@@ -76,6 +76,23 @@
     setCss(css);
   }
 
+  // Also clickable, because keys pressed while a frame from another origin has focus never reach this document.
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.setAttribute('aria-label', 'Google Dark Mode: switch between auto, always and off');
+  chip.style.cssText =
+    'position: fixed; right: 10px; bottom: 10px; z-index: 2147483647; padding: 5px 9px; border: 0; border-radius: 8px; ' +
+    'background: #111827; color: #fff; font: 500 12px/1.3 -apple-system, sans-serif; opacity: .35; cursor: pointer';
+  chip.addEventListener('mouseenter', () => (chip.style.opacity = '1'));
+  chip.addEventListener('mouseleave', () => (chip.style.opacity = '.35'));
+  chip.addEventListener('focus', () => (chip.style.opacity = '1'));
+  chip.addEventListener('blur', () => (chip.style.opacity = '.35'));
+  chip.addEventListener('click', () => cycle());
+  const mountChip = () => {
+    if (document.body && !chip.isConnected) document.body.append(chip);
+  };
+  const chipText = { auto: '◐ auto', dark: '● always', light: '○ off' };
+
   let toast = null;
   let toastTimer = null;
   function showToast(text) {
@@ -95,6 +112,7 @@
   async function cycle() {
     mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
     apply();
+    chip.textContent = chipText[mode];
     showToast(LABELS[mode]);
     try {
       await GM.setValue(STORAGE_KEY, mode);
@@ -114,15 +132,25 @@
     console.warn('[google-dark-mode] could not read saved mode, using auto', err);
   }
   apply();
+  chip.textContent = chipText[mode];
 
-  // The page's own colours are only known once <body> is there.
+  // <body> is not there yet at document-start: the page's colours and the button have to wait for it.
+  mountChip();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', apply, { once: true });
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        apply();
+        mountChip();
+      },
+      { once: true }
+    );
     if (!document.body) {
       const early = new MutationObserver(() => {
         if (document.body) {
           early.disconnect();
           apply();
+          mountChip();
         }
       });
       early.observe(document.documentElement, { childList: true });
@@ -142,6 +170,7 @@
       if (MODES.includes(saved) && saved !== mode) {
         mode = saved;
         apply();
+        chip.textContent = chipText[mode];
       }
     } catch {
       /* nothing to do */

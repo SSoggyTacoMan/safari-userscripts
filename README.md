@@ -189,11 +189,12 @@ Details: `src/studytools/NOTES.md`.
 ## Google Dark Mode
 
 Makes Google Docs, Sheets, Slides, Forms and Drive dark while macOS is in dark appearance, and light again when it is not, without
-a reload. Option+Shift+D switches between following macOS, always dark and off.
+a reload. Option+Shift+D, or the small button in the bottom corner, switches between following macOS, always dark and off.
 
 | | |
 |---|---|
 | How | Turns the page's colours around and turns pictures and video back, so it does not depend on Google's class names |
+| Switch | Option+Shift+D, or the corner button (keys cannot be heard while a frame from another site has focus) |
 | Limits | Pictures inside a document or sheet are inverted too; a brief white flash on load is possible |
 
 Replaces "Google Docs Dark Mode for Safari" and "Google Docs Dark Mode" (Greasy Fork), which only covered Docs.

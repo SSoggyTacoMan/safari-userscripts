@@ -23,6 +23,8 @@ Neither was copied. Both named Google's class names, which Google changes, and n
 - A constructed stylesheet in `document.adoptedStyleSheets`: no DOM node for Google to remove, no observer needed.
 - Option+Shift+D cycles auto → always dark → off, with a short message. Saved in `GM.setValue('mode')`. Other open Docs or
   Drive tabs hear the change over a `BroadcastChannel` and follow.
+- A small button in the bottom corner does the same for when the keyboard is not an option: keys pressed while a frame from
+  another origin has focus never reach this document. It sits semi-transparent in the corner until hovered.
 - The place you type in a document is a frame, where the shortcut would not be heard, so there is no `@noframes`. In a frame
   the script only listens for the key and posts it to the top; it applies no CSS, because the top's filter already darkens the
   frame and a second one would turn it back to light.
@@ -35,7 +37,5 @@ Neither was copied. Both named Google's class names, which Google changes, and n
 
 - Pictures inside a document are drawn on a canvas in Docs and Sheets, so they are inverted with the text.
 - Slides are inverted too, and presenting full screen shows the real colours (full screen is drawn outside the filter).
-- Option+Shift+D in a frame tells only its own top document; a frame from another origin (where the script does not run) is
-  silent.
 - A short white flash on load is still possible: Userscripts injects after the page has started drawing. The style is set
   the moment the script runs, so what is left is the extension's own delay.

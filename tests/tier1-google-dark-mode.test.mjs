@@ -114,10 +114,25 @@ for (const browserName of BROWSERS) {
       assert.ok(await isLight(page));
     });
 
-    test('G6: no errors, no requests, and the page DOM is not touched', async () => {
+    test('G6: the corner button cycles the mode and shows which one is on', async () => {
+      const { page } = await open(`${DOCS}/document/d/abc/edit`, { scheme: 'light' });
+      const chip = page.getByRole('button', { name: /Google Dark Mode/ });
+      await chip.waitFor();
+      assert.equal(await chip.textContent(), '◐ auto');
+      await chip.click();
+      await page.getByText('Dark mode: always').waitFor();
+      await waitDark(page, 'always dark after a click');
+      assert.equal(await chip.textContent(), '● always');
+      await chip.click();
+      await waitLight(page, 'off after the second click');
+      assert.equal(await chip.textContent(), '○ off');
+    });
+
+    test('G7: no errors, no requests, and the only added element is the button', async () => {
       const { page, errors, external } = await open(`${DOCS}/document/d/abc/edit`);
       await waitDark(page, 'dark');
       assert.equal(await page.evaluate(() => document.querySelectorAll('style').length), 1, 'only the page’s own <style>');
+      assert.equal(await page.locator('button[aria-label^="Google Dark Mode"]').count(), 1);
       assert.deepEqual(errors, []);
       assert.deepEqual(external, []);
     });
