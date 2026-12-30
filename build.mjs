@@ -7,7 +7,7 @@ import { build } from 'esbuild';
 export const ROOT = path.dirname(fileURLToPath(import.meta.url));
 export const SLUGS = ['glazenbol', 'ai-chat-export', 'cleanplaats', 'studytools'];
 // Tier 1: one hand-written file each, dist/ holds a copy.
-export const SINGLE_FILES = ['uitval', 'live-list-total', 'claude-counter', 'convert-case'];
+export const SINGLE_FILES = ['uitval', 'live-list-total', 'claude-counter', 'convert-case', 'google-dark-mode'];
 export const ALIAS = { '@shared': path.join(ROOT, 'shared') };
 
 const META_KEYS = new Set([

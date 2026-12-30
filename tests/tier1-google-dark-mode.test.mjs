@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { after, afterEach, before, describe, test } from 'node:test';
+import { DARK_PAGE, DOCS, DRIVE, WHITE_PAGE } from './fixtures/google-dark-mode/mock.mjs';
+import { BROWSERS, createEnvironment, gmStore, loadDist, waitUntil } from './helpers/browser.mjs';
+
+const CYCLE = 'Alt+Shift+KeyD';
+
+for (const browserName of BROWSERS) {
+  describe(`google-dark-mode (${browserName})`, () => {
+    let env;
+    let script;
+    const opened = [];
+
+    before(async () => {
+      env = await createEnvironment(browserName);
+      script = await loadDist('google-dark-mode');
+    });
+    afterEach(() => env.release(...opened.splice(0)));
+    after(() => env.close());
+
+    const open = async (url, { scheme = 'dark', body = WHITE_PAGE } = {}) => {
+      const host = new URL(url).host;
+      const tab = await env.open(url, {
+        scripts: [script],
+        hosts: { [host]: () => body },
+        beforeLoad: (page) => page.emulateMedia({ colorScheme: scheme })
+      });
+      opened.push(tab);
+      return tab;
+    };
+    const filters = (page) =>
+      page.evaluate(() => ['html', '#picture', 'body'].map((selector) => getComputedStyle(document.querySelector(selector)).filter));
+    const isDark = async (page) => {
+      const [html, picture, body] = await filters(page);
+      return html.includes('invert') && picture.includes('invert') && body === 'none';
+    };
+    const isLight = async (page) => (await filters(page)).every((filter) => filter === 'none');
+    const waitDark = (page, message) => waitUntil(() => isDark(page), { message });
+    const waitLight = (page, message) => waitUntil(() => isLight(page), { message });
+
+    test('G1: Docs and Drive are dark when the system is dark, pictures are turned back', async () => {
+      for (const url of [`${DOCS}/document/d/abc/edit`, `${DOCS}/spreadsheets/d/abc/edit`, `${DRIVE}/drive/my-drive`]) {
+        const { page } = await open(url);
+        await waitDark(page, url);
+      }
+    });
+
+    test('G2: follows the system when it changes, without a reload', async () => {
+      const { page } = await open(`${DOCS}/document/d/abc/edit`, { scheme: 'light' });
+      await page.waitForTimeout(300);
+      assert.ok(await isLight(page), 'light while the system is light');
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await waitDark(page, 'dark after the system turned dark');
+      await page.emulateMedia({ colorScheme: 'light' });
+      await waitLight(page, 'light again');
+    });
+
+    test('G3: Option+Shift+D goes auto → always → off → auto, and the choice survives a reload', async () => {
+      const { page } = await open(`${DOCS}/document/d/abc/edit`, { scheme: 'light' });
+      await page.waitForTimeout(300);
+      await page.locator('body').click();
+
+      await page.keyboard.press(CYCLE);
+      await page.getByText('Dark mode: always').waitFor();
+      await waitDark(page, 'always dark, also with a light system');
+      assert.deepEqual(await gmStore(page, 'google-dark-mode.user.js'), { mode: 'dark' });
+      await page.reload();
+      await waitDark(page, 'always dark after a reload');
+
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.locator('body').click();
+      await page.keyboard.press(CYCLE);
+      await page.getByText('Dark mode: off').waitFor();
+      await waitLight(page, 'off, also with a dark system');
+      await page.reload();
+      await page.waitForTimeout(300);
+      assert.ok(await isLight(page), 'still off after a reload');
+
+      await page.locator('body').click();
+      await page.keyboard.press(CYCLE);
+      await page.getByText('Dark mode: follows macOS').waitFor();
+      await waitDark(page, 'auto with a dark system');
+      assert.deepEqual(await gmStore(page, 'google-dark-mode.user.js'), { mode: 'auto' });
+    });
+
+    test('G4: a page that Google already draws dark is left alone', async () => {
+      const { page } = await open(`${DRIVE}/drive/my-drive`, { body: DARK_PAGE });
+      await page.waitForTimeout(300);
+      assert.ok(await isLight(page));
+    });
+
+    test('G5: no errors, no requests, and the page DOM is not touched', async () => {
+      const { page, errors, external } = await open(`${DOCS}/document/d/abc/edit`);
+      await waitDark(page, 'dark');
+      assert.equal(await page.evaluate(() => document.querySelectorAll('style').length), 1, 'only the page’s own <style>');
+      assert.deepEqual(errors, []);
+      assert.deepEqual(external, []);
+    });
+  });
+}
