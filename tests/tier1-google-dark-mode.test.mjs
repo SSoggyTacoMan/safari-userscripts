@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, before, describe, test } from 'node:test';
-import { DARK_PAGE, DOCS, DRIVE, WHITE_PAGE } from './fixtures/google-dark-mode/mock.mjs';
+import { DARK_PAGE, DOCS, DRIVE, FRAME_PAGE, WHITE_PAGE } from './fixtures/google-dark-mode/mock.mjs';
 import { BROWSERS, createEnvironment, gmStore, loadDist, waitUntil } from './helpers/browser.mjs';
 
 const CYCLE = 'Alt+Shift+KeyD';
@@ -18,11 +18,12 @@ for (const browserName of BROWSERS) {
     afterEach(() => env.release(...opened.splice(0)));
     after(() => env.close());
 
-    const open = async (url, { scheme = 'dark', body = WHITE_PAGE } = {}) => {
+    const open = async (url, { scheme = 'dark', body = WHITE_PAGE, keepStorage = false } = {}) => {
       const host = new URL(url).host;
       const tab = await env.open(url, {
         scripts: [script],
-        hosts: { [host]: () => body },
+        hosts: { [host]: (target) => (target.pathname.endsWith('/frame') ? FRAME_PAGE : body) },
+        keepStorage,
         beforeLoad: (page) => page.emulateMedia({ colorScheme: scheme })
       });
       opened.push(tab);
@@ -83,13 +84,37 @@ for (const browserName of BROWSERS) {
       assert.deepEqual(await gmStore(page, 'google-dark-mode.user.js'), { mode: 'auto' });
     });
 
-    test('G4: a page that Google already draws dark is left alone', async () => {
+    test('G4: Option+Shift+D works while typing inside the editor frame, and other tabs follow', async () => {
+      const { page } = await open(`${DOCS}/document/d/abc/edit`, { scheme: 'light' });
+      const frame = page.frameLocator('#editor');
+      await frame.locator('#text').waitFor();
+      await frame.locator('#text').click();
+
+      await page.keyboard.press(CYCLE);
+      await page.getByText('Dark mode: always').waitFor();
+      await waitDark(page, 'always dark, toggled from inside the frame');
+      assert.deepEqual(await gmStore(page, 'google-dark-mode.user.js'), { mode: 'dark' });
+
+      // The frame itself gets no filter: the page turns the frame dark, a filter there would turn it back.
+      const frameHtml = page.frames().find((f) => f !== page.mainFrame());
+      assert.equal(await frameHtml.evaluate(() => getComputedStyle(document.documentElement).filter), 'none');
+
+      const other = await open(`${DOCS}/document/d/xyz/edit`, { scheme: 'light', keepStorage: true });
+      await waitDark(other.page, 'second tab follows the mode');
+      await page.locator('body').click();
+      await page.keyboard.press(CYCLE); // always → off
+      await page.getByText('Dark mode: off').waitFor();
+      await waitLight(page, 'off in the first tab');
+      await waitLight(other.page, 'off in the other tab');
+    });
+
+    test('G5: a page that Google already draws dark is left alone', async () => {
       const { page } = await open(`${DRIVE}/drive/my-drive`, { body: DARK_PAGE });
       await page.waitForTimeout(300);
       assert.ok(await isLight(page));
     });
 
-    test('G5: no errors, no requests, and the page DOM is not touched', async () => {
+    test('G6: no errors, no requests, and the page DOM is not touched', async () => {
       const { page, errors, external } = await open(`${DOCS}/document/d/abc/edit`);
       await waitDark(page, 'dark');
       assert.equal(await page.evaluate(() => document.querySelectorAll('style').length), 1, 'only the page’s own <style>');

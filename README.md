@@ -194,7 +194,7 @@ a reload. Option+Shift+D switches between following macOS, always dark and off.
 | | |
 |---|---|
 | How | Turns the page's colours around and turns pictures and video back, so it does not depend on Google's class names |
-| Limits | Pictures inside a document or sheet are inverted too; Option+Shift+D does not work while typing in a document |
+| Limits | Pictures inside a document or sheet are inverted too; a brief white flash on load is possible |
 
 Replaces "Google Docs Dark Mode for Safari" and "Google Docs Dark Mode" (Greasy Fork), which only covered Docs.
 Details: `src/google-dark-mode/NOTES.md`.

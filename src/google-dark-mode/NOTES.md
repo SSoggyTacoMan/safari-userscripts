@@ -21,14 +21,21 @@ Neither was copied. Both named Google's class names, which Google changes, and n
   filter once more, so they look as they are.
 - `@media (prefers-color-scheme: dark)` does "auto": it follows macOS straight away, without a reload or a listener.
 - A constructed stylesheet in `document.adoptedStyleSheets`: no DOM node for Google to remove, no observer needed.
-- Option+Shift+D cycles auto → always dark → off, with a short message. Saved in `GM.setValue('mode')`.
-- If `<body>` already has a dark background (Google turning on its own dark theme), it does nothing.
-- `@noframes`: frames are turned around with the page; running in them too would turn them back to light.
+- Option+Shift+D cycles auto → always dark → off, with a short message. Saved in `GM.setValue('mode')`. Other open Docs or
+  Drive tabs hear the change over a `BroadcastChannel` and follow.
+- The place you type in a document is a frame, where the shortcut would not be heard, so there is no `@noframes`. In a frame
+  the script only listens for the key and posts it to the top; it applies no CSS, because the top's filter already darkens the
+  frame and a second one would turn it back to light.
+- If `<body>` already has a dark background (Google turning on its own dark theme), it does nothing. At `document-start` there
+  is no `<body>` yet, so a MutationObserver retries once it appears.
+- The default is applied before `GM.getValue` resolves; Userscripts' call is asynchronous and waiting for it shows the light
+  page first.
 
 ## Known limits
 
 - Pictures inside a document are drawn on a canvas in Docs and Sheets, so they are inverted with the text.
 - Slides are inverted too, and presenting full screen shows the real colours (full screen is drawn outside the filter).
-- While you type in a document the keys go to a hidden frame of Docs, so Option+Shift+D does nothing there. Click the menu bar
-  or toolbar first.
-- A short white flash on load is possible: Userscripts injects later than an extension does.
+- Option+Shift+D in a frame tells only its own top document; a frame from another origin (where the script does not run) is
+  silent.
+- A short white flash on load is still possible: Userscripts injects after the page has started drawing. The style is set
+  the moment the script runs, so what is left is the extension's own delay.
