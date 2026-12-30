@@ -56,3 +56,10 @@ If a page breaks, switch parts off in the settings to find out which one does it
 - [ ] Copy, then paste somewhere.
 - [ ] Google AI Mode: the button is there with an AI answer and absent on a normal results page.
 - [ ] Only if you use it: Share uploads the chat to ai.ssoggy.com and the link opens.
+
+## Google Dark Mode (Docs, Sheets, Slides, Forms, Drive)
+
+- [ ] macOS in dark appearance: a document, a spreadsheet, a presentation, a form and Drive are dark. Pictures in Drive look normal.
+- [ ] Switch macOS to light appearance: the open pages turn light without a reload, and dark again when you switch back.
+- [ ] Click the menu bar, press Option+Shift+D three times: always dark, off, follows macOS. The choice survives a reload.
+- [ ] Menus, the share dialog and comments are readable.
