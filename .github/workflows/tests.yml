@@ -39,6 +39,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run test:logic
+      - run: npm run test:coverage
 
   browsers:
     needs: checks
