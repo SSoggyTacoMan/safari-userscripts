@@ -8,7 +8,9 @@
     "check": "node build.mjs --check",
     "install:safari": "node install.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
-    "test:logic": "npm run test:tier1 && node --test tests/build.test.mjs",
+    "test:logic": "npm run test:tier1 && npm run test:unit",
+    "test:unit": "node --test tests/build.test.mjs \"tests/unit/*.test.mjs\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"build.mjs\" --test-coverage-include=\"src/ai-chat-export/src/excerpt-utils.js\" --test-coverage-include=\"src/ai-chat-export/src/export-utils.js\" --test-coverage-include=\"src/cleanplaats/src/shim/listing-url.js\" --test-coverage-include=\"src/glazenbol/src/content/state/blockedItemStore.js\" --test-coverage-include=\"src/glazenbol/src/content/state/blockedSellerState.js\" --test-coverage-include=\"src/glazenbol/src/content/state/blockedBrandState.js\" --test-coverage-include=\"src/glazenbol/src/content/state/toggleState.js\" --test-coverage-include=\"src/glazenbol/src/content/utils/textUtils.js\" --test-coverage-include=\"src/glazenbol/src/content/utils/sellerDetection.js\" --test-coverage-exclude=\"**/dist/**\" --test-coverage-exclude=\"**/tests/**\" --test-coverage-exclude=\"**/test/**\" --test-coverage-exclude=\"**/original/**\" --test-coverage-exclude=\"**/upstream/**\" --test-coverage-exclude=\"**/*.min.js\" tests/build.test.mjs \"tests/unit/*.test.mjs\"",
     "test:suite": "BROWSERS=${BROWSERS:-webkit,chromium} node tests/helpers/run-suite.mjs",
     "test:live": "LIVE=1 node --test tests/live-sites.test.mjs",
     "test:tier1": "node --test src/uitval/test/uitval.test.mjs src/live-list-total/test/live-list-total.test.mjs && node src/convert-case/test/cases.test.mjs && node src/convert-case/test/glue.test.mjs && node src/claude-counter/check.mjs"
